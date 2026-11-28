@@ -1,4 +1,4 @@
-const CACHE = "denta-pwa-v5";
+const CACHE = "denta-pwa-v6";
 
 const FILES = [
   "./",
@@ -36,24 +36,15 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // صفحات ناوبری، به‌ویژه ورود مدیران، ابتدا از سرور دریافت شوند
+  // صفحات HTML همیشه مستقیم از سرور دریافت شوند؛
+  // پاسخ صفحات ناوبری در Cache Storage ذخیره نشود تا حلقه هدایت ایجاد نشود.
   if (request.mode === "navigate" || url.pathname === "/index.html") {
-    event.respondWith(
-      fetch(request, { cache: "no-store" })
-        .then(response => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE).then(cache => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match(request))
-    );
+    event.respondWith(fetch(request, { cache: "no-store" }));
     return;
   }
 
-  const isAppJs = url.pathname.endsWith("/app.js");
-  if (isAppJs) {
+  // فایل اصلی برنامه همیشه نسخه تازه را از سرور دریافت کند.
+  if (url.pathname.endsWith("/app.js")) {
     event.respondWith(
       fetch(request, { cache: "no-store" })
         .then(response => {
