@@ -12,12 +12,17 @@ export default {
       return env.ASSETS.fetch(new Request(new URL("/calendar.html", url), request));
     }
 
-    // صفحه اخبار پزشکی دنتا\n    if (url.pathname === "/news" || url.pathname === "/news/") {\n      return env.ASSETS.fetch(new Request(new URL("/news.html", url), request));\n    }\n\n    // ورود مدیران: مسیر را به فایل واقعی پنل هدایت می‌کنیم
+    // صفحه اخبار پزشکی دنتا
+    if (url.pathname === "/news" || url.pathname === "/news/") {
+      return env.ASSETS.fetch(new Request(new URL("/news.html", url), request));
+    }
+
+    // ورود مدیران
     if (url.pathname === "/panel" || url.pathname === "/panel/") {
       return Response.redirect(new URL("/index.html", url), 302);
     }
 
-    // فایل ورود مدیران باید همیشه از نسخه منتشرشده دریافت شود
+    // جلوگیری از کش شدن صفحه ورود مدیران
     if (url.pathname === "/index.html") {
       const response = await env.ASSETS.fetch(new Request(url, {
         method: "GET",
@@ -31,9 +36,6 @@ export default {
         headers
       });
     }
-
-    // صفحات عمومی درباره دنتا و مجله را به مسیریابی استاندارد HTML دارایی‌ها می‌سپاریم
-    // تا بازنویسی دستی مسیر باعث حلقه تغییر مسیر نشود.
 
     // پنل مدیر ارشد
     if (url.pathname === "/super-admin" || url.pathname === "/super-admin/") {
