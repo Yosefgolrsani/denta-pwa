@@ -18,8 +18,9 @@ export default {
     }
 
     // صفحه اخبار پزشکی دنتا
+    // از مسیر تمیز /news استفاده می‌کنیم تا با هدایت خودکار فایل‌های HTML حلقه ایجاد نشود.
     if (url.pathname === "/news" || url.pathname === "/news/") {
-      return env.ASSETS.fetch(new Request(new URL("/news.html", url), request));
+      return env.ASSETS.fetch(request);
     }
 
     // ورود مدیران
