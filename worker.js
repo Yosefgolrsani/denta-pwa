@@ -12,6 +12,11 @@ export default {
       return env.ASSETS.fetch(new Request(new URL("/calendar.html", url), request));
     }
 
+    // صفحه سئوی دندانپزشکی در اندیشه
+    if (url.pathname === "/dental-clinics/andisheh" || url.pathname === "/dental-clinics/andisheh/") {
+      return env.ASSETS.fetch(new Request(new URL("/andisheh-dentistry.html", url), request));
+    }
+
     // صفحه اخبار پزشکی دنتا
     if (url.pathname === "/news" || url.pathname === "/news/") {
       return env.ASSETS.fetch(new Request(new URL("/news.html", url), request));
