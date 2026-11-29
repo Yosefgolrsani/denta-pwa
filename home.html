@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#123c58">\n<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="theme-color" content="#123c58">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <title>دنتا | انتخاب آگاهانه کلینیک دندان‌پزشکی</title>
 <meta name="description" content="دنتا؛ راهی مطمئن و ساده برای جستجو و آشنایی با کلینیک‌های دندان‌پزشکی تأییدشده در ایران">
 <link rel="canonical" href="https://denta-clinic.ir/home">
@@ -42,7 +43,10 @@ a{text-decoration:none;color:inherit}
 button,input{font:inherit}
 header{position:sticky;top:0;z-index:10;background:#fbfaf6ed;backdrop-filter:blur(14px);border-bottom:1px solid #e9e5dc}
 .nav{max-width:1180px;margin:auto;padding:13px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.logo{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:900;letter-spacing:.4px;color:var(--green)}\n.logo-image{width:46px;height:46px;display:block;flex:0 0 auto;object-fit:contain;border-radius:14px;filter:drop-shadow(0 5px 10px #123c5822)}\n.logo-wordmark{display:block;font-size:25px;line-height:1.15;font-weight:900;letter-spacing:.5px;color:#123c58}\n.logo small{display:block;font-size:10px;font-weight:500;color:var(--muted);letter-spacing:0}
+.logo{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:900;letter-spacing:.4px;color:var(--green)}
+.logo-image{width:46px;height:46px;display:block;flex:0 0 auto;object-fit:contain;border-radius:14px;filter:drop-shadow(0 5px 10px #123c5822)}
+.logo-wordmark{display:block;font-size:25px;line-height:1.15;font-weight:900;letter-spacing:.5px;color:#123c58}
+.logo small{display:block;font-size:10px;font-weight:500;color:var(--muted);letter-spacing:0}
 .logo-mark{width:39px;height:39px;border-radius:13px;background:var(--green);color:#e7d3a8;display:grid;place-items:center;font-size:22px}
 .logo small{display:block;font-size:10px;font-weight:500;color:var(--muted);letter-spacing:0}
 .navlinks{display:flex;align-items:center;gap:22px;font-size:13px;color:#465953}
@@ -435,6 +439,34 @@ footer{margin-top:0}
 .home-news-empty{grid-column:1/-1;background:#fff;border:1px dashed #cbd9e4;border-radius:15px;padding:22px;color:#718096;text-align:center;font-size:13px}
 @media(max-width:700px){.home-news-section{padding:38px 15px}.home-news-heading{align-items:flex-start;flex-direction:column}.home-news-heading h2{font-size:21px}.home-news-grid{grid-template-columns:1fr}.home-news-card img{height:190px}}
 
+
+/* Mobile navigation, footer spacing and local SEO link refinements */
+.nav{gap:12px}
+.navlinks{gap:12px}
+.navlinks .member-login{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 15px;border:1px solid #d8e5ed;border-radius:12px;background:#edf4f8;color:#123c58;font-size:13px;font-weight:800;white-space:nowrap}
+.navlinks .member-login:hover{background:#dfeef5;color:#123c58}
+.navlinks .btn{white-space:nowrap}
+.footer-links{max-width:900px;margin:18px auto 8px;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px 18px}
+.footer-links a{display:inline-block;margin:0;padding:5px 2px;line-height:1.8}
+.local-seo-link{display:inline-flex;align-items:center;padding:9px 13px;border:1px solid #d9e5ed;border-radius:12px;background:#fff;color:#174f6b}
+.home-news-empty{line-height:2.2}
+@media(max-width:1024px){
+ .nav{padding:10px 12px;gap:8px}
+ .navlinks{gap:7px}
+ .navlinks .member-login{font-size:12px;min-height:40px;padding:9px 11px}
+ .navlinks .btn{font-size:12px;padding:9px 12px}
+}
+@media(max-width:420px){
+ .logo-image{width:40px;height:40px}
+ .logo-wordmark{font-size:21px}
+ .logo small{font-size:9px}
+ .navlinks{gap:6px}
+ .navlinks .member-login{font-size:11px;padding:8px 9px}
+ .navlinks .btn{font-size:11px;padding:8px 10px}
+ .footer-links{gap:8px 13px}
+ .footer-links a{font-size:11px}
+}
+
 </style>
 </head>
 <body>
@@ -449,7 +481,7 @@ footer{margin-top:0}
    <a class="optional" href="#trust">اعتماد و شفافیت</a>
    <a class="optional" href="#faq">سؤالات متداول</a>
    <a class="optional" href="#clinic-search">جستجوی کلینیک</a>
-   <a href="/panel">ورود اعضای کلینیک</a>
+   <a class="member-login" href="/panel">ورود اعضای کلینیک</a>
    <a class="btn primary" href="/register">ثبت کلینیک</a>
   </nav>
  </div>
@@ -490,7 +522,7 @@ footer{margin-top:0}
     <span class="kicker">DENTA JOURNAL</span>
     <h2>انتخاب خوب، با آگاهی شروع می‌شود</h2>
     <p>پیش از مراجعه، درباره انتخاب کلینیک و نکاتی که به تصمیم بهتر کمک می‌کنند بیشتر بخوانید.</p>
-    <div class="editorial-actions"><a class="btn primary" href="/magazine">مطالعه مجله دنتا</a><a class="editorial-link" href="/about">با دنتا بیشتر آشنا شوید ←</a></div>
+    <div class="editorial-actions"><a class="btn primary" href="/magazine">مطالعه مجله دنتا</a><a class="editorial-link" href="/about">با دنتا بیشتر آشنا شوید ←</a><a class="editorial-link local-seo-link" href="/dental-clinics/andisheh">دندانپزشکی در اندیشه ←</a></div>
    </div>
    <a class="editorial-visual" href="/magazine" aria-label="رفتن به مجله دنتا"><img class="editorial-photo" src="/denta-journal-implants.jpg" alt="تصویر ایمپلنت و دندان برای مجله دنتا" loading="lazy"></a>
   </div>
@@ -580,7 +612,7 @@ footer{margin-top:0}
   <a href="tel:09908486356" style="display:inline-block;margin-top:8px;font-size:20px;font-weight:bold;direction:ltr;color:#fff">09908486356</a>
   <p style="margin:6px 0 0;color:#c7d5df;font-size:11px">برای ارتباط با پشتیبانی دنتا تماس بگیرید.</p>
  </div>
- <a href="/">صفحه اصلی</a><a href="/about">درباره ما</a><a href="/magazine">مجله دنتا</a><a href="/calendar">تقویم مناسبت‌ها</a><a href="/register">ثبت کلینیک</a><a href="#trust">اعتماد و شفافیت</a><a href="#faq">سؤالات متداول</a><a href="/panel">پنل مدیریت</a>
+ <div class="footer-links"><a href="/">صفحه اصلی</a><a href="/about">درباره ما</a><a href="/magazine">مجله دنتا</a><a href="/calendar">تقویم مناسبت‌ها</a><a href="/dental-clinics/andisheh">دندانپزشکی در اندیشه</a><a href="/register">ثبت کلینیک</a><a href="#trust">اعتماد و شفافیت</a><a href="#faq">سؤالات متداول</a><a href="/panel">ورود اعضای کلینیک</a></div>
  <p>© تمامی حقوق برای دنتا محفوظ است.</p>
 </footer>
 <script>
