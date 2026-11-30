@@ -475,6 +475,20 @@ footer{margin-top:0}
 .local-area-aside a{font-size:12px;color:#fff;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:700px){.local-area-section{padding:34px 14px}.local-area-inner{grid-template-columns:1fr;padding:20px;border-radius:19px;gap:16px}.local-area-aside{min-height:unset;padding:18px}.local-area-actions{flex-direction:column}.local-area-actions .btn{width:100%;text-align:center}}
 
+
+/* Premium appointment booking callout */
+.appointment-booking{max-width:1180px;margin:66px auto 0;padding:0 22px;scroll-margin-top:95px}
+.appointment-booking-inner{position:relative;overflow:hidden;display:grid;grid-template-columns:1.25fr .75fr;align-items:center;gap:28px;padding:36px 40px;border:1px solid #d9e5ed;border-radius:28px;background:radial-gradient(circle at 12% 10%,#d8e9f0 0,transparent 35%),linear-gradient(120deg,#fff 0%,#edf4f8 100%);box-shadow:0 18px 48px #123c5810}
+.appointment-booking-copy .kicker{color:#b18b4f}
+.appointment-booking-copy h2{margin:8px 0;color:#123c58;font-size:clamp(22px,3vw,30px);line-height:1.8}
+.appointment-booking-copy p{max-width:650px;margin:0;color:#63758a;font-size:13px;line-height:2.2}
+.appointment-booking-actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:20px}
+.appointment-booking-actions .btn{min-width:175px}
+.appointment-booking-art{min-height:170px;display:grid;place-items:center;position:relative}
+.appointment-booking-icon{width:148px;height:148px;display:grid;place-items:center;border:1px solid #d6c08b80;border-radius:38px;background:linear-gradient(145deg,#123c58,#1c6a80);color:#ead8ad;font-size:68px;box-shadow:0 22px 45px #123c5830;transform:rotate(-7deg)}
+.appointment-booking-note{position:absolute;bottom:2px;right:50%;transform:translateX(50%);white-space:nowrap;padding:7px 13px;border:1px solid #e4eaf0;border-radius:30px;background:#fff;color:#36566d;font-size:10px;box-shadow:0 8px 20px #123c5812}
+@media(max-width:700px){.appointment-booking{margin-top:40px;padding:0 15px}.appointment-booking-inner{grid-template-columns:1fr;padding:24px 20px;gap:10px;border-radius:22px}.appointment-booking-art{min-height:125px;order:-1}.appointment-booking-icon{width:105px;height:105px;border-radius:28px;font-size:48px}.appointment-booking-note{bottom:-1px}.appointment-booking-actions{flex-direction:column}.appointment-booking-actions .btn{width:100%}}
+
 </style>
 </head>
 <body>
@@ -489,6 +503,7 @@ footer{margin-top:0}
    <a class="optional" href="#trust">اعتماد و شفافیت</a>
    <a class="optional" href="#faq">سؤالات متداول</a>
    <a class="optional" href="#clinic-search">جستجوی کلینیک</a>
+   <a class="optional" href="#appointment-booking">نوبت‌دهی</a>
    <a class="member-login" href="/panel">ورود اعضای کلینیک</a>
    <a class="btn primary" href="/register">ثبت کلینیک</a>
   </nav>
@@ -557,6 +572,24 @@ footer{margin-top:0}
    <div class="home-news-grid" id="homeNewsGrid"><p class="home-news-empty">خبرهای بررسی‌شده دنتا در این بخش نمایش داده می‌شوند.</p></div>
   </div>
  </section>
+ <section class="appointment-booking" id="appointment-booking" aria-labelledby="appointmentBookingTitle">
+  <div class="appointment-booking-inner">
+   <div class="appointment-booking-copy">
+    <span class="kicker">DENTA APPOINTMENT</span>
+    <h2 id="appointmentBookingTitle">برای لبخندتان وقت بگذارید</h2>
+    <p>کلینیک دندان‌پزشکی موردنظرتان را در دنتا پیدا کنید و برای اطلاع از زمان‌های خالی و هماهنگی نوبت، مستقیماً با کلینیک تماس بگیرید.</p>
+    <div class="appointment-booking-actions">
+     <a class="btn primary" href="#clinic-search">جستجو و انتخاب کلینیک</a>
+     <a class="btn outline" href="/dental-clinics/andisheh">کلینیک‌های اندیشه</a>
+    </div>
+   </div>
+   <div class="appointment-booking-art" aria-hidden="true">
+    <div class="appointment-booking-icon">▣</div>
+    <span class="appointment-booking-note">انتخاب کلینیک · تماس · هماهنگی نوبت</span>
+   </div>
+  </div>
+ </section>
+
  <section class="content" id="features">
   <div class="section-head"><span class="kicker">WHY DENTA</span><h2>دنتا چه کمکی به شما می‌کند؟</h2><p>اطلاعات را شفاف‌تر ببینید و مسیر انتخاب کلینیک را ساده‌تر طی کنید.</p></div>
   <div class="cards">
