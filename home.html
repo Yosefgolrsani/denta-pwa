@@ -490,6 +490,18 @@ footer{margin-top:0}
 .appointment-booking-note{position:absolute;bottom:2px;right:50%;transform:translateX(50%);white-space:nowrap;padding:7px 13px;border:1px solid #e4eaf0;border-radius:30px;background:#fff;color:#36566d;font-size:10px;box-shadow:0 8px 20px #123c5812}
 @media(max-width:700px){.appointment-booking{margin-top:40px;padding:0 15px}.appointment-booking-inner{grid-template-columns:1fr;padding:24px 20px;gap:10px;border-radius:22px}.appointment-booking-art{min-height:125px;order:-1}.appointment-booking-icon{width:105px;height:105px;border-radius:28px;font-size:48px}.appointment-booking-note{bottom:-1px}.appointment-booking-actions{flex-direction:column}.appointment-booking-actions .btn{width:100%}}
 
+
+/* Compact live Persian date and today's occasions */
+.denta-today{max-width:1120px;margin:22px auto 0;padding:0 20px}
+.denta-today-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 20px;border:1px solid #dce7ef;border-radius:18px;background:linear-gradient(110deg,#fff,#eef5fa);box-shadow:0 10px 28px #123c580c}
+.denta-today-date{display:flex;align-items:center;gap:13px;min-width:0}
+.denta-today-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:14px;background:#123c58;color:#f0d9a7;font-size:22px}
+.denta-today-date strong{display:block;color:#123c58;font-size:16px}
+.denta-today-date small{display:block;color:#718096;font-size:10px;margin-top:2px}
+.denta-today-event{max-width:48%;text-align:left;color:#52677a;font-size:12px}
+.denta-today-event b{display:block;color:#a17e42;font-size:10px;margin-bottom:3px}
+@media(max-width:600px){.denta-today{margin-top:14px;padding:0 13px}.denta-today-card{align-items:flex-start;flex-direction:column;padding:13px 14px;gap:9px}.denta-today-date strong{font-size:14px}.denta-today-event{max-width:100%;text-align:right;padding-right:57px}}
+
 </style>
 </head>
 <body>
@@ -505,7 +517,6 @@ footer{margin-top:0}
    <a class="optional" href="#faq">سؤالات متداول</a>
    <a class="optional" href="#clinic-search">جستجوی کلینیک</a>
    <a href="#appointment-booking">نوبت‌دهی</a>
-   <a href="/calendar">تقویم آنلاین</a>
    <a class="member-login" href="/panel">ورود اعضای کلینیک</a>
    <a class="btn primary" href="/register">ثبت کلینیک</a>
   </nav>
@@ -526,6 +537,12 @@ footer{margin-top:0}
      <div class="hero-photo-caption"><span class="photo-spark">✦</span><span><strong>لبخند، با انتخابی مطمئن</strong><small>همراه شما در مسیر انتخاب آگاهانه</small></span></div>
     </div>
    </div>
+  </div>
+ </section>
+ <section class="denta-today" aria-label="تاریخ و مناسبت امروز">
+  <div class="denta-today-card">
+   <div class="denta-today-date"><span class="denta-today-icon" aria-hidden="true">▦</span><span><strong id="dentaTodayDate">در حال نمایش تاریخ امروز…</strong><small>تاریخ رسمی هجری شمسی</small></span></div>
+   <div class="denta-today-event"><b>مناسبت امروز</b><span id="dentaTodayEvent">در حال بررسی مناسبت‌های امروز…</span></div>
   </div>
  </section>
  <section class="appointment-booking" id="appointment-booking" aria-labelledby="appointmentBookingTitle">
@@ -686,7 +703,7 @@ footer{margin-top:0}
   <a href="tel:09908486356" style="display:inline-block;margin-top:8px;font-size:20px;font-weight:bold;direction:ltr;color:#fff">09908486356</a>
   <p style="margin:6px 0 0;color:#c7d5df;font-size:11px">برای ارتباط با پشتیبانی دنتا تماس بگیرید.</p>
  </div>
- <div class="footer-links"><a href="/">صفحه اصلی</a><a href="/about">درباره ما</a><a href="/magazine">مجله دنتا</a><a href="/calendar">تقویم آنلاین</a><a href="/calendar">تقویم مناسبت‌ها</a><a href="/dental-clinics/andisheh">دندانپزشکی در اندیشه</a><a href="/register">ثبت کلینیک</a><a href="#trust">اعتماد و شفافیت</a><a href="#faq">سؤالات متداول</a><a href="/panel">ورود اعضای کلینیک</a></div>
+ <div class="footer-links"><a href="/">صفحه اصلی</a><a href="/about">درباره ما</a><a href="/magazine">مجله دنتا</a><a href="/calendar">تقویم مناسبت‌ها</a><a href="/dental-clinics/andisheh">دندانپزشکی در اندیشه</a><a href="/register">ثبت کلینیک</a><a href="#trust">اعتماد و شفافیت</a><a href="#faq">سؤالات متداول</a><a href="/panel">ورود اعضای کلینیک</a></div>
  <p>© تمامی حقوق برای دنتا محفوظ است.</p>
 </footer>
 <script>
@@ -844,5 +861,29 @@ document.getElementById('searchForm').addEventListener('submit',function(event){
   ]
 }
 </script>
+
+<script>
+(function(){
+ const dateEl=document.getElementById('dentaTodayDate');
+ const eventEl=document.getElementById('dentaTodayEvent');
+ if(!dateEl||!eventEl)return;
+ const now=new Date();
+ dateEl.textContent=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{timeZone:'Asia/Tehran',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
+ const parts=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{timeZone:'Asia/Tehran',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(now);
+ const p={};parts.forEach(x=>{if(x.type!=='literal')p[x.type]=Number(x.value)});
+ const key=p.year+'-'+String(p.month).padStart(2,'0')+'-'+String(p.day).padStart(2,'0');
+ if(p.year!==1405){eventEl.textContent='مناسبت‌های این سال هنوز به تقویم دنتا افزوده نشده‌اند.';return;}
+ const base='https://raw.githubusercontent.com/MiladJoodi/FarsiUI/main/calendar/years/1405/';
+ Promise.all([fetch(base+'holidays.json'),fetch(base+'events.json')]).then(async r=>{
+  if(!r[0].ok||!r[1].ok)throw new Error('events unavailable');
+  return Promise.all([r[0].json(),r[1].json()]);
+ }).then(data=>{
+  const all=[...(data[0].items||[]),...(data[1].items||[])];
+  const todays=all.filter(e=>e.date===key);
+  eventEl.textContent=todays.length?todays.map(e=>(e.title&&e.title.fa)||'مناسبت').join('، '):'مناسبت ثبت‌شده‌ای برای امروز در تقویم موجود نیست.';
+ }).catch(()=>{eventEl.textContent='اطلاعات مناسبت امروز در حال حاضر دریافت نشد.'});
+})();
+</script>
+
 </body>
 </html>
