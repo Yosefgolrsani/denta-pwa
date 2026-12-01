@@ -426,7 +426,10 @@ footer{margin-top:0}
 .home-news-heading h2{font-size:25px;color:#123c58;margin:7px 0}
 .home-news-heading p{font-size:13px;color:#718096;margin:0}
 .home-news-showcase{background:#fff;border:1px solid #e2eaf2;border-radius:22px;padding:14px;box-shadow:0 14px 38px #123c5810}
-.home-video-frame{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:15px;background:#071522}
+.home-video-link{position:relative;display:block;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:15px;background:#071522}
+.home-video-thumb{display:block;width:100%;height:100%;object-fit:cover}
+.home-video-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:54px;border-radius:16px;background:#e62117;color:#fff;display:grid;place-items:center;font-size:27px;box-shadow:0 5px 24px #0006}
+.home-video-link:focus-visible{outline:3px solid #17617c;outline-offset:3px}
 .home-video-caption{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 5px 3px}
 .home-video-caption strong{color:#123c58;font-size:15px;line-height:1.9}
 .home-video-caption a{flex:0 0 auto;color:#17617c;font-size:12px;font-weight:bold}
@@ -838,16 +841,21 @@ document.getElementById('searchForm').addEventListener('submit',function(event){
   if(!videos.length){root.innerHTML='<p class="home-news-empty">لینک ویدیوی معتبری برای نمایش پیدا نشد.</p>';return}
   root.replaceChildren();
   const stage=document.createElement('div');stage.className='home-news-showcase';
-  const frame=document.createElement('iframe');frame.className='home-video-frame';frame.title='ویدیوی خبری دنتا';frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allowFullscreen=true;
+  const videoLink=document.createElement('a');videoLink.className='home-video-link';videoLink.target='_blank';videoLink.rel='noopener noreferrer';videoLink.setAttribute('aria-label','تماشای ویدیو در یوتیوب');
+  const thumb=document.createElement('img');thumb.className='home-video-thumb';thumb.alt='تصویر ویدیوی خبری دنتا';thumb.loading='lazy';
+  const play=document.createElement('span');play.className='home-video-play';play.setAttribute('aria-hidden','true');play.textContent='▶';
+  videoLink.append(thumb,play);
   const caption=document.createElement('div');caption.className='home-video-caption';
   const title=document.createElement('strong');const link=document.createElement('a');link.textContent='جزئیات ویدیو ←';
   caption.append(title,link);
   const dots=document.createElement('div');dots.className='home-video-dots';
-  stage.append(frame,caption,dots);root.appendChild(stage);
+  stage.append(videoLink,caption,dots);root.appendChild(stage);
   let current=0,timer=null;
   function show(index){
    current=index;const v=videos[current];
-   frame.src='https://www.youtube-nocookie.com/embed/'+v.id+'?autoplay=1&mute=1&playsinline=1&rel=0';
+   videoLink.href='https://www.youtube.com/watch?v='+v.id;
+   thumb.src='https://img.youtube.com/vi/'+v.id+'/hqdefault.jpg';
+   thumb.alt='تصویر بندانگشتی ویدیوی '+v.title;
    title.textContent=v.title;link.href='/news?slug='+encodeURIComponent(v.slug);
    [...dots.children].forEach((d,i)=>d.classList.toggle('active',i===current));
   }
@@ -855,7 +863,7 @@ document.getElementById('searchForm').addEventListener('submit',function(event){
   show(0);
   if(videos.length>1)timer=setInterval(()=>show((current+1)%videos.length),12000);
  }catch(e){root.innerHTML='<p class="home-news-empty">بارگذاری ویدیوها با مشکل روبه‌رو شد. لطفاً کمی بعد دوباره تلاش کنید.</p>';console.error('Denta video news:',e)}
-})();
+}
 </script>
 <script type="application/ld+json">
 {
