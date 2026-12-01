@@ -3,82 +3,120 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#092c45">
-<title>شبکه سلامت دنتا | اخبار و رویدادهای پزشکی</title>
-<meta name="description" content="شبکه سلامت دنتا؛ پخش پیوسته ویدیوهای خبری و آموزشی پزشکی و نمایش تازه‌ترین رویدادهای سلامت.">
+<title>DENTA TV | شبکه اختصاصی دنتا</title>
+<meta name="description" content="شبکه اختصاصی دنتا؛ به‌زودی با برنامه‌های آموزشی، خبری و گفت‌وگوهای سلامت و دندان‌پزشکی آغاز به کار می‌کند.">
 <link rel="canonical" href="https://denta-clinic.ir/live">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#071c2d;color:#edf6fc;font:15px/2 Tahoma,Arial,sans-serif}
-a{color:#8edcff;text-decoration:none}header{padding:14px 5%;background:#0b2d47;border-bottom:1px solid #ffffff20;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{font-size:21px;font-weight:900;color:#fff}.brand span{color:#55c5e9}
-nav{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}
-main{max-width:1180px;margin:28px auto;padding:0 16px}
-.hero{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:18px}
-.hero h1{font-size:clamp(23px,4vw,34px);margin:0;color:#fff}.hero p{margin:5px 0;color:#a9c4d6;font-size:13px}
-.live-pill{display:inline-flex;align-items:center;gap:8px;background:#55252c;color:#ffd9dc;padding:6px 13px;border-radius:30px;font-size:12px}
-.live-pill i{width:8px;height:8px;background:#ff4d5e;border-radius:50%;box-shadow:0 0 0 5px #ff4d5e25}
-.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,.8fr);gap:18px}
-.panel{background:#0d2b43;border:1px solid #ffffff18;border-radius:18px;padding:15px;min-width:0}
-.screen{width:100%;aspect-ratio:16/9;background:#020a12;border-radius:12px;overflow:hidden}
-.screen iframe{width:100%;height:100%;border:0}
-.now{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 4px;flex-wrap:wrap}
-.now strong{font-size:17px}.muted{color:#a8bdcc;font-size:12px}
-.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:9px 14px;background:#1b6385;color:#fff}
-button.secondary{background:#183d57;border:1px solid #ffffff2b}
-button:disabled{opacity:.5;cursor:not-allowed}
-.notice{font-size:11px;color:#a9c4d6;margin:12px 0 0}
-.side h2,.section h2{font-size:18px;margin:0 0 12px;color:#fff}
-.playlist{display:grid;gap:8px;max-height:470px;overflow:auto}
-.item{width:100%;text-align:right;background:#123650;border:1px solid #ffffff14;padding:10px;border-radius:11px;color:#e8f3fa}
-.item.active{border-color:#58c9ed;background:#164761}
-.item small{display:block;color:#a9c4d6;font-size:10px}
-.section{margin-top:20px}
-.events{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.event{background:#0d2b43;border:1px solid #ffffff18;border-radius:13px;padding:13px}
-.event strong{display:block;color:#fff;font-size:13px}.event p{margin:5px 0;color:#a9c4d6;font-size:11px}
-.empty{color:#a9c4d6;font-size:13px;padding:14px;background:#0d2b43;border-radius:12px}
-footer{text-align:center;color:#91aabd;font-size:11px;padding:30px 15px}
-@media(max-width:800px){.layout{grid-template-columns:1fr}.events{grid-template-columns:1fr}.playlist{max-height:260px}}
-</style></head>
+*{box-sizing:border-box}
+:root{color-scheme:dark}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#1b617b 0,transparent 42%),linear-gradient(145deg,#061626,#0b2942 58%,#071b2d);color:#f2f8fc;font:15px/2 Tahoma,Arial,sans-serif}
+a{color:#a8e7f8;text-decoration:none}
+header{padding:13px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;background:#071b2ddd;border-bottom:1px solid #ffffff18}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:900;font-size:20px}
+.brand img{width:42px;height:42px;object-fit:contain;border-radius:12px}
+.brand span{color:#75d7f2}
+nav{display:flex;gap:18px;font-size:13px}
+main{max-width:1040px;margin:34px auto;padding:0 16px}
+.intro{text-align:center;margin:0 auto 23px}
+.eyebrow{color:#d5b978;font-size:11px;letter-spacing:2px;font-weight:bold}
+h1{font-size:clamp(26px,5vw,42px);line-height:1.5;margin:7px 0;color:#fff}
+.intro p{color:#bfd1df;margin:0;font-size:14px}
+.broadcast{padding:clamp(16px,4vw,34px);border:1px solid #ffffff25;border-radius:25px;background:linear-gradient(145deg,#123b58dd,#0a263ddd);box-shadow:0 25px 75px #0005}
+.screen{aspect-ratio:16/9;min-height:220px;max-height:570px;border-radius:18px;overflow:hidden;display:grid;place-items:center;position:relative;background:radial-gradient(ellipse at 50% 35%,#1b5876 0,#0b2943 54%,#041522 100%);border:1px solid #9be7ff30}
+.screen:before,.screen:after{content:"";position:absolute;border:1px solid #e2c78430;border-radius:50%;width:65%;aspect-ratio:1;pointer-events:none}
+.screen:after{width:82%}
+.logo-stage{position:relative;z-index:1;text-align:center;padding:18px}
+.logo-stage img{width:clamp(100px,22vw,190px);height:auto;display:block;margin:0 auto 12px;filter:drop-shadow(0 12px 28px #0008)}
+.channel-name{font-weight:900;font-size:clamp(24px,5vw,43px);letter-spacing:2px;color:#fff;text-shadow:0 4px 20px #0007}
+.channel-name span{color:#77dff8}
+.coming{font-size:clamp(14px,2.5vw,20px);font-weight:bold;color:#f1d69a;margin-top:8px}
+.subline{font-size:12px;color:#d2e4ee;margin-top:8px}
+.status{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px 0 4px;color:#f3d99f;font-size:12px}
+.status i{width:8px;height:8px;border-radius:50%;background:#e5bd69;box-shadow:0 0 0 5px #e5bd6920}
+.music{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+button{font:inherit;border:0;border-radius:12px;padding:11px 20px;background:linear-gradient(135deg,#e5ca8e,#bd9856);color:#122b3e;font-weight:bold;cursor:pointer;box-shadow:0 8px 22px #0003}
+button.secondary{background:#173e58;color:#e7f6fc;border:1px solid #ffffff28;box-shadow:none}
+button:focus-visible,a:focus-visible{outline:3px solid #9de9ff;outline-offset:3px}
+.hint{text-align:center;color:#a9c1d1;font-size:11px;margin:13px 0 0}
+.programs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+.program{border:1px solid #ffffff1b;border-radius:15px;background:#0c2a43;padding:16px;text-align:center}
+.program b{display:block;color:#fff;font-size:14px}
+.program span{display:block;color:#a9c4d6;font-size:11px;margin-top:4px}
+footer{text-align:center;padding:27px 15px;color:#8faabd;font-size:11px}
+@media(max-width:650px){header{justify-content:center}nav{width:100%;justify-content:center;gap:13px}.programs{grid-template-columns:1fr}main{margin:22px auto}.screen{min-height:190px}}
+</style>
+</head>
 <body>
-<header><a class="brand" href="/">DENTA <span>| شبکه سلامت</span></a><nav><a href="/">صفحه اصلی</a><a href="/news">اخبار پزشکی</a><a href="/calendar">تقویم رویدادها</a></nav></header>
+<header>
+<a class="brand" href="/"><img src="/denta-logo.svg" alt="لوگوی دنتا"><span>DENTA TV</span></a>
+<nav><a href="/">صفحه اصلی دنتا</a><a href="/news">اخبار پزشکی</a><a href="/calendar">تقویم رویدادها</a></nav>
+</header>
 <main>
-<div class="hero"><div><h1>شبکه سلامت دنتا</h1><p>اخبار، گزارش‌ها و رویدادهای پزشکی و دندان‌پزشکی</p></div><span class="live-pill"><i></i> کانال پیوسته دنتا</span></div>
-<div class="layout">
-<section class="panel">
-<div class="screen" id="screen"><div style="height:100%;display:grid;place-items:center;color:#9bb8ca">در حال دریافت برنامه‌های شبکه...</div></div>
-<div class="now"><strong id="currentTitle">در حال آماده‌سازی پخش</strong><span class="muted" id="counter"></span></div>
-<div class="muted" id="currentSummary">ویدیوهای منتشرشده و تأییدشده دنتا در این بخش نمایش داده می‌شوند.</div>
-<div class="controls"><button id="playBtn" type="button">▶ شروع پخش</button><button id="prevBtn" class="secondary" type="button">قبلی</button><button id="nextBtn" class="secondary" type="button">بعدی</button><button id="refreshBtn" class="secondary" type="button">بروزرسانی برنامه</button></div>
-<p class="notice">برای شروع پخش، دکمه «شروع پخش» را لمس کنید. ادامه خودکار بین ویدیوهای یوتیوب در صورت پشتیبانی و اجازه پخش مرورگر انجام می‌شود؛ ویدیوهای آپارات ممکن است به انتخاب دستی نیاز داشته باشند. پخش در پس‌زمینه یا هنگام بسته‌بودن صفحه تضمین‌شده نیست.</p>
+<section class="intro">
+<div class="eyebrow">DENTA TELEVISION</div>
+<h1>شبکه اختصاصی دنتا</h1>
+<p>رسانه‌ای برای آگاهی، آموزش و لبخندهای سالم‌تر</p>
 </section>
-<aside class="panel side"><h2>فهرست برنامه‌ها</h2><div id="playlist" class="playlist"><p class="muted">در حال دریافت ویدیوها...</p></div></aside>
+<section class="broadcast" aria-label="شبکه تلویزیونی دنتا">
+<div class="screen">
+<div class="logo-stage">
+<img src="/denta-logo.svg" alt="نشان تصویری دنتا">
+<div class="channel-name">DENTA <span>TV</span></div>
+<div class="coming">به‌زودی شبکه دنتا پخش خواهد شد</div>
+<div class="subline">در حال آماده‌سازی نخستین برنامه‌ها</div>
 </div>
-<section class="section"><h2>همایش‌ها و رویدادهای پزشکی</h2><div id="events" class="events"><p class="empty">در حال دریافت رویدادها...</p></div></section>
+</div>
+<div class="status"><i></i> پخش رسمی به‌زودی آغاز می‌شود</div>
+<div class="music">
+<button id="musicBtn" type="button">♫ پخش موسیقی دنتا</button>
+<button id="stopBtn" class="secondary" type="button" disabled>توقف موسیقی</button>
+</div>
+<p class="hint">برای شنیدن موسیقی، دکمه پخش را لمس کنید. پخش خودکار صدا در مرورگرهای موبایل ممکن است مسدود باشد.</p>
+</section>
+<section class="programs" aria-label="برنامه‌های آینده دنتا">
+<div class="program"><b>آموزش سلامت دهان و دندان</b><span>نکته‌های کاربردی با زبان ساده</span></div>
+<div class="program"><b>اخبار و رویدادهای پزشکی</b><span>خبرها و تازه‌های حوزه سلامت</span></div>
+<div class="program"><b>گفت‌وگو با متخصصان</b><span>مصاحبه‌ها و برنامه‌های اختصاصی</span></div>
+</section>
 </main>
-<footer>© دنتا | شبکه اطلاع‌رسانی پزشکی · برای هر خبر، منبع اصلی آن بررسی شود.</footer>
+<footer>© DENTA TV · شبکه اختصاصی دنتا · همراه انتخاب مطمئن شما</footer>
 <script>
-let videos=[],index=0,player=null,ytReady=false;
-const $=id=>document.getElementById(id);
-function parseVideo(raw){
- try{const u=new URL(raw),host=u.hostname.replace(/^www\./,'');if(host==='youtu.be')return{type:'youtube',id:u.pathname.split('/').filter(Boolean)[0]||''};
- if(host.endsWith('youtube.com'))return{type:'youtube',id:u.searchParams.get('v')||((u.pathname.match(/\/embed\/([^/?]+)/)||[])[1])||''};
- if(host.endsWith('aparat.com')){const m=u.pathname.match(/^\/(?:v|video\/video\/embed\/videohash)\/([A-Za-z0-9]+)/);if(m)return{type:'aparat',id:m[1]}}
- }catch(e){}return null;
+let audioContext=null,masterGain=null,voices=[],musicTimer=null,step=0;
+const btn=document.getElementById('musicBtn'),stopBtn=document.getElementById('stopBtn');
+function tone(freq,start,duration,volume){
+ const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+ osc.type='sine';osc.frequency.value=freq;
+ gain.gain.setValueAtTime(0.0001,start);
+ gain.gain.exponentialRampToValueAtTime(volume,start+0.45);
+ gain.gain.exponentialRampToValueAtTime(0.0001,start+duration);
+ osc.connect(gain);gain.connect(masterGain);osc.start(start);osc.stop(start+duration+0.05);
 }
-function renderPlaylist(){const root=$('playlist');root.replaceChildren();videos.forEach((v,i)=>{const b=document.createElement('button');b.className='item'+(i===index?' active':'');b.innerHTML='<span></span><small></small>';b.querySelector('span').textContent=v.title;b.querySelector('small').textContent=v.category||'پزشکی';b.addEventListener('click',()=>play(i,true));root.appendChild(b)});$('counter').textContent=videos.length?('برنامه '+(index+1)+' از '+videos.length):''}
-function next(){if(videos.length)play((index+1)%videos.length,true)}
-function play(i,userAction=false){if(!videos.length)return;index=(i+videos.length)%videos.length;const v=videos[index];$('currentTitle').textContent=v.title;$('currentSummary').textContent=v.summary||v.source_name||'ویدیوی خبری و آموزشی';renderPlaylist();const root=$('screen');root.replaceChildren();
- const video=parseVideo(v.video_url);if(!video){root.textContent='نشانی ویدیو معتبر نیست.';return}
- if(video.type==='youtube'){const frame=document.createElement('iframe');frame.id='dentaYtFrame';frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(video.id)+'?enablejsapi=1&autoplay='+(userAction?'1':'0')+'&rel=0';frame.title=v.title;frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;root.appendChild(frame);loadYouTubeApi();if(window.YT&&window.YT.Player)setTimeout(setupYTPlayer,250);}
- else{const frame=document.createElement('iframe');frame.src='https://www.aparat.com/video/video/embed/videohash/'+encodeURIComponent(video.id)+'/vt/frame';frame.title=v.title;frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;root.appendChild(frame)}
+function playPhrase(){
+ if(!audioContext||audioContext.state!=='running')return;
+ const now=audioContext.currentTime;
+ const chords=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]];
+ const chord=chords[step%chords.length];
+ chord.forEach((f,i)=>tone(f,now+i*.16,3.7,.035));
+ tone([523.25,493.88,440,392][step%4],now+.35,2.2,.018);
+ step++;
 }
-function setupYTPlayer(){const frame=$('dentaYtFrame');if(!frame||!window.YT||!window.YT.Player)return;try{player=new YT.Player('dentaYtFrame',{events:{onStateChange:event=>{if(event.data===0)next()}}})}catch(e){console.warn('YouTube player setup:',e)}}\nfunction loadYouTubeApi(){if(window.YT&&window.YT.Player){ytReady=true;setupYTPlayer();return}if(document.getElementById('yt-api'))return;const s=document.createElement('script');s.id='yt-api';s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);window.onYouTubeIframeAPIReady=()=>{ytReady=true;setupYTPlayer()}}
-async function load(){try{const cfg=await fetch('/api/config',{cache:'no-store'}).then(r=>r.json());const base=cfg.supabaseUrl.replace(/\/$/,'');const headers={apikey:cfg.supabaseKey,Authorization:'Bearer '+cfg.supabaseKey};
- const rows=await fetch(base+'/rest/v1/denta_news?select=title,slug,summary,video_url,category,source_name,published_at&status=eq.published&video_url=not.is.null&order=published_at.desc&limit=50',{headers}).then(r=>{if(!r.ok)throw Error();return r.json()});
- videos=rows.filter(v=>v.category!=='طنز دندان‌پزشکی'&&parseVideo(v.video_url));if(videos.length){play(0,false)}else{$('screen').textContent='هنوز ویدیوی پزشکی منتشرشده‌ای برای شبکه ثبت نشده است.';$('currentTitle').textContent='برنامه‌ای در صف پخش نیست'}
- const ev=await fetch(base+'/rest/v1/denta_news?select=title,summary,published_at,source_name&status=eq.published&category=eq.'+encodeURIComponent('همایش‌ها و رویدادها')+'&order=published_at.desc&limit=6',{headers}).then(r=>r.ok?r.json():[]);
- const er=$('events');er.replaceChildren();if(!ev.length){er.innerHTML='<p class="empty">هنوز رویداد منتشرشده‌ای ثبت نشده است. خبرهای همایش و رویداد را از پنل دنتا منتشر کنید.</p>'}else ev.forEach(e=>{const card=document.createElement('article');card.className='event';const h=document.createElement('strong');h.textContent=e.title;const p=document.createElement('p');p.textContent=e.summary||e.source_name||'رویداد پزشکی';card.append(h,p);er.appendChild(card)});
- }catch(e){$('playlist').textContent='دریافت برنامه‌های شبکه با مشکل روبه‌رو شد.';$('screen').textContent='اتصال به خبرهای دنتا برقرار نشد.'}}
-$('playBtn').addEventListener('click',()=>play(index,true));$('nextBtn').addEventListener('click',next);$('prevBtn').addEventListener('click',()=>play(index-1,true));$('refreshBtn').addEventListener('click',load);load();
-</script></body></html>
+async function startMusic(){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC){alert('پخش موسیقی در این مرورگر پشتیبانی نمی‌شود.');return}
+  if(!audioContext){audioContext=new AC();masterGain=audioContext.createGain();masterGain.gain.value=.65;masterGain.connect(audioContext.destination)}
+  await audioContext.resume();playPhrase();
+  if(musicTimer)clearInterval(musicTimer);
+  musicTimer=setInterval(playPhrase,3600);
+  btn.disabled=true;btn.textContent='♫ موسیقی در حال پخش است';stopBtn.disabled=false;
+ }catch(e){alert('برای پخش موسیقی، دوباره دکمه را لمس کنید.')}
+}
+function stopMusic(){
+ if(musicTimer){clearInterval(musicTimer);musicTimer=null}
+ if(audioContext&&masterGain)masterGain.gain.setTargetAtTime(.0001,audioContext.currentTime,.08);
+ btn.disabled=false;btn.textContent='♫ پخش موسیقی دنتا';stopBtn.disabled=true;
+}
+btn.addEventListener('click',startMusic);stopBtn.addEventListener('click',stopMusic);
+</script>
+</body>
+</html>
