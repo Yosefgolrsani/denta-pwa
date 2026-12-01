@@ -507,6 +507,16 @@ footer{margin-top:0}
 .denta-today-event b{display:block;color:#a17e42;font-size:11px;margin-bottom:2px}
 @media(max-width:760px){.denta-today{margin-top:14px;padding:0 13px}.denta-today-card{padding:14px 15px;gap:8px}.denta-today-date strong{font-size:15px}.denta-today-event{font-size:12px;padding-right:57px}}
 
+
+/* DENTA TV autoplay feature at the very top of the homepage */
+.denta-tv-home{max-width:1120px;margin:22px auto 28px;padding:0 20px;direction:rtl}
+.denta-tv-home-card{overflow:hidden;border:1px solid #dce6ee;border-radius:22px;background:linear-gradient(135deg,#0c2036,#123c58 65%,#14596b);box-shadow:0 18px 45px #123c5820;color:#fff}
+.denta-tv-home-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 19px}
+.denta-tv-home-brand{display:flex;align-items:center;gap:10px}.denta-tv-home-brand img{width:42px;height:42px;object-fit:contain}.denta-tv-home-brand strong{display:block;color:#f0d9a7;font-size:17px;letter-spacing:1px}.denta-tv-home-brand small{display:block;color:#d4e2eb;font-size:11px}
+.denta-tv-home-status{font-size:10px;color:#f0d9a7;border:1px solid #e6d2a655;border-radius:30px;padding:5px 10px;white-space:nowrap}
+.denta-tv-home-video{display:block;width:100%;aspect-ratio:16/9;max-height:560px;background:#061522;object-fit:contain}
+.denta-tv-home-note{margin:0;padding:10px 16px 13px;color:#d4e2eb;font-size:11px;text-align:center}
+@media(max-width:700px){.denta-tv-home{margin:14px auto 20px;padding:0 12px}.denta-tv-home-card{border-radius:17px}.denta-tv-home-head{padding:11px 13px}.denta-tv-home-brand img{width:36px;height:36px}.denta-tv-home-brand strong{font-size:15px}.denta-tv-home-video{max-height:none}.denta-tv-home-note{font-size:10px}}
 </style>
 </head>
 <body>
@@ -528,6 +538,20 @@ footer{margin-top:0}
  </div>
 </header>
 <main>
+ 
+ <section class="denta-tv-home" aria-label="شبکه اختصاصی دنتا">
+  <div class="denta-tv-home-card">
+   <div class="denta-tv-home-head">
+    <div class="denta-tv-home-brand"><img src="/denta-logo.svg" alt="لوگوی دنتا"><span><strong>DENTA TV</strong><small>شبکه اختصاصی دنتا</small></span></div>
+    <span class="denta-tv-home-status">▶ پخش ویژه</span>
+   </div>
+   <video id="dentaTvHomePlayer" class="denta-tv-home-video" controls autoplay muted playsinline preload="metadata" poster="/denta-hero-photo.jpg">
+    <source src="https://resource2.heygen.ai/video/2adea39bbee44f1394336c61315b6feb/original.mp4?Expires=1796688000&Signature=QHzci7E6czIOZHA89vPpWUwvEfAwSCL4EeJ26Ag3gY7JvrOt9Zn4sYQWDx1c6JBRYnkxyTSkjUG~mo1eTaYslvat27TWzJluBvtxXYiF3WN6ZtJId97HSt54XmCPf3PgoHhPX0tJardCvg-fyYBhdiKHTfsQ3yDvCPC43~YLoNq4IEH5Lcx4D9y37pEONYJDWjT7HApw8aUJOX9LEYwJ~zYH0fsacBV80OZLLw6UvA3joNfMs-ur-e7ImqxLQbmrL1KW61ddeNk0GQrqY6cU~TLB4WsPzPGG9Qqvk8TM5UkBGhyg2AEIC3A0bm~n4qdr2QTi5yhJrOPPb4W2EVrEFw__&Key-Pair-Id=K3H8X2ML80PLF9" type="video/mp4">
+    مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
+   </video>
+   <p class="denta-tv-home-note">برای پخش خودکار، ویدیو ابتدا بی‌صدا شروع می‌شود؛ برای شنیدن موسیقی، صدای پخش‌کننده را فعال کنید.</p>
+  </div>
+ </section>
  <section class="hero" style="max-width:none;margin:0;padding-left:22px;padding-right:22px">
   <div class="hero-inner">
    <div>
