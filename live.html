@@ -22,7 +22,12 @@ main{max-width:1040px;margin:34px auto;padding:0 16px}
 h1{font-size:clamp(26px,5vw,42px);line-height:1.5;margin:7px 0;color:#fff}
 .intro p{color:#bfd1df;margin:0;font-size:14px}
 .broadcast{padding:clamp(16px,4vw,34px);border:1px solid #ffffff25;border-radius:25px;background:linear-gradient(145deg,#123b58dd,#0a263ddd);box-shadow:0 25px 75px #0005}
-.screen{aspect-ratio:16/9;min-height:220px;max-height:570px;border-radius:18px;overflow:hidden;display:grid;place-items:center;position:relative;background:radial-gradient(ellipse at 50% 35%,#1b5876 0,#0b2943 54%,#041522 100%);border:1px solid #9be7ff30}
+.screen{aspect-ratio:16/9;min-height:220px;max-height:570px;border-radius:18px;overflow:hidden;display:block;position:relative;background:#041522;border:1px solid #9be7ff30}
+.screen video{display:block;width:100%;height:100%;min-height:220px;max-height:570px;aspect-ratio:16/9;object-fit:contain;background:#041522}
+.screen-watermark{position:absolute;top:14px;left:14px;z-index:3;display:flex;flex-direction:column;align-items:center;padding:6px 8px;border:1px solid #ffffff55;border-radius:10px;background:#061b2ddd;box-shadow:0 4px 16px #0007;pointer-events:none}
+.screen-watermark img{width:38px;height:38px;object-fit:contain}
+.screen-watermark b{font-size:10px;letter-spacing:1px;color:#f1d69a;line-height:1.3}
+@media(max-width:650px){.screen{min-height:0}.screen video{min-height:0}.screen-watermark{top:9px;left:9px;padding:4px 6px}.screen-watermark img{width:29px;height:29px}.screen-watermark b{font-size:8px}}
 .screen:before,.screen:after{content:"";position:absolute;border:1px solid #e2c78430;border-radius:50%;width:65%;aspect-ratio:1;pointer-events:none}
 .screen:after{width:82%}
 .logo-stage{position:relative;z-index:1;text-align:center;padding:18px}
@@ -59,19 +64,14 @@ footer{text-align:center;padding:27px 15px;color:#8faabd;font-size:11px}
 </section>
 <section class="broadcast" aria-label="شبکه تلویزیونی دنتا">
 <div class="screen">
-<div class="logo-stage">
-<img src="/denta-logo.svg" alt="نشان تصویری دنتا">
-<div class="channel-name">DENTA <span>TV</span></div>
-<div class="coming">به‌زودی شبکه دنتا پخش خواهد شد</div>
-<div class="subline">در حال آماده‌سازی نخستین برنامه‌ها</div>
+<video id="dentaLivePlayer" controls autoplay muted playsinline preload="metadata" poster="/denta-hero-photo.jpg">
+ <source src="https://resource2.heygen.ai/video/2adea39bbee44f1394336c61315b6feb/original.mp4?Expires=1796688000&Signature=QHzci7E6czIOZHA89vPpWUwvEfAwSCL4EeJ26Ag3gY7JvrOt9Zn4sYQWDx1c6JBRYnkxyTSkjUG~mo1eTaYslvat27TWzJluBvtxXYiF3WN6ZtJId97HSt54XmCPf3PgoHhPX0tJardCvg-fyYBhdiKHTfsQ3yDvCPC43~YLoNq4IEH5Lcx4D9y37pEONYJDWjT7HApw8aUJOX9LEYwJ~zYH0fsacBV80OZLLw6UvA3joNfMs-ur-e7ImqxLQbmr1LKW61ddeNk0GQrqY6cU~TLB4WsPzPGG9Qqvk8TM5UkBGhyg2AEIC3A0bm~n4qdr2QTi5yhJrOPPb4W2EVrEFw__&Key-Pair-Id=K3H8X2ML80PLF9" type="video/mp4">
+ مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
+</video>
+<div class="screen-watermark" aria-label="DENTA TV"><img src="/denta-logo.svg" alt="لوگوی دنتا"><b>DENTA TV</b></div>
 </div>
-</div>
-<div class="status"><i></i> پخش رسمی به‌زودی آغاز می‌شود</div>
-<div class="music">
-<button id="musicBtn" type="button">♫ پخش موسیقی دنتا</button>
-<button id="stopBtn" class="secondary" type="button" disabled>توقف موسیقی</button>
-</div>
-<p class="hint">برای شنیدن موسیقی، دکمه پخش را لمس کنید. پخش خودکار صدا در مرورگرهای موبایل ممکن است مسدود باشد.</p>
+<div class="status"><i></i> پخش آزمایشی شبکه دنتا</div>
+<p class="hint">ویدیو ابتدا بی‌صدا پخش می‌شود؛ برای شنیدن موسیقی، صدای پخش‌کننده را فعال کنید.</p>
 </section>
 <section class="programs" aria-label="برنامه‌های آینده دنتا">
 <div class="program"><b>آموزش سلامت دهان و دندان</b><span>نکته‌های کاربردی با زبان ساده</span></div>
