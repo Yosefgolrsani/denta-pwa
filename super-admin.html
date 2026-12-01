@@ -123,7 +123,9 @@ button:disabled{opacity:.55;cursor:wait}
 <label for="newsSlug">نشانی انگلیسی خبر</label><input id="newsSlug" required pattern="[a-z0-9-]+" placeholder="new-dental-technology">
 <label for="newsSummary">خلاصه خبر</label><textarea id="newsSummary" maxlength="500"></textarea>
 <label for="newsContent">متن خبر و توضیحات</label><textarea id="newsContent" required style="min-height:190px"></textarea>
-<label for="newsCover">نشانی تصویر خبر (اختیاری)</label><input id="newsCover" type="url" placeholder="https://...">
+<label for="newsCover">نشانی تصویر خبر یا تصویر بندانگشتی (اختیاری)</label><input id="newsCover" type="url" placeholder="https://...">
+<label for="newsVideoUrl">لینک ویدیوی یوتیوب (اختیاری)</label><input id="newsVideoUrl" type="url" placeholder="https://youtu.be/...">
+<p class="muted">برای ویدیوهای یوتیوب، لینک اصلی یا لینک Embed را وارد کنید. ویدیو داخل صفحه خبر نمایش داده می‌شود.</p>
 <label for="newsCategory">دسته‌بندی</label><select id="newsCategory"><option>دندان‌پزشکی</option><option>سلامت دهان و دندان</option><option>فناوری‌های درمانی</option><option>پژوهش‌های پزشکی</option><option>همایش‌ها و رویدادها</option></select>
 <label for="newsSourceName">نام منبع خبر</label><input id="newsSourceName" required maxlength="120" placeholder="نام رسانه یا سازمان علمی">
 <label for="newsSourceUrl">لینک منبع اصلی</label><input id="newsSourceUrl" type="url" required placeholder="https://...">
@@ -325,12 +327,12 @@ async function loadNewsAdmin(){
   const card=document.createElement('article');card.className='request';
   const h=document.createElement('h3');h.textContent=n.title;card.appendChild(h);
   const meta=document.createElement('div');meta.className='meta';
-  addLine(meta,'نشانی','/news?slug='+n.slug);addLine(meta,'دسته‌بندی',n.category);addLine(meta,'منبع',n.source_name);addLine(meta,'وضعیت',n.status==='published'?'منتشرشده':'پیش‌نویس');card.appendChild(meta);
+  addLine(meta,'نشانی','/news?slug='+n.slug);addLine(meta,'دسته‌بندی',n.category);addLine(meta,'منبع',n.source_name);if(n.video_url)addLine(meta,'ویدیو','دارای ویدیوی یوتیوب');addLine(meta,'وضعیت',n.status==='published'?'منتشرشده':'پیش‌نویس');card.appendChild(meta);
   const actions=document.createElement('div');actions.className='request-actions';
   const edit=document.createElement('button');edit.className='soft';edit.textContent='ویرایش';
   edit.addEventListener('click',()=>{
    $('newsId').value=n.id;$('newsTitle').value=n.title;$('newsSlug').value=n.slug;$('newsSummary').value=n.summary||'';
-   $('newsContent').value=n.content;$('newsCover').value=n.cover_image_url||'';$('newsCategory').value=n.category||'دندان‌پزشکی';
+   $('newsContent').value=n.content;$('newsCover').value=n.cover_image_url||'';$('newsVideoUrl').value=n.video_url||'';$('newsCategory').value=n.category||'دندان‌پزشکی';
    $('newsSourceName').value=n.source_name;$('newsSourceUrl').value=n.source_url;$('newsStatus').value=n.status;
    $('saveNewsBtn').textContent='ذخیره تغییرات';$('newsAdmin').scrollIntoView({behavior:'smooth'});
   });
@@ -350,7 +352,7 @@ $('newsForm').addEventListener('submit',async e=>{
  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)){newsMessage('نشانی خبر باید با حروف انگلیسی کوچک، عدد و خط تیره باشد.','error');return}
  const sourceUrl=$('newsSourceUrl').value.trim();
  try{const u=new URL(sourceUrl);if(!['http:','https:'].includes(u.protocol))throw new Error()}catch{newsMessage('لینک منبع معتبر نیست.','error');return}
- const payload={title:$('newsTitle').value.trim(),slug,summary:$('newsSummary').value.trim()||null,content:$('newsContent').value.trim(),cover_image_url:$('newsCover').value.trim()||null,category:$('newsCategory').value,source_name:$('newsSourceName').value.trim(),source_url:sourceUrl,status:$('newsStatus').value};
+ const payload={title:$('newsTitle').value.trim(),slug,summary:$('newsSummary').value.trim()||null,content:$('newsContent').value.trim(),cover_image_url:$('newsCover').value.trim()||null,video_url:$('newsVideoUrl').value.trim()||null,category:$('newsCategory').value,source_name:$('newsSourceName').value.trim(),source_url:sourceUrl,status:$('newsStatus').value};
  const id=$('newsId').value;if(id)payload.id=id;else payload.author_id=(await client.auth.getUser()).data.user.id;
  $('saveNewsBtn').disabled=true;
  const {error}=await client.from('denta_news').upsert(payload);
