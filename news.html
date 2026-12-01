@@ -41,7 +41,7 @@ async function loadNews(){
  const list=document.getElementById('newsList');
  try{
   const cfg=await fetch('/api/config',{cache:'no-store'}).then(r=>r.json());
-  const url=cfg.supabaseUrl.replace(/\/$/,'')+'/rest/v1/denta_news?select=title,slug,summary,content,cover_image_url,video_url,category,source_name,source_url,published_at&status=eq.published&order=published_at.desc';
+  const url=cfg.supabaseUrl.replace(/\/$/,'')+'/rest/v1/denta_news?select=title,slug,summary,content,cover_image_url,video_url,category,source_name,source_url,published_at&status=eq.published&video_url=not.is.null&order=published_at.desc';
   const res=await fetch(url,{headers:{apikey:cfg.supabaseKey,Authorization:'Bearer '+cfg.supabaseKey}});
   if(!res.ok)throw new Error('دریافت اخبار انجام نشد. اتصال پایگاه داده را بررسی کنید.');
   const rows=await res.json(),slug=new URLSearchParams(location.search).get('slug');
