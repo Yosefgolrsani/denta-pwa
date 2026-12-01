@@ -327,7 +327,7 @@ async function loadNewsAdmin(){
   const card=document.createElement('article');card.className='request';
   const h=document.createElement('h3');h.textContent=n.title;card.appendChild(h);
   const meta=document.createElement('div');meta.className='meta';
-  addLine(meta,'نشانی','/news?slug='+n.slug);addLine(meta,'دسته‌بندی',n.category);addLine(meta,'منبع',n.source_name);if(n.video_url)addLine(meta,'ویدیو','دارای ویدیوی یوتیوب');addLine(meta,'وضعیت',n.status==='published'?'منتشرشده':'پیش‌نویس');card.appendChild(meta);
+  addLine(meta,'نشانی','/news?slug='+n.slug);addLine(meta,'دسته‌بندی',n.category);addLine(meta,'منبع',n.source_name);if(n.video_url)addLine(meta,'ویدیو','دارای ویدیوی آپارات');addLine(meta,'وضعیت',n.status==='published'?'منتشرشده':'پیش‌نویس');card.appendChild(meta);
   const actions=document.createElement('div');actions.className='request-actions';
   const edit=document.createElement('button');edit.className='soft';edit.textContent='ویرایش';
   edit.addEventListener('click',()=>{
