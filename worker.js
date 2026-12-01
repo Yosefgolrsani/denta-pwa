@@ -17,6 +17,11 @@ export default {
       return env.ASSETS.fetch(new Request(new URL("/andisheh-dentistry.html", url), request));
     }
 
+    // شبکه سلامت دنتا
+    if (url.pathname === "/live" || url.pathname === "/live/") {
+      return env.ASSETS.fetch(new Request(new URL("/live.html", url), request));
+    }
+
     // صفحه اخبار پزشکی دنتا
     // از مسیر تمیز /news استفاده می‌کنیم تا با هدایت خودکار فایل‌های HTML حلقه ایجاد نشود.
     if (url.pathname === "/news" || url.pathname === "/news/") {
