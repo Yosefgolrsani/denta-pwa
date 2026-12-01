@@ -608,6 +608,13 @@ footer{margin-top:0}
    </div>
   </div>
  </section>
+ <section class="home-news-section" id="funny-dental-videos">
+  <div class="home-news-inner">
+   <div class="home-news-heading"><div><span class="kicker">DENTA FUN</span><h2>ویدیوهای طنز دندان‌پزشکی</h2><p>لحظه‌های سرگرم‌کننده با موضوع دندان‌پزشکی؛ برای لبخندی بیشتر در کنار دنتا.</p></div><a href="/news" class="btn outline">همه ویدیوها</a></div>
+   <div id="homeFunnyVideos"><p class="home-news-empty">ویدیوهای طنز دنتا در حال دریافت هستند...</p></div>
+  </div>
+ </section>
+
  <section class="home-news-section" id="latest-news">
   <div class="home-news-inner">
    <div class="home-news-heading"><div><span class="kicker">DENTA NEWS</span><h2>آخرین اخبار و ویدیوهای دندان‌پزشکی</h2><p>خبرهای علمی و ویدیوهای آموزشی و رویدادهای معتبر دندان‌پزشکی.</p></div><a href="/news" class="btn primary">مشاهده همه اخبار</a></div>
@@ -814,6 +821,29 @@ document.getElementById('searchForm').addEventListener('submit',function(event){
  searchClinics(q,location);
 });
 </script>
+<script>
+(async function loadHomeFunnyVideos(){
+ const root=document.getElementById('homeFunnyVideos');if(!root)return;
+ try{
+  const cfgResponse=await fetch('/api/config',{cache:'no-store'});if(!cfgResponse.ok)throw new Error('config');
+  const cfg=await cfgResponse.json();const base=cfg.supabaseUrl.replace(/\/$/,'');
+  const endpoint=base+'/rest/v1/denta_news?select=title,slug,video_url,category&status=eq.published&video_url=not.is.null&category=eq.'+encodeURIComponent('طنز دندان‌پزشکی')+'&order=published_at.desc&limit=12';
+  const response=await fetch(endpoint,{headers:{apikey:cfg.supabaseKey,Authorization:'Bearer '+cfg.supabaseKey}});
+  if(!response.ok)throw new Error('news');
+  const rows=await response.json(),videos=rows.map(n=>{try{const u=new URL(n.video_url);const m=u.hostname.endsWith('aparat.com')?u.pathname.match(/^\/(?:v|video\/video\/embed\/videohash)\/([A-Za-z0-9]+)/):null;return m?{...n,id:m[1]}:null}catch(e){return null}}).filter(Boolean);
+  if(!videos.length){root.innerHTML='<p class="home-news-empty">هنوز ویدیوی طنز منتشرشده‌ای ثبت نشده است.</p>';return}
+  root.replaceChildren();const stage=document.createElement('div');stage.className='home-news-showcase';
+  const frame=document.createElement('iframe');frame.className='home-video-frame';frame.title='ویدیوی طنز دندان‌پزشکی آپارات';frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';
+  const caption=document.createElement('div');caption.className='home-video-caption';const title=document.createElement('strong');const link=document.createElement('a');link.textContent='جزئیات ویدیو ←';caption.append(title,link);
+  const dots=document.createElement('div');dots.className='home-video-dots';stage.append(frame,caption,dots);root.appendChild(stage);
+  let current=0,timer=null;
+  function show(i){current=i;const v=videos[i];frame.src='https://www.aparat.com/video/video/embed/videohash/'+v.id+'/vt/frame';title.textContent=v.title;link.href='/news?slug='+encodeURIComponent(v.slug);[...dots.children].forEach((d,j)=>d.classList.toggle('active',i===j))}
+  videos.forEach((v,i)=>{const dot=document.createElement('button');dot.type='button';dot.className='home-video-dot';dot.setAttribute('aria-label','نمایش ویدیوی طنز '+(i+1));dot.addEventListener('click',()=>{clearInterval(timer);show(i);if(videos.length>1)timer=setInterval(()=>show((current+1)%videos.length),12000)});dots.appendChild(dot)});
+  show(0);if(videos.length>1)timer=setInterval(()=>show((current+1)%videos.length),12000);
+ }catch(e){root.innerHTML='<p class="home-news-empty">بارگذاری ویدیوهای طنز با مشکل روبه‌رو شد.</p>';console.error('Denta funny videos:',e)}
+})();
+</script>
+
 <script>
 (async function loadHomeNews(){
  const root=document.getElementById('homeNewsGrid');if(!root)return;
