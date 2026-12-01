@@ -492,15 +492,15 @@ footer{margin-top:0}
 
 
 /* Compact live Persian date and today's occasions */
-.denta-today{max-width:1120px;margin:22px auto 0;padding:0 20px}
-.denta-today-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 20px;border:1px solid #dce7ef;border-radius:18px;background:linear-gradient(110deg,#fff,#eef5fa);box-shadow:0 10px 28px #123c580c}
+.denta-today{max-width:1120px;margin:22px auto 0;padding:0 20px;direction:rtl}
+.denta-today-card{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding:18px 22px;border:1px solid #dce7ef;border-radius:18px;background:linear-gradient(110deg,#fff,#eef5fa);box-shadow:0 10px 28px #123c580c}
 .denta-today-date{display:flex;align-items:center;gap:13px;min-width:0}
 .denta-today-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:14px;background:#123c58;color:#f0d9a7;font-size:22px}
-.denta-today-date strong{display:block;color:#123c58;font-size:16px}
-.denta-today-date small{display:block;color:#718096;font-size:10px;margin-top:2px}
-.denta-today-event{max-width:48%;text-align:left;color:#52677a;font-size:12px}
-.denta-today-event b{display:block;color:#a17e42;font-size:10px;margin-bottom:3px}
-@media(max-width:600px){.denta-today{margin-top:14px;padding:0 13px}.denta-today-card{align-items:flex-start;flex-direction:column;padding:13px 14px;gap:9px}.denta-today-date strong{font-size:14px}.denta-today-event{max-width:100%;text-align:right;padding-right:57px}}
+.denta-today-date strong{display:block;color:#123c58;font-size:17px;line-height:1.8}
+.denta-today-date small{display:block;color:#718096;font-size:11px;margin-top:2px}
+.denta-today-event{width:auto;max-width:none;text-align:right;color:#52677a;font-size:13px;line-height:1.9;padding:10px 57px 0 0;border-top:1px solid #e2eaf0}
+.denta-today-event b{display:block;color:#a17e42;font-size:11px;margin-bottom:2px}
+@media(max-width:760px){.denta-today{margin-top:14px;padding:0 13px}.denta-today-card{padding:14px 15px;gap:8px}.denta-today-date strong{font-size:15px}.denta-today-event{font-size:12px;padding-right:57px}}
 
 </style>
 </head>
