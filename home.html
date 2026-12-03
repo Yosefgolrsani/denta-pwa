@@ -523,17 +523,17 @@ footer{margin-top:0}
 @media(max-width:700px){.denta-tv-home{margin:14px auto 20px;padding:0 12px}.denta-tv-home-card{border-radius:17px}.denta-tv-home-head{padding:11px 13px}.denta-tv-home-brand img{width:36px;height:36px}.denta-tv-home-brand strong{font-size:15px}.denta-tv-home-video{max-height:none}.denta-tv-watermark{top:10px;left:10px;padding:5px 7px;border-radius:9px}.denta-tv-watermark img{width:30px;height:30px}.denta-tv-watermark strong{font-size:9px}.denta-tv-home-note{font-size:10px}}
 
 /* DENTA homepage ticker */
-.denta-home-ticker{direction:rtl;display:flex;align-items:stretch;gap:0;overflow:hidden;background:linear-gradient(100deg,#102b46,#173f59 58%,#102b46);border-top:1px solid #c5a46b;border-bottom:1px solid #c5a46b;min-height:52px;color:#fff;box-shadow:0 7px 22px #10243a12}
-.denta-ticker-label{position:relative;z-index:2;flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:0 19px;background:linear-gradient(135deg,#e4d0a4,#c4a064);color:#17334a;font-size:12px;font-weight:900;white-space:nowrap}
+.denta-home-ticker{direction:rtl;display:flex!important;align-items:stretch;gap:0;overflow:hidden;position:relative;z-index:5;width:100%;min-height:60px;background:linear-gradient(100deg,#102b46,#173f59 58%,#102b46);border-top:2px solid #c5a46b;border-bottom:2px solid #c5a46b;color:#fff;box-shadow:0 7px 22px #10243a20}
+.denta-ticker-label{position:relative;z-index:2;flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:0 20px;background:linear-gradient(135deg,#e4d0a4,#c4a064);color:#17334a;font-size:13px;font-weight:900;white-space:nowrap}
 .denta-ticker-label:before{content:"✦";font-size:15px}
 .denta-ticker-window{display:flex;align-items:center;min-width:0;overflow:hidden;flex:1}
-.denta-ticker-track{display:flex;align-items:center;width:max-content;flex:0 0 auto;animation:dentaTickerMove 42s linear infinite;will-change:transform}
+.denta-ticker-track{display:flex;align-items:center;width:max-content;flex:0 0 auto;animation:dentaTickerMove 60s linear infinite;will-change:transform}
 .denta-ticker-group{display:flex;align-items:center;gap:0;flex:0 0 auto;white-space:nowrap}
-.denta-ticker-group span{display:inline-flex;align-items:center;gap:12px;padding:0 27px;font-size:12px;color:#f5f7fb}
+.denta-ticker-group span{display:inline-flex;align-items:center;gap:12px;padding:0 27px;font-size:14px;font-weight:600;color:#fff}
 .denta-ticker-group span:after{content:"◆";font-size:8px;color:#d8bc83}
 .denta-ticker-track:hover{animation-play-state:paused}
 @keyframes dentaTickerMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media(max-width:600px){.denta-home-ticker{min-height:46px}.denta-ticker-label{padding:0 12px;font-size:10px}.denta-ticker-group span{font-size:11px;padding:0 18px}}
+@media(max-width:600px){.denta-home-ticker{min-height:54px}.denta-ticker-label{padding:0 12px;font-size:11px}.denta-ticker-group span{font-size:12px;padding:0 18px}}
 @media(prefers-reduced-motion:reduce){.denta-ticker-track{animation:none}}
 
 </style>
