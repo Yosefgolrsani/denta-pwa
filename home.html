@@ -536,6 +536,14 @@ footer{margin-top:0}
 @media(max-width:600px){.denta-home-ticker{min-height:54px}.denta-ticker-label{padding:0 12px;font-size:11px}.denta-ticker-group span{font-size:12px;padding:0 18px}}
 @media(prefers-reduced-motion:reduce){.denta-ticker-track{animation:none}}
 
+/* Homepage ticker is overlaid inside the DENTA TV screen */
+.denta-tv-home-screen{position:relative;overflow:hidden}
+.denta-home-ticker{position:absolute!important;left:0;right:0;bottom:0;z-index:6;display:flex!important;width:100%;height:44px;min-height:44px;overflow:hidden;background:rgba(12,39,58,.94);border-top:1px solid #c5a46b;border-bottom:0;box-shadow:none}
+.denta-ticker-label{padding:0 12px;font-size:11px}
+.denta-ticker-window{min-width:0;overflow:hidden}
+.denta-ticker-track{animation:dentaTickerMove 60s linear infinite}
+.denta-ticker-group span{font-size:12px;padding:0 18px}
+@media(max-width:600px){.denta-home-ticker{height:38px;min-height:38px}.denta-ticker-label{font-size:10px;padding:0 9px}.denta-ticker-group span{font-size:10px;padding:0 12px}}
 </style>
 </head>
 <body>
@@ -557,6 +565,23 @@ footer{margin-top:0}
  </div>
 </header>
 
+<main>
+ 
+ <section class="denta-tv-home" aria-label="شبکه اختصاصی دنتا">
+  <div class="denta-tv-home-card">
+   <div class="denta-tv-home-head">
+    <div class="denta-tv-home-brand"><img src="/denta-logo.svg" alt="لوگوی دنتا"><span><strong>DENTA TV</strong><small>شبکه اختصاصی دنتا</small></span></div>
+    <span class="denta-tv-home-status">▶ پخش ویژه</span>
+   </div>
+   <div class="denta-tv-home-screen">
+    <video id="dentaTvHomePlayer" class="denta-tv-home-video" controls autoplay muted playsinline preload="metadata" poster="/denta-hero-photo.jpg">
+     <source src="https://resource2.heygen.ai/video/2adea39bbee44f1394336c61315b6feb/original.mp4?Expires=1796688000&Signature=QHzci7E6czIOZHA89vPpWUwvEfAwSCL4EeJ26Ag3gY7JvrOt9Zn4sYQWDx1c6JBRYnkxyTSkjUG~mo1eTaYslvat27TWzJluBvtxXYiF3WN6ZtJId97HSt54XmCPf3PgoHhPX0tJardCvg-fyYBhdiKHTfsQ3yDvCPC43~YLoNq4IEH5Lcx4D9y37pEONYJDWjT7HApw8aUJOX9LEYwJ~zYH0fsacBV80OZLLw6UvA3joNfMs-ur-e7ImqxLQbmrL1KW61ddeNk0GQrqY6cU~TLB4WsPzPGG9Qqvk8TM5UkBGhyg2AEIC3A0bm~n4qdr2QTi5yhJrOPPb4W2EVrEFw__&Key-Pair-Id=K3H8X2ML80PLF9" type="video/mp4">
+     مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
+    </video>
+    <div class="denta-tv-watermark" aria-label="نشان شبکه DENTA TV">
+     <img src="/denta-logo.svg" alt="لوگوی دنتا">
+     <strong>DENTA TV</strong>
+    </div>
 <div class="denta-home-ticker" id="denta-home-ticker" role="region" aria-label="معرفی خدمات دنتا">
  <div class="denta-ticker-label">معرفی دنتا</div>
  <div class="denta-ticker-window">
@@ -583,23 +608,7 @@ footer{margin-top:0}
  </div>
 </div>
 
-<main>
- 
- <section class="denta-tv-home" aria-label="شبکه اختصاصی دنتا">
-  <div class="denta-tv-home-card">
-   <div class="denta-tv-home-head">
-    <div class="denta-tv-home-brand"><img src="/denta-logo.svg" alt="لوگوی دنتا"><span><strong>DENTA TV</strong><small>شبکه اختصاصی دنتا</small></span></div>
-    <span class="denta-tv-home-status">▶ پخش ویژه</span>
-   </div>
-   <div class="denta-tv-home-screen">
-    <video id="dentaTvHomePlayer" class="denta-tv-home-video" controls autoplay muted playsinline preload="metadata" poster="/denta-hero-photo.jpg">
-     <source src="https://resource2.heygen.ai/video/2adea39bbee44f1394336c61315b6feb/original.mp4?Expires=1796688000&Signature=QHzci7E6czIOZHA89vPpWUwvEfAwSCL4EeJ26Ag3gY7JvrOt9Zn4sYQWDx1c6JBRYnkxyTSkjUG~mo1eTaYslvat27TWzJluBvtxXYiF3WN6ZtJId97HSt54XmCPf3PgoHhPX0tJardCvg-fyYBhdiKHTfsQ3yDvCPC43~YLoNq4IEH5Lcx4D9y37pEONYJDWjT7HApw8aUJOX9LEYwJ~zYH0fsacBV80OZLLw6UvA3joNfMs-ur-e7ImqxLQbmrL1KW61ddeNk0GQrqY6cU~TLB4WsPzPGG9Qqvk8TM5UkBGhyg2AEIC3A0bm~n4qdr2QTi5yhJrOPPb4W2EVrEFw__&Key-Pair-Id=K3H8X2ML80PLF9" type="video/mp4">
-     مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
-    </video>
-    <div class="denta-tv-watermark" aria-label="نشان شبکه DENTA TV">
-     <img src="/denta-logo.svg" alt="لوگوی دنتا">
-     <strong>DENTA TV</strong>
-    </div>
+
    </div>
    <p class="denta-tv-home-note">برای پخش خودکار، ویدیو ابتدا بی‌صدا شروع می‌شود؛ برای شنیدن موسیقی، صدای پخش‌کننده را فعال کنید.</p>
   </div>
