@@ -39,6 +39,13 @@ h1{font-size:clamp(26px,5vw,42px);line-height:1.5;margin:7px 0;color:#fff}
 .status{display:flex;align-items:center;justify-content:center;gap:8px;margin:18px 0 4px;color:#f3d99f;font-size:12px}
 .status i{width:8px;height:8px;border-radius:50%;background:#e5bd69;box-shadow:0 0 0 5px #e5bd6920}
 .music{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px}
+.ticker{margin-top:12px;overflow:hidden;border:1px solid #d8b66c55;border-radius:12px;background:linear-gradient(90deg,#09283f,#123d58);padding:10px 0;direction:ltr}
+.ticker-track{display:flex;width:max-content;animation:dentaTicker 34s linear infinite}
+.ticker:hover .ticker-track{animation-play-state:paused}
+.ticker-text{direction:rtl;white-space:nowrap;padding:0 28px;color:#f4e5bd;font-size:13px;font-weight:600}
+@keyframes dentaTicker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.ticker-track{animation:none;width:100%;justify-content:center}.ticker-text:nth-child(2){display:none}.ticker-text{white-space:normal;text-align:center}}
+
 button{font:inherit;border:0;border-radius:12px;padding:11px 20px;background:linear-gradient(135deg,#e5ca8e,#bd9856);color:#122b3e;font-weight:bold;cursor:pointer;box-shadow:0 8px 22px #0003}
 button.secondary{background:#173e58;color:#e7f6fc;border:1px solid #ffffff28;box-shadow:none}
 button:focus-visible,a:focus-visible{outline:3px solid #9de9ff;outline-offset:3px}
@@ -69,6 +76,12 @@ footer{text-align:center;padding:27px 15px;color:#8faabd;font-size:11px}
  مرورگر شما از پخش ویدیو پشتیبانی نمی‌کند.
 </video>
 <div class="screen-watermark" aria-label="DENTA TV"><img src="/denta-logo.svg" alt="لوگوی دنتا"><b>DENTA TV</b></div>
+</div>
+<div class="ticker" role="region" aria-label="معرفی خدمات سایت دنتا">
+ <div class="ticker-track">
+  <div class="ticker-text">دنتا؛ سامانه معرفی و جست‌وجوی کلینیک‌های دندان‌پزشکی • آشنایی با اطلاعات و خدمات مراکز دندان‌پزشکی • امکان ثبت‌نام کلینیک‌ها • تازه‌ترین اخبار و مطالب آموزشی سلامت دهان و دندان • همه در یک جا، در دنتا</div>
+  <div class="ticker-text" aria-hidden="true">دنتا؛ سامانه معرفی و جست‌وجوی کلینیک‌های دندان‌پزشکی • آشنایی با اطلاعات و خدمات مراکز دندان‌پزشکی • امکان ثبت‌نام کلینیک‌ها • تازه‌ترین اخبار و مطالب آموزشی سلامت دهان و دندان • همه در یک جا، در دنتا</div>
+ </div>
 </div>
 <div class="status"><i></i> پخش آزمایشی شبکه دنتا</div>
 <p class="hint">ویدیو ابتدا بی‌صدا پخش می‌شود؛ برای شنیدن موسیقی، صدای پخش‌کننده را فعال کنید.</p>
