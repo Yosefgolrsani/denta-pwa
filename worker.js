@@ -4,7 +4,14 @@ export default {
 
     // صفحه اصلی عمومی دنتا
     if (url.pathname === "/" || url.pathname === "") {
-      return env.ASSETS.fetch(new Request(new URL("/home.html", url), request));
+      const page = await env.ASSETS.fetch(new Request(new URL("/home.html", url), request));
+      const headers = new Headers(page.headers);
+      headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+      return new Response(page.body, {
+        status: page.status,
+        statusText: page.statusText,
+        headers
+      });
     }
 
     // تقویم آنلاین و مناسبت‌ها
