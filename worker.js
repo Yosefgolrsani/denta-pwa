@@ -1,9 +1,10 @@
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const path = url.pathname.replace(/\\/+$/, "") || "/";
 
     // صفحه اصلی عمومی دنتا
-    if (url.pathname === "/" || url.pathname === "") {
+    if (path === "/") {
       const page = await env.ASSETS.fetch(new Request(new URL("/home.html", url), request));
       const headers = new Headers(page.headers);
       headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
@@ -14,34 +15,34 @@ export default {
       });
     }
 
-    // تقویم آنلاین و مناسبت‌ها
-    if (url.pathname === "/calendar" || url.pathname === "/calendar/") {
-      return env.ASSETS.fetch(new Request(new URL("/calendar.html", url), request));
+    // مسیرهای تمیز صفحات سایت باید صریحاً به فایل HTML متناظر وصل شوند؛
+    // در تنظیمات فعلی html_handling خاموش است و /news به‌تنهایی news.html را پیدا نمی‌کند.
+    const pageRoutes = {
+      "/news": "/news.html",
+      "/magazine": "/magazine.html",
+      "/about": "/about.html",
+      "/register": "/register.html",
+      "/calendar": "/calendar.html",
+      "/live": "/live.html",
+      "/dental-clinics/andisheh": "/andisheh-dentistry.html"
+    };
+
+    if (pageRoutes[path]) {
+      return env.ASSETS.fetch(new Request(new URL(pageRoutes[path] + url.search, url), request));
     }
 
-    // صفحه سئوی دندانپزشکی در اندیشه
-    if (url.pathname === "/dental-clinics/andisheh" || url.pathname === "/dental-clinics/andisheh/") {
-      return env.ASSETS.fetch(new Request(new URL("/andisheh-dentistry.html", url), request));
-    }
-
-    // شبکه سلامت دنتا
-    if (url.pathname === "/live" || url.pathname === "/live/") {
-      return env.ASSETS.fetch(new Request(new URL("/live.html", url), request));
-    }
-
-    // صفحه اخبار پزشکی دنتا
-    // از مسیر تمیز /news استفاده می‌کنیم تا با هدایت خودکار فایل‌های HTML حلقه ایجاد نشود.
-    if (url.pathname === "/news" || url.pathname === "/news/") {
-      return env.ASSETS.fetch(request);
+    // لینک قدیمی صفحه اصلی
+    if (path === "/home") {
+      return Response.redirect(new URL("/", url), 302);
     }
 
     // ورود مدیران
-    if (url.pathname === "/panel" || url.pathname === "/panel/") {
+    if (path === "/panel") {
       return Response.redirect(new URL("/index.html", url), 302);
     }
 
     // جلوگیری از کش شدن صفحه ورود مدیران
-    if (url.pathname === "/index.html") {
+    if (path === "/index.html") {
       const response = await env.ASSETS.fetch(new Request(url, {
         method: "GET",
         headers: request.headers
@@ -56,15 +57,15 @@ export default {
     }
 
     // پنل مدیر ارشد
-    if (url.pathname === "/super-admin" || url.pathname === "/super-admin/") {
-      return env.ASSETS.fetch(request);
+    if (path === "/super-admin") {
+      return env.ASSETS.fetch(new Request(new URL("/super-admin.html" + url.search, url), request));
     }
 
-    if (url.pathname === "/api/health") {
+    if (path === "/api/health") {
       return Response.json({ ok: true, app: "Denta", status: "running" });
     }
 
-    if (url.pathname === "/api/config") {
+    if (path === "/api/config") {
       const supabaseKey = env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY;
       return Response.json({
         supabaseUrl: env.SUPABASE_URL,
