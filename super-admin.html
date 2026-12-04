@@ -412,7 +412,7 @@ $('cancelNewsEdit').addEventListener('click',resetNewsForm);
 
 function faCount(value){return new Intl.NumberFormat('fa-IR').format(Number(value)||0)}
 function showAnalyticsMessage(text,type){
- const el=$('analyticsMessage');el.textContent=text;el.className='message'+(type?' '+type);el.classList.remove('hidden');
+ const el=$('analyticsMessage');el.textContent=text;el.className='message'+(type?' '+type:'');el.classList.remove('hidden');
 }
 async function loadAnalytics(){
  const btn=$('refreshAnalyticsBtn');
