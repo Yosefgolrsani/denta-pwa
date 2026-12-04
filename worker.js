@@ -3,16 +3,25 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname.endsWith("/") && url.pathname !== "/" ? url.pathname.slice(0, -1) : url.pathname;
 
+    const withAnalytics = async (response, currentPath) => {
+      if (!response || !response.headers.get("content-type")?.includes("text/html")) return response;
+      if (["/super-admin", "/super-admin.html", "/index.html"].includes(currentPath)) return response;
+      const html = await response.text();
+      if (html.includes('/analytics.js')) return new Response(html, response);
+      const updated = html.replace(/<\/body>/i, '<script src="/analytics.js" defer></script>\\n</body>');
+      const headers = new Headers(response.headers);
+      headers.delete("Content-Length");
+      headers.delete("ETag");
+      headers.set("Cache-Control", "no-store");
+      return new Response(updated, { status: response.status, statusText: response.statusText, headers });
+    };
+
     // صفحه اصلی عمومی دنتا
     if (path === "/") {
       const page = await env.ASSETS.fetch(new Request(new URL("/home.html", url), request));
       const headers = new Headers(page.headers);
       headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
-      return new Response(page.body, {
-        status: page.status,
-        statusText: page.statusText,
-        headers
-      });
+      return withAnalytics(new Response(page.body, { status: page.status, statusText: page.statusText, headers }), path);
     }
 
     // مسیرهای تمیز صفحات سایت باید صریحاً به فایل HTML متناظر وصل شوند؛
@@ -28,7 +37,8 @@ export default {
     };
 
     if (pageRoutes[path]) {
-      return env.ASSETS.fetch(new Request(new URL(pageRoutes[path] + url.search, url), request));
+      const page = await env.ASSETS.fetch(new Request(new URL(pageRoutes[path] + url.search, url), request));
+      return withAnalytics(page, path);
     }
 
     // لینک قدیمی صفحه اصلی
@@ -78,6 +88,7 @@ export default {
       });
     }
 
-    return env.ASSETS.fetch(request);
+    const response = await env.ASSETS.fetch(request);
+    return withAnalytics(response, path);
   }
 };
