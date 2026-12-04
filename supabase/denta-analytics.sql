@@ -58,6 +58,10 @@ DECLARE
   v_members bigint := 0;
   v_patients bigint := 0;
   v_payments bigint := 0;
+  v_support bigint := 0;
+  v_contact bigint := 0;
+  v_table text;
+  v_count bigint;
   v_top_pages jsonb := '[]'::jsonb;
   v_devices jsonb := '{}'::jsonb;
   v_appointment_time_column text;
@@ -103,6 +107,35 @@ BEGIN
   SELECT count(*) INTO v_patients FROM public.patients WHERE created_at >= v_since;
   SELECT count(*) INTO v_payments FROM public.payments WHERE created_at >= v_since;
 
+  -- Optional request tables are counted only when they really exist.
+  FOREACH v_table IN ARRAY ARRAY['support_tickets','support_messages'] LOOP
+    IF EXISTS (SELECT 1 FROM information_schema.tables
+      WHERE table_schema='public' AND table_name=v_table) THEN
+      IF EXISTS (SELECT 1 FROM information_schema.columns
+        WHERE table_schema='public' AND table_name=v_table AND column_name='created_at') THEN
+        EXECUTE format('SELECT count(*) FROM public.%I WHERE created_at >= $1',v_table)
+          INTO v_count USING v_since;
+      ELSE
+        EXECUTE format('SELECT count(*) FROM public.%I',v_table) INTO v_count;
+      END IF;
+      v_support := v_support + COALESCE(v_count,0);
+    END IF;
+  END LOOP;
+
+  FOREACH v_table IN ARRAY ARRAY['contact_requests','consultation_requests','contact_messages'] LOOP
+    IF EXISTS (SELECT 1 FROM information_schema.tables
+      WHERE table_schema='public' AND table_name=v_table) THEN
+      IF EXISTS (SELECT 1 FROM information_schema.columns
+        WHERE table_schema='public' AND table_name=v_table AND column_name='created_at') THEN
+        EXECUTE format('SELECT count(*) FROM public.%I WHERE created_at >= $1',v_table)
+          INTO v_count USING v_since;
+      ELSE
+        EXECUTE format('SELECT count(*) FROM public.%I',v_table) INTO v_count;
+      END IF;
+      v_contact := v_contact + COALESCE(v_count,0);
+    END IF;
+  END LOOP;
+
   SELECT column_name INTO v_appointment_time_column
   FROM information_schema.columns
   WHERE table_schema='public' AND table_name='appointments'
@@ -126,6 +159,8 @@ BEGIN
     'clinic_members', v_members,
     'new_patients', v_patients,
     'payments', v_payments,
+    'support_requests', v_support,
+    'contact_requests', v_contact,
     'top_pages', v_top_pages,
     'devices', v_devices
   );
