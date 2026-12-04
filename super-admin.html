@@ -39,6 +39,13 @@ button:disabled{opacity:.55;cursor:wait}
 .status{display:inline-block;border-radius:20px;padding:3px 10px;font-size:12px;background:#eef2f6;color:#526273}
 .status.pending{background:#fff6df;color:#875b00}.status.approved{background:#e7f7ed;color:#17683c}.status.rejected{background:#fff0f0;color:#a32626}
 .request-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.analytics-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.analytics-stat{background:#f8f6ef;border:1px solid #eee3c9;border-radius:12px;padding:13px}
+.analytics-stat span{display:block;color:#6d8191;font-size:12px}
+.analytics-stat strong{display:block;color:#9a742b;font-size:22px;margin-top:3px}
+.analytics-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.analytics-row{display:flex;justify-content:space-between;gap:12px;padding:9px 11px;background:#fafbfd;border-radius:9px;font-size:13px}
+@media(max-width:700px){.analytics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-list{grid-template-columns:1fr}}
 .hidden{display:none!important}
 @media(max-width:600px){main{margin:18px auto}.stats{grid-template-columns:1fr}.card{padding:15px}.topline{align-items:flex-start}}
 </style>
@@ -77,6 +84,28 @@ button:disabled{opacity:.55;cursor:wait}
 <div id="requests"><p class="muted">در حال دریافت درخواست‌ها...</p></div>
 </div>
 
+<div class="card" id="analyticsAdmin">
+  <div class="topline"><div><h2>آمار بازدید و عملکرد دنتا</h2><p class="muted">آمار ناشناس بازدید صفحات و شمارش ثبت‌نام‌ها و فعالیت‌های ثبت‌شده</p></div>
+    <div class="actions"><select id="analyticsPeriod" aria-label="بازه آماری" style="max-width:145px"><option value="today">امروز</option><option value="7d">۷ روز اخیر</option><option value="30d" selected>۳۰ روز اخیر</option><option value="all">از ابتدا</option></select><button id="refreshAnalyticsBtn" class="soft" type="button">بروزرسانی آمار</button></div>
+  </div>
+  <div id="analyticsMessage" class="message hidden" aria-live="polite"></div>
+  <div class="analytics-grid">
+    <div class="analytics-stat"><span>بازدید صفحات</span><strong id="anPageViews">—</strong></div>
+    <div class="analytics-stat"><span>بازدیدکنندگان یکتا</span><strong id="anVisitors">—</strong></div>
+    <div class="analytics-stat"><span>درخواست ثبت کلینیک</span><strong id="anRegistrations">—</strong></div>
+    <div class="analytics-stat"><span>نوبت‌های ثبت‌شده</span><strong id="anAppointments">—</strong></div>
+    <div class="analytics-stat"><span>حساب‌های جدید</span><strong id="anUsers">—</strong></div>
+    <div class="analytics-stat"><span>کلینیک‌های جدید</span><strong id="anClinics">—</strong></div>
+    <div class="analytics-stat"><span>اعضای کلینیک</span><strong id="anMembers">—</strong></div>
+    <div class="analytics-stat"><span>بیماران جدید</span><strong id="anPatients">—</strong></div>
+    <div class="analytics-stat"><span>پرداخت‌های ثبت‌شده</span><strong id="anPayments">—</strong></div>
+  </div>
+  <div class="analytics-list">
+    <div><h3>صفحات پربازدید</h3><div id="anTopPages"><p class="muted">پس از ثبت آمار نمایش داده می‌شود.</p></div></div>
+    <div><h3>نوع دستگاه بازدیدکنندگان</h3><div id="anDevices"><p class="muted">پس از ثبت آمار نمایش داده می‌شود.</p></div></div>
+  </div>
+  <p class="muted">آمار بازدید از زمان فعال‌سازی و موافقت بازدیدکننده با ثبت آمار جمع‌آوری می‌شود؛ بازدیدهای گذشته قابل بازیابی نیست. اطلاعات تماس، IP و متن فرم‌ها در سامانه آمار ذخیره نمی‌شود.</p>
+</div>
 <div class="card" id="usersAdmin">
   <div class="topline"><h2>مدیریت کاربران کلینیک‌ها</h2><button id="refreshUsersBtn" class="soft" type="button">بروزرسانی کاربران</button></div>
   <p class="muted">از این بخش می‌توانید حساب‌های ثبت‌نام‌شده را به‌عنوان مدیر کلینیک یا منشی معرفی کنید. حساب جدید باید ابتدا در دنتا ثبت‌نام کرده باشد.</p>
@@ -362,6 +391,45 @@ $('newsForm').addEventListener('submit',async e=>{
 });
 $('cancelNewsEdit').addEventListener('click',resetNewsForm);
 
+function faCount(value){return new Intl.NumberFormat('fa-IR').format(Number(value)||0)}
+function showAnalyticsMessage(text,type){
+ const el=$('analyticsMessage');el.textContent=text;el.className='message'+(type?' '+type);el.classList.remove('hidden');
+}
+async function loadAnalytics(){
+ const btn=$('refreshAnalyticsBtn');
+ if(btn)btn.disabled=true;
+ try{
+  const {data,error}=await client.rpc('denta_super_admin_analytics',{p_period:$('analyticsPeriod').value});
+  if(error)throw error;
+  if(!data||typeof data!=='object')throw new Error('پاسخ آمار معتبر نیست');
+  const fields={
+   anPageViews:data.page_views,anVisitors:data.unique_visitors,
+   anRegistrations:data.clinic_registration_requests,anAppointments:data.appointments,
+   anUsers:data.new_users,anClinics:data.new_clinics,anMembers:data.clinic_members,
+   anPatients:data.new_patients,anPayments:data.payments
+  };
+  Object.entries(fields).forEach(([id,value])=>$(id).textContent=faCount(value));
+  const pages=$('anTopPages');pages.replaceChildren();
+  (Array.isArray(data.top_pages)?data.top_pages:[]).forEach(item=>{
+   const row=document.createElement('div');row.className='analytics-row';
+   const name=document.createElement('span');name.textContent=item.path||'—';
+   const count=document.createElement('strong');count.textContent=faCount(item.views);
+   row.append(name,count);pages.appendChild(row);
+  });
+  if(!pages.children.length)pages.textContent='هنوز داده‌ای ثبت نشده است.';
+  const devices=$('anDevices');devices.replaceChildren();
+  const labels={mobile:'موبایل',desktop:'رایانه',tablet:'تبلت',other:'سایر'};
+  Object.entries(data.devices||{}).forEach(([key,value])=>{
+   const row=document.createElement('div');row.className='analytics-row';
+   const name=document.createElement('span');name.textContent=labels[key]||key;
+   const count=document.createElement('strong');count.textContent=faCount(value);
+   row.append(name,count);devices.appendChild(row);
+  });
+  if(!devices.children.length)devices.textContent='هنوز داده‌ای ثبت نشده است.';
+  $('analyticsMessage').classList.add('hidden');
+ }catch(error){showAnalyticsMessage('دریافت آمار انجام نشد: '+error.message+' — ابتدا فایل SQL آمار را در Supabase اجرا کنید.','error')}
+ finally{if(btn)btn.disabled=false}
+}
 async function checkAdmin(session){
   if(!session){showLogin('برای ورود، ایمیل و رمز عبور مدیر ارشد را وارد کن.');return}
   const {data,error}=await client.from('admins').select('full_name,role').eq('id',session.user.id).maybeSingle();
@@ -369,6 +437,7 @@ async function checkAdmin(session){
   if(!data||data.role!=='super_admin'){await client.auth.signOut();showLogin('این حساب دسترسی مدیر ارشد دنتا ندارد.','error');return}
   $('loginBox').style.display='none';$('app').style.display='block';$('adminName').textContent='خوش آمدید، '+(data.full_name||'مدیر ارشد');
   await loadRequests();
+  await loadAnalytics();
   await loadUsers();
   await loadArticles();
   await loadNewsAdmin();
@@ -422,6 +491,8 @@ $('panelSavePasswordBtn').addEventListener('click',async()=>{
 });
 $('logoutBtn').addEventListener('click',()=>client.auth.signOut());
 $('refreshBtn').addEventListener('click',loadRequests);
+$('refreshAnalyticsBtn').addEventListener('click',loadAnalytics);
+$('analyticsPeriod').addEventListener('change',loadAnalytics);
 $('filter').addEventListener('change',renderRequests);
 start();
 </script>
