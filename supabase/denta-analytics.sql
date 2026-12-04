@@ -40,6 +40,57 @@ BEGIN
 END;
 $$;
 
+CREATE OR REPLACE FUNCTION public.denta_count_table_since(p_table text, p_since timestamptz)
+RETURNS bigint
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_time_column text;
+  v_count bigint := 0;
+BEGIN
+  IF p_table NOT IN (
+    'clinic_registration_requests','appointments','clinics','clinic_members',
+    'patients','payments','support_tickets','support_messages',
+    'contact_requests','consultation_requests','contact_messages'
+  ) THEN
+    RAISE EXCEPTION 'جدول مجاز نیست';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.tables
+    WHERE table_schema='public' AND table_name=p_table
+  ) THEN
+    RETURN 0;
+  END IF;
+
+  SELECT column_name INTO v_time_column
+  FROM information_schema.columns
+  WHERE table_schema='public' AND table_name=p_table
+    AND column_name IN (
+      'created_at','created_on','submitted_at','requested_at',
+      'appointment_at','paid_at','date_created'
+    )
+  ORDER BY CASE column_name
+    WHEN 'created_at' THEN 1 WHEN 'created_on' THEN 2
+    WHEN 'submitted_at' THEN 3 WHEN 'requested_at' THEN 4
+    WHEN 'appointment_at' THEN 5 WHEN 'paid_at' THEN 6 ELSE 7
+  END
+  LIMIT 1;
+
+  IF v_time_column IS NULL THEN
+    EXECUTE format('SELECT count(*) FROM public.%I',p_table) INTO v_count;
+  ELSE
+    EXECUTE format('SELECT count(*) FROM public.%I WHERE %I >= $1',p_table,v_time_column)
+      INTO v_count USING p_since;
+  END IF;
+  RETURN COALESCE(v_count,0);
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.denta_count_table_since(text,timestamptz) FROM PUBLIC, anon, authenticated;
+
 CREATE OR REPLACE FUNCTION public.denta_super_admin_analytics(p_period text DEFAULT '30d')
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -60,11 +111,8 @@ DECLARE
   v_payments bigint := 0;
   v_support bigint := 0;
   v_contact bigint := 0;
-  v_table text;
-  v_count bigint;
   v_top_pages jsonb := '[]'::jsonb;
   v_devices jsonb := '{}'::jsonb;
-  v_appointment_time_column text;
 BEGIN
   IF NOT public.is_denta_super_admin() THEN
     RAISE EXCEPTION 'اجازه دسترسی ندارید';
@@ -98,55 +146,20 @@ BEGIN
     GROUP BY device_type
   ) devices;
 
-  SELECT count(*) INTO v_registrations
-  FROM public.clinic_registration_requests WHERE created_at >= v_since;
+  v_registrations := public.denta_count_table_since('clinic_registration_requests',v_since);
+  v_appointments := public.denta_count_table_since('appointments',v_since);
+  v_clinics := public.denta_count_table_since('clinics',v_since);
+  v_members := public.denta_count_table_since('clinic_members',v_since);
+  v_patients := public.denta_count_table_since('patients',v_since);
+  v_payments := public.denta_count_table_since('payments',v_since);
 
   SELECT count(*) INTO v_users FROM auth.users WHERE created_at >= v_since;
-  SELECT count(*) INTO v_clinics FROM public.clinics WHERE created_at >= v_since;
-  SELECT count(*) INTO v_members FROM public.clinic_members WHERE created_at >= v_since;
-  SELECT count(*) INTO v_patients FROM public.patients WHERE created_at >= v_since;
-  SELECT count(*) INTO v_payments FROM public.payments WHERE created_at >= v_since;
 
-  -- Optional request tables are counted only when they really exist.
-  FOREACH v_table IN ARRAY ARRAY['support_tickets','support_messages'] LOOP
-    IF EXISTS (SELECT 1 FROM information_schema.tables
-      WHERE table_schema='public' AND table_name=v_table) THEN
-      IF EXISTS (SELECT 1 FROM information_schema.columns
-        WHERE table_schema='public' AND table_name=v_table AND column_name='created_at') THEN
-        EXECUTE format('SELECT count(*) FROM public.%I WHERE created_at >= $1',v_table)
-          INTO v_count USING v_since;
-      ELSE
-        EXECUTE format('SELECT count(*) FROM public.%I',v_table) INTO v_count;
-      END IF;
-      v_support := v_support + COALESCE(v_count,0);
-    END IF;
-  END LOOP;
-
-  FOREACH v_table IN ARRAY ARRAY['contact_requests','consultation_requests','contact_messages'] LOOP
-    IF EXISTS (SELECT 1 FROM information_schema.tables
-      WHERE table_schema='public' AND table_name=v_table) THEN
-      IF EXISTS (SELECT 1 FROM information_schema.columns
-        WHERE table_schema='public' AND table_name=v_table AND column_name='created_at') THEN
-        EXECUTE format('SELECT count(*) FROM public.%I WHERE created_at >= $1',v_table)
-          INTO v_count USING v_since;
-      ELSE
-        EXECUTE format('SELECT count(*) FROM public.%I',v_table) INTO v_count;
-      END IF;
-      v_contact := v_contact + COALESCE(v_count,0);
-    END IF;
-  END LOOP;
-
-  SELECT column_name INTO v_appointment_time_column
-  FROM information_schema.columns
-  WHERE table_schema='public' AND table_name='appointments'
-    AND column_name IN ('created_at','appointment_at')
-  ORDER BY CASE column_name WHEN 'created_at' THEN 1 ELSE 2 END
-  LIMIT 1;
-
-  IF v_appointment_time_column IS NOT NULL THEN
-    EXECUTE format('SELECT count(*) FROM public.appointments WHERE %I >= $1', v_appointment_time_column)
-      INTO v_appointments USING v_since;
-  END IF;
+  v_support := public.denta_count_table_since('support_tickets',v_since)
+             + public.denta_count_table_since('support_messages',v_since);
+  v_contact := public.denta_count_table_since('contact_requests',v_since)
+             + public.denta_count_table_since('consultation_requests',v_since)
+             + public.denta_count_table_since('contact_messages',v_since);
 
   RETURN jsonb_build_object(
     'period', p_period,
