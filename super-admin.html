@@ -99,6 +99,8 @@ button:disabled{opacity:.55;cursor:wait}
     <div class="analytics-stat"><span>اعضای کلینیک</span><strong id="anMembers">—</strong></div>
     <div class="analytics-stat"><span>بیماران جدید</span><strong id="anPatients">—</strong></div>
     <div class="analytics-stat"><span>پرداخت‌های ثبت‌شده</span><strong id="anPayments">—</strong></div>
+    <div class="analytics-stat"><span>رکوردهای پشتیبانی</span><strong id="anSupport">—</strong></div>
+    <div class="analytics-stat"><span>درخواست تماس و مشاوره</span><strong id="anContact">—</strong></div>
   </div>
   <div class="analytics-list">
     <div><h3>صفحات پربازدید</h3><div id="anTopPages"><p class="muted">پس از ثبت آمار نمایش داده می‌شود.</p></div></div>
@@ -406,7 +408,8 @@ async function loadAnalytics(){
    anPageViews:data.page_views,anVisitors:data.unique_visitors,
    anRegistrations:data.clinic_registration_requests,anAppointments:data.appointments,
    anUsers:data.new_users,anClinics:data.new_clinics,anMembers:data.clinic_members,
-   anPatients:data.new_patients,anPayments:data.payments
+   anPatients:data.new_patients,anPayments:data.payments,
+   anSupport:data.support_requests,anContact:data.contact_requests
   };
   Object.entries(fields).forEach(([id,value])=>$(id).textContent=faCount(value));
   const pages=$('anTopPages');pages.replaceChildren();
