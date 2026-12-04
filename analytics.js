@@ -10,8 +10,29 @@
 
   function deviceType() {
     const ua = navigator.userAgent || '';
+    const platform = navigator.userAgentData && navigator.userAgentData.platform
+      ? navigator.userAgentData.platform
+      : (navigator.platform || '');
+    const touchPoints = Number(navigator.maxTouchPoints || 0);
+    const screenWidth = Math.max(
+      Number(window.screen && window.screen.width || 0),
+      Number(window.screen && window.screen.height || 0)
+    );
+
+    // Prefer explicit mobile/tablet browser hints when available.
+    if (navigator.userAgentData && navigator.userAgentData.mobile === true) return 'mobile';
     if (/iPad|Tablet|PlayBook|Silk/i.test(ua)) return 'tablet';
-    if (/Mobi|Android|iPhone|iPod/i.test(ua)) return 'mobile';
+    if (/Android/i.test(ua) && !/Mobile/i.test(ua)) return 'tablet';
+    if (/iPhone|iPod|Mobi/i.test(ua)) return 'mobile';
+
+    // iPadOS may identify itself as a Mac; touch capability helps detect it.
+    if (/iPad|MacIntel/i.test(platform) && touchPoints > 1) return 'tablet';
+
+    // A phone can send a desktop user-agent when "Desktop site" is enabled.
+    // Use physical screen size plus touch capability as a fallback.
+    if (touchPoints > 1 && screenWidth > 0 && screenWidth <= 600) return 'mobile';
+    if (touchPoints > 1 && screenWidth > 600 && screenWidth <= 1280) return 'tablet';
+
     return 'desktop';
   }
 
