@@ -179,6 +179,23 @@ button:disabled{opacity:.55;cursor:wait}
 </div>
 </section>
 </main>
+<script>
+window.addEventListener('error',function(event){
+  var el=document.getElementById('loginMessage');
+  if(el) { el.textContent='خطای اجرای صفحه: '+(event.message||'خطای نامشخص')+'؛ خط '+(event.lineno||'?'); el.className='message error'; }
+});
+window.addEventListener('unhandledrejection',function(event){
+  var el=document.getElementById('loginMessage');
+  if(el) { el.textContent='خطا در اتصال: '+(event.reason&&event.reason.message||String(event.reason||'نامشخص')); el.className='message error'; }
+});
+setTimeout(function(){
+  var el=document.getElementById('loginMessage');
+  if(el&&el.textContent.indexOf('در حال آماده‌سازی اتصال امن')!==-1){
+    el.textContent='اتصال شروع نشد؛ بارگذاری کد صفحه یا کتابخانه ورود با مشکل روبه‌رو شده است.';
+    el.className='message error';
+  }
+},10000);
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 let client=null, requests=[];
