@@ -43,6 +43,7 @@ $$;
 CREATE OR REPLACE FUNCTION public.denta_count_table_since(p_table text, p_since timestamptz)
 RETURNS bigint
 LANGUAGE plpgsql
+STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $$
