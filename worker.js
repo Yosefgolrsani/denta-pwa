@@ -8,7 +8,7 @@ export default {
       if (["/super-admin", "/super-admin.html", "/index.html"].includes(currentPath)) return response;
       const html = await response.text();
       if (html.includes('/analytics.js')) return new Response(html, response);
-      const updated = html.replace(/<\/body>/i, '<script src="/analytics.js" defer></script>\\n</body>');
+      const updated = html.replace(/<\/body>/i, '<script src="/analytics.js" defer></script>\n</body>');
       const headers = new Headers(response.headers);
       headers.delete("Content-Length");
       headers.delete("ETag");
