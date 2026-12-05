@@ -533,17 +533,17 @@ footer{margin-top:0}
 .denta-ticker-group span:after{content:"◆";font-size:8px;color:#d8bc83}
 .denta-ticker-track:hover{animation-play-state:paused}
 @keyframes dentaTickerMove{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media(max-width:600px){.denta-home-ticker{min-height:54px}.denta-ticker-label{padding:0 12px;font-size:11px}.denta-ticker-group span{font-size:12px;padding:0 18px}}
+@media(max-width:600px){.denta-home-ticker{min-height:54px}.denta-ticker-label{padding:0 14px;font-size:12px;gap:8px}.denta-ticker-label img{width:28px;height:28px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 1px 3px #0005)}.denta-ticker-group span{font-size:12px;padding:0 18px}}
 @media(prefers-reduced-motion:reduce){.denta-ticker-track{animation:none}}
 
 /* Homepage ticker is overlaid inside the DENTA TV screen */
 .denta-tv-home-screen{position:relative;overflow:hidden}
-.denta-home-ticker{position:absolute!important;left:0;right:0;bottom:0;z-index:6;display:flex!important;width:100%;height:44px;min-height:44px;overflow:hidden;background:rgba(12,39,58,.94);border-top:1px solid #c5a46b;border-bottom:0;box-shadow:none}
+.denta-home-ticker{position:absolute!important;left:0;right:0;bottom:0;z-index:6;display:flex!important;width:100%;height:56px;min-height:56px;overflow:hidden;background:rgba(12,39,58,.96);border-top:1px solid #c5a46b;border-bottom:0;box-shadow:none}
 .denta-ticker-label{padding:0 12px;font-size:11px}
 .denta-ticker-window{min-width:0;overflow:hidden}
 .denta-ticker-track{animation:dentaTickerMove 60s linear infinite}
 .denta-ticker-group span{font-size:12px;padding:0 18px}
-@media(max-width:600px){.denta-home-ticker{height:38px;min-height:38px}.denta-ticker-label{font-size:10px;padding:0 9px}.denta-ticker-group span{font-size:10px;padding:0 12px}}
+@media(max-width:600px){.denta-home-ticker{height:48px;min-height:48px}.denta-ticker-label{font-size:10px;padding:0 9px;gap:5px}.denta-ticker-label img{width:23px;height:23px}.denta-ticker-group span{font-size:10px;padding:0 12px}}
 </style>
 </head>
 <body>
@@ -583,7 +583,7 @@ footer{margin-top:0}
      <strong>DENTA TV</strong>
     </div>
 <div class="denta-home-ticker" id="denta-home-ticker" role="region" aria-label="معرفی خدمات دنتا">
- <div class="denta-ticker-label">معرفی دنتا</div>
+ <div class="denta-ticker-label"><img src="/denta-logo.svg" alt="لوگوی دنتا">معرفی دنتا</div>
  <div class="denta-ticker-window">
   <div class="denta-ticker-track">
    <div class="denta-ticker-group">
