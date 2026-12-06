@@ -1,8 +1,9 @@
-const CACHE = "denta-pwa-v6";
+const CACHE = "denta-pwa-v7";
 
 const FILES = [
   "./",
   "./index.html",
+  "./home.html",
   "./style.css",
   "./manifest.webmanifest"
 ];
