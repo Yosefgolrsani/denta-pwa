@@ -1,19 +1,21 @@
 {
-  "name": "Denta | مدیریت کلینیک دندان‌پزشکی",
-  "short_name": "Denta",
+  "name": "دنتا | جستجوی کلینیک‌های دندان‌پزشکی",
+  "short_name": "دنتا",
   "lang": "fa",
   "dir": "rtl",
-  "start_url": "./",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#f5f8f6",
-  "theme_color": "#087f5b",
-  "description": "دستیار مدیریت کلینیک دندان‌پزشکی",
+  "background_color": "#f5f7fb",
+  "theme_color": "#123c58",
+  "description": "اپلیکیشن دنتا برای جستجوی کلینیک‌های دندان‌پزشکی، آشنایی با خدمات و مطالب سلامت دهان و دندان.",
   "icons": [
     {
-      "src": "/favicon.svg?v=2",
+      "src": "/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
