@@ -1,4 +1,4 @@
-const CACHE = "denta-pwa-v7";
+const CACHE = "denta-pwa-v8";
 
 const FILES = [
   "./",
