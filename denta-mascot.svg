@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="700" viewBox="0 0 900 700">
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#3d94df"/><stop offset=".55" stop-color="#0c4e91"/><stop offset="1" stop-color="#062849"/></linearGradient>
+ <linearGradient id="chair" x2="1" y2="1"><stop stop-color="#39a9f7"/><stop offset="1" stop-color="#06417b"/></linearGradient>
+ <linearGradient id="coat" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c9e4ff"/></linearGradient>
+ <linearGradient id="mask" x2="0" y2="1"><stop stop-color="#7be2ff"/><stop offset="1" stop-color="#0785c9"/></linearGradient>
+ <radialGradient id="shine"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="15"/></filter>
+</defs>
+<rect width="900" height="700" rx="42" fill="url(#bg)"/>
+<circle cx="150" cy="110" r="190" fill="url(#shine)" opacity=".25"/>
+<g opacity=".32" stroke="#b9e8ff" stroke-width="8" fill="none"><path d="M45 190h210v-95h110"/><path d="M650 80h160v120h45"/><circle cx="370" cy="95" r="38"/></g>
+<g opacity=".9"><rect x="650" y="90" width="175" height="115" rx="14" fill="#071d39" stroke="#9bdcff" stroke-width="5"/><path d="M705 177c-35-42 17-79 39-43 22-36 74 1 39 43-18 20-39 34-39 34s-20-14-39-34z" fill="#12a9ed"/></g>
+<ellipse cx="450" cy="635" rx="360" ry="36" fill="#001a32" opacity=".35" filter="url(#shadow)"/>
+<!-- dental chair -->
+<g>
+ <path d="M180 250Q180 175 265 170h255q92 0 92 90v260H180z" fill="url(#chair)" stroke="#8ddcff" stroke-width="15"/>
+ <path d="M210 495h490q40 0 40 36v30H170v-25q0-41 40-41z" fill="#0875c0" stroke="#9de4ff" stroke-width="12"/>
+ <path d="M245 555l-30 82M665 555l40 82" stroke="#b9d8ec" stroke-width="18" stroke-linecap="round"/>
+ <path d="M215 636h-70M700 636h70" stroke="#d6e6f4" stroke-width="16" stroke-linecap="round"/>
+</g>
+<!-- dentist body -->
+<path d="M260 540q-5-155 120-190h160q130 32 130 190v85H260z" fill="url(#coat)" stroke="#d9f0ff" stroke-width="12"/>
+<path d="M390 365l65 95 67-95 45 175H345z" fill="#0874bd"/>
+<path d="M455 458l-28 40 28 90 30-90z" fill="#f7fbff"/>
+<!-- arms -->
+<path d="M310 420q-95 40-100 130 0 50 54 54 50 3 70-45l42-93" fill="url(#coat)" stroke="#d6edff" stroke-width="12"/>
+<path d="M610 420q85 35 108 105 18 49-28 69-45 18-74-27l-55-85" fill="url(#coat)" stroke="#d6edff" stroke-width="12"/>
+<!-- head tooth silhouette -->
+<path d="M330 95q-15-44 45-55 55-9 83 28 33-36 87-24 63 13 46 78l-9 180q-3 95-124 104-124-8-124-104z" fill="url(#coat)" stroke="#b7ddfa" stroke-width="12"/>
+<path d="M374 190q23-25 52 0M503 190q23-25 52 0" fill="none" stroke="#092f55" stroke-width="15" stroke-linecap="round"/>
+<ellipse cx="402" cy="220" rx="14" ry="18" fill="#082b50"/><ellipse cx="528" cy="220" rx="14" ry="18" fill="#082b50"/>
+<circle cx="407" cy="214" r="5" fill="#fff"/><circle cx="533" cy="214" r="5" fill="#fff"/>
+<!-- surgical mask -->
+<path d="M330 250q105-52 225 0l-17 93q-94 56-190 0z" fill="url(#mask)" stroke="#d7f5ff" stroke-width="9"/>
+<path d="M332 267q-42-4-50 35M555 267q43-4 50 35" fill="none" stroke="#b9edff" stroke-width="10" stroke-linecap="round"/>
+<path d="M360 284q75 24 165 0M355 310q82 25 175 0" fill="none" stroke="#d5f8ff" stroke-width="7" opacity=".8"/>
+<!-- coat lapels and logo -->
+<path d="M385 375l70 84-48 39-63-91zM520 375l-65 84 49 39 63-91z" fill="#fff" stroke="#c5e4f8" stroke-width="7"/>
+<rect x="510" y="475" width="78" height="68" rx="12" fill="#fff" stroke="#d2eaff" stroke-width="4"/>
+<path d="M535 510q-20-22 0-34 15-7 20 8 9-15 23-7 19 13-1 34l-20 18z" fill="#0874bd"/>
+<path d="M534 510q28 15 52-2" stroke="#e7b84c" stroke-width="6" fill="none"/>
+<text x="549" y="560" font-family="Arial,sans-serif" font-size="15" font-weight="bold" fill="#073866" text-anchor="middle">DENTA</text>
+<!-- thumbs up -->
+<path d="M245 500q-20-18-5-38l25-30q14-18 29-4l12 15 12-28q11-24 31-12 14 9 5 30l-20 52q-8 20-30 20h-40q-10 0-19-5z" fill="url(#coat)" stroke="#c8e6fb" stroke-width="8"/>
+<path d="M300 447l18-38" stroke="#c8e6fb" stroke-width="8" stroke-linecap="round"/>
+<!-- lamp -->
+<g transform="translate(80 40)"><path d="M0 0l90 55" stroke="#c4e6fb" stroke-width="14"/><path d="M70 35q55-30 108 0l-20 55H88z" fill="#f7fcff" stroke="#9bdcff" stroke-width="8"/><circle cx="112" cy="57" r="18" fill="#ffe58b"/><circle cx="153" cy="57" r="18" fill="#ffe58b"/></g>
+<g fill="#ffe18b"><path d="M785 280l8 20 20 8-20 8-8 20-8-20-20-8 20-8z"/><path d="M125 315l6 15 15 6-15 6-6 15-6-15-15-6 15-6z"/></g>
+</svg>
