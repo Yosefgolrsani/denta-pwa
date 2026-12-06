@@ -184,3 +184,10 @@ footer{background:#021b48!important;color:#dff5ff!important;border-top:1px solid
  .denta-app-install{display:flex!important}
  .denta-bottom-nav{height:100px!important;max-width:1120px!important;margin:auto!important}
 }
+
+/* Keep the requested bottom-bar order in RTL: home, search, add, magazine, account */
+.denta-bottom-nav a:nth-child(1){order:1!important}
+.denta-bottom-nav a:nth-child(2){order:2!important}
+.denta-bottom-nav a:nth-child(3){order:3!important}
+.denta-bottom-nav a:nth-child(4){order:4!important}
+.denta-bottom-nav a:nth-child(5){order:5!important}
