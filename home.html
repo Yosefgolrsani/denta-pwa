@@ -673,7 +673,51 @@ footer{padding-bottom:100px}
  .denta-app-install-copy strong{font-size:11px}.denta-app-install-copy small{font-size:9px}
  .denta-install-btn{padding:11px 12px;font-size:10px}
 }
-</style></head>
+</style><style id="denta-bottom-nav-premium">
+@media(max-width:600px){
+ .denta-bottom-nav{
+  position:fixed;z-index:1000;right:0;left:0;bottom:0;
+  display:flex;align-items:flex-end;justify-content:space-around;
+  height:calc(78px + env(safe-area-inset-bottom));
+  padding:7px 9px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.97);
+  border-top:1px solid #e8dfca;
+  box-shadow:0 -9px 30px rgba(12,32,54,.12);
+  backdrop-filter:blur(16px);
+ }
+ .denta-bottom-nav>a{
+  min-width:0;flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:4px;
+  color:#173c56;text-decoration:none;transition:color .2s ease;
+  -webkit-tap-highlight-color:transparent;
+ }
+ .denta-bottom-nav>a>svg{
+  display:block;width:27px;height:27px;fill:none;stroke:currentColor;
+  stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;
+ }
+ .denta-bottom-nav>a>small{
+  display:block;font-family:Tahoma,Arial,sans-serif;font-size:10px;
+  line-height:1.5;font-weight:700;color:inherit;white-space:nowrap;
+ }
+ .denta-bottom-nav>a.active{color:#a9823e}
+ .denta-bottom-nav .denta-bottom-main{
+  position:relative;top:-15px;flex:1.18;color:#fff;gap:5px;
+ }
+ .denta-bottom-nav .denta-bottom-main>span{
+  display:grid;place-items:center;width:62px;height:62px;
+  border:3px solid #d8bd82;border-radius:50%;
+  background:linear-gradient(145deg,#17628a,#123c58);
+  box-shadow:0 8px 22px rgba(18,60,88,.32);
+  color:#fff;font-family:Arial,sans-serif;font-size:42px;
+  font-weight:300;line-height:1;
+ }
+ .denta-bottom-nav .denta-bottom-main>small{color:#123c58}
+ body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+ footer{padding-bottom:35px}
+}
+@media(min-width:601px){.denta-bottom-nav{display:none!important}}
+</style>
+</head>
 <body>
 <header>
  <div class="nav">
@@ -1190,11 +1234,26 @@ document.getElementById('searchForm').addEventListener('submit',function(event){
 
 
 <nav class="denta-bottom-nav" aria-label="دسترسی سریع">
- <a href="/" class="active"><span>⌂</span><small>خانه</small></a>
- <a href="#clinic-search"><span>⌕</span><small>جستجو</small></a>
- <a href="/register" class="denta-bottom-main"><span>＋</span><small>ثبت کلینیک</small></a>
- <a href="/magazine"><span>▤</span><small>مجله</small></a>
- <a href="/panel"><span>♙</span><small>حساب من</small></a>
+ <a href="/" class="active" aria-label="خانه">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9 21v-7h6v7"/></svg>
+  <small>خانه</small>
+ </a>
+ <a href="#clinic-search" aria-label="جستجو">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7"/><path d="m16 16 5 5"/></svg>
+  <small>جستجو</small>
+ </a>
+ <a href="/register" class="denta-bottom-main" aria-label="ثبت کلینیک">
+  <span aria-hidden="true">+</span>
+  <small>ثبت کلینیک</small>
+ </a>
+ <a href="/magazine" aria-label="مجله">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.2C9.7 4.4 6.5 4 3 5v15c3.5-1 6.7-.6 9 1.2"/><path d="M12 6.2C14.3 4.4 17.5 4 21 5v15c-3.5-1-6.7-.6-9 1.2"/><path d="M12 6v15"/><path d="M6 8.5c1.5-.3 3-.1 4.2.5M18 8.5c-1.5-.3-3-.1-4.2.5"/></svg>
+  <small>مجله</small>
+ </a>
+ <a href="/panel" aria-label="حساب من">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.5-4.1 3.6-6.5 8-6.5s7.5 2.4 8 6.5"/></svg>
+  <small>حساب من</small>
+ </a>
 </nav>
 <script>
 (function(){
