@@ -38,3 +38,149 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
  .denta-premium-hero{border-radius:22px!important}
  .denta-bottom-nav{border-radius:24px 24px 0 0!important}
 }
+
+/* === DENTA reference redesign: luminous blue and gold clinic experience === */
+:root{--d3-blue:#087ee8;--d3-deep:#031e55;--d3-gold:#ffd36c;--d3-cyan:#6deaff}
+html{background:#031e55!important}
+body{margin:0!important;color:#fff!important;background:radial-gradient(ellipse at 50% 0,#167fe8 0,#0753ae 32%,#031d50 78%,#021438 100%)!important;background-attachment:fixed!important;font-family:Tahoma,Arial,sans-serif!important}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 8% 22%,#3bbcff55,transparent 26%),radial-gradient(circle at 92% 56%,#38caff33,transparent 25%),linear-gradient(115deg,transparent 42%,#8beaff0b 50%,transparent 58%)}
+header{background:linear-gradient(100deg,#031c4deF,#086bc9eF)!important;border:0!important;border-bottom:1px solid #8ceaff!important;box-shadow:0 5px 22px #00133f88!important}
+.nav{max-width:1200px!important}
+.logo-wordmark,.logo small,.navlinks,.navlinks a{color:#fff!important}
+.logo-image{filter:drop-shadow(0 0 10px #70dfff)!important}
+.denta-app-install{position:relative!important;z-index:20!important;display:flex!important;align-items:center!important;gap:14px!important;width:calc(100% - 32px)!important;max-width:1120px!important;margin:14px auto 18px!important;padding:12px 18px!important;border:2px solid #83eaff!important;border-radius:28px!important;background:linear-gradient(100deg,#052b68 0%,#087ee3 52%,#063b89 100%)!important;color:#fff!important;box-shadow:0 0 0 3px #ffffff20,0 0 24px #39caffb0,0 8px 0 #03285d,inset 0 2px 8px #ffffff66!important}
+.denta-app-install-icon{flex:0 0 76px!important;width:76px!important;height:76px!important;border:0!important;border-radius:20px!important;background-image:url('/file_0000000054008207a7910f46138db9a2.png')!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;font-size:0!important;filter:drop-shadow(0 0 12px #9beeff)!important}
+.denta-app-install-icon b{display:none!important}
+.denta-app-install-copy{flex:1!important;text-align:right!important}
+.denta-app-install-copy strong{display:block!important;color:#fff!important;font-size:clamp(16px,3.4vw,25px)!important;font-weight:900!important}
+.denta-app-install-copy small{display:block!important;color:#e1f6ff!important;font-size:clamp(10px,2vw,15px)!important}
+.denta-install-btn,.denta-app-install button{min-height:54px!important;padding:10px 22px!important;border:2px solid #fff2bf!important;border-radius:40px!important;background:linear-gradient(180deg,#fff2a8,#ffc13c 55%,#d88b14)!important;color:#06346e!important;font-size:clamp(13px,2.4vw,20px)!important;font-weight:900!important;box-shadow:0 5px 0 #945a0b,0 0 18px #ffdf79!important;white-space:nowrap!important}
+.denta-premium-hero{position:relative!important;overflow:hidden!important;max-width:1240px!important;margin:0 auto!important;padding:24px 22px 30px!important;border:0!important;border-radius:0!important;background:radial-gradient(ellipse at 18% 35%,#1688ed 0,#0755b5 44%,#031f59 100%)!important;color:#fff!important;box-shadow:inset 0 0 60px #61caff45!important}
+.denta-premium-hero:before{content:"";position:absolute;inset:12px;border:1px solid #6deaff70;border-radius:30px;pointer-events:none;box-shadow:inset 0 0 25px #68dfff20,0 0 24px #26baff55}
+.denta-premium-hero .hero-inner{position:relative;z-index:1;display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)!important;align-items:center!important;gap:18px!important;max-width:1180px!important;margin:auto!important}
+.denta-premium-hero .denta-mascot-art{grid-column:1!important;grid-row:1!important;min-height:0!important}
+.denta-mascot-image{display:block!important;width:100%!important;height:clamp(300px,48vw,590px)!important;max-height:none!important;object-fit:contain!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;filter:drop-shadow(0 14px 22px #00143f99) drop-shadow(0 0 14px #5edcff66)!important}
+.denta-premium-hero .denta-hero-copy{grid-column:2!important;grid-row:1!important;text-align:right!important}
+.denta-premium-hero .eyebrow{display:block!important;color:#ffe18b!important;font-size:clamp(12px,2vw,17px)!important;font-weight:800!important}
+.denta-premium-hero h1{color:#fff!important;font-size:clamp(24px,4.1vw,46px)!important;line-height:1.65!important;text-shadow:0 4px 16px #001c54!important}
+.denta-premium-hero h1 em{display:block!important;color:#ffdc79!important;font-size:1.45em!important;font-style:normal!important;text-shadow:0 4px 18px #001b4e!important}
+.denta-premium-hero .hero-copy{color:#eaf8ff!important;font-size:clamp(12px,1.8vw,17px)!important;line-height:2!important}
+.denta-premium-hero .hero-actions{display:flex!important;flex-wrap:wrap!important;gap:12px!important}
+.denta-premium-hero .hero-actions .btn{min-height:48px!important;border-radius:40px!important;padding:10px 22px!important}
+.denta-premium-hero .btn.primary{background:linear-gradient(180deg,#fff0a7,#ffc13d 58%,#d88a12)!important;color:#06356d!important;border:2px solid #fff0bd!important;box-shadow:0 5px 0 #945b13,0 0 18px #ffdc75!important}
+.denta-premium-hero .btn.outline{background:linear-gradient(145deg,#0a8de8,#043c88)!important;color:#fff!important;border:1px solid #83eaff!important;box-shadow:0 5px 0 #03285d,0 0 14px #43caff88!important}
+.search-wrap{position:relative!important;z-index:3!important;width:calc(100% - 36px)!important;max-width:1120px!important;margin:12px auto 22px!important;padding:10px!important;border:2px solid #8ceaff!important;border-radius:32px!important;background:linear-gradient(110deg,#062e70,#087ee1 48%,#043875)!important;box-shadow:0 0 0 3px #ffffff20,0 0 26px #2bc4ff99,0 8px 0 #03285d,inset 0 2px 12px #ffffff55!important}
+.searchbox{display:grid!important;grid-template-columns:1fr 1fr auto!important;gap:8px!important;align-items:center!important}
+.searchbox .field{min-height:58px!important;border:0!important;border-radius:22px!important;background:#06438f!important;color:#fff!important;box-shadow:inset 0 2px 8px #001a4f99!important}
+.searchbox .field input{width:100%!important;background:transparent!important;color:#fff!important;border:0!important;font-size:clamp(12px,2vw,20px)!important;font-weight:800!important}
+.searchbox .field input::placeholder{color:#eaf7ff!important;opacity:1!important}
+.searchbox .field>span{color:#9beaff!important}
+.searchbox button{min-width:120px!important;min-height:58px!important;border:2px solid #fff0b8!important;border-radius:40px!important;background:linear-gradient(180deg,#fff1a6,#ffc03a 55%,#d88912)!important;color:#06356d!important;font-size:16px!important;font-weight:900!important;box-shadow:0 5px 0 #92570c,0 0 16px #ffe18b!important}
+.search-wrap .hint{color:#e3f6ff!important;padding:7px 12px 0!important}
+.results{width:calc(100% - 36px)!important;max-width:1120px!important;margin:0 auto!important}
+#features{max-width:1120px!important;margin:18px auto 28px!important;padding:0 18px!important}
+#features .section-head{text-align:center!important;color:#fff!important}
+#features .section-head .kicker,#features .section-head h2,#features .section-head p{color:#fff!important}
+#features .cards{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px!important}
+#features .feature{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-height:205px!important;padding:18px 12px!important;overflow:hidden!important;border:2px solid #72dfff!important;border-radius:30px!important;background:radial-gradient(circle at 50% 0,#168ce9,#0752ad 60%,#03275f)!important;color:#fff!important;text-align:center!important;box-shadow:0 0 0 3px #ffffff12,0 0 22px #32bfff77,0 8px 0 #032451,inset 0 2px 10px #ffffff70!important}
+#features .feature-photo{display:none!important}
+#features .feature-body{padding:0!important}
+#features .feature-icon{display:grid!important;place-items:center!important;width:76px!important;height:76px!important;margin:0 auto 10px!important;border:2px solid #ffe29a!important;border-radius:22px!important;background:linear-gradient(145deg,#fff1b0,#eaa52e)!important;color:#06407f!important;font-size:40px!important;font-weight:900!important;box-shadow:0 5px 0 #935b16,0 0 18px #ffdb75!important}
+#features .feature:nth-child(1) .feature-icon:before{content:"✓"}
+#features .feature:nth-child(1) .feature-icon{font-size:0!important}
+#features .feature:nth-child(1) .feature-icon:before{font-size:42px!important}
+#features .feature:nth-child(2) .feature-icon:before{content:"◷";font-size:46px!important}
+#features .feature:nth-child(2) .feature-icon{font-size:0!important}
+#features .feature:nth-child(3) .feature-icon:before{content:"⌖";font-size:50px!important}
+#features .feature:nth-child(3) .feature-icon{font-size:0!important}
+#features .feature h3{margin:0!important;color:#fff!important;font-size:clamp(13px,2vw,19px)!important;font-weight:900!important}
+#features .feature p,#features .feature-more{display:none!important}
+.social-impact{max-width:1120px!important;margin:22px auto 30px!important;padding:0 18px!important}
+.social-impact-inner{display:grid!important;grid-template-columns:42% 1fr!important;align-items:center!important;gap:18px!important;overflow:hidden!important;padding:16px!important;border:2px solid #80e7ff!important;border-radius:32px!important;background:linear-gradient(115deg,#06377b,#087bd4 55%,#032b69)!important;box-shadow:0 0 0 3px #ffffff15,0 0 24px #39caff99,0 8px 0 #032451,inset 0 2px 12px #ffffff66!important}
+.social-impact-photo{width:100%!important;height:230px!important;object-fit:cover!important;border-radius:24px!important;box-shadow:0 0 18px #64dfff88!important}
+.social-impact-copy{color:#fff!important;text-align:right!important}
+.social-impact-copy .kicker,.social-impact-copy h2,.social-impact-copy p,.social-impact-copy small{color:#fff!important}
+.social-impact-copy h2{font-size:clamp(20px,3vw,30px)!important;line-height:1.5!important}
+.social-impact-copy p{font-size:13px!important;line-height:1.9!important}
+.social-impact-copy small{color:#d6f3ff!important}
+.social-impact-icon{color:#ffdb79!important}
+.denta-bottom-nav{position:fixed!important;z-index:1000!important;right:2%!important;left:2%!important;bottom:max(8px,env(safe-area-inset-bottom))!important;width:96%!important;height:94px!important;padding:8px 10px!important;display:flex!important;align-items:center!important;justify-content:space-around!important;border:2px solid #83eaff!important;border-radius:36px!important;background:linear-gradient(100deg,#052b68f5,#0875d7f5 52%,#042d6df5)!important;box-shadow:0 0 0 3px #ffffff20,0 0 26px #36caffaa,0 8px 0 #021d4c,inset 0 2px 12px #ffffff70!important;backdrop-filter:blur(18px)!important}
+.denta-bottom-nav a{display:flex!important;flex:1!important;min-width:0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;color:#fff!important;text-shadow:0 2px 8px #001a48!important}
+.denta-bottom-nav a svg{width:32px!important;height:32px!important;fill:none!important;stroke:#e9f8ff!important;stroke-width:2!important;filter:drop-shadow(0 2px 5px #001a48)!important}
+.denta-bottom-nav a small{font-size:11px!important;color:#fff!important;font-weight:800!important}
+.denta-bottom-nav a:nth-child(1){order:5}
+.denta-bottom-nav a:nth-child(2){order:4}
+.denta-bottom-nav a:nth-child(3){order:3}
+.denta-bottom-nav a:nth-child(4){order:2}
+.denta-bottom-nav a:nth-child(5){order:1}
+.denta-bottom-nav .denta-bottom-main{transform:translateY(-15px)!important;flex:1.15!important}
+.denta-bottom-nav .denta-bottom-main>span{display:grid!important;place-items:center!important;width:78px!important;height:78px!important;border:3px solid #fff1b6!important;border-radius:50%!important;background:linear-gradient(145deg,#fff1a6,#ffc13c 55%,#d88a12)!important;color:#064080!important;font-size:58px!important;line-height:1!important;box-shadow:0 6px 0 #92590f,0 0 25px #ffdf7c!important}
+.denta-bottom-nav .denta-bottom-main small{color:#ffdf83!important;font-size:12px!important}
+.denta-today-card,.appointment-booking-inner,.editorial-inner,.local-area-inner,.trust-card,.support-banner-card,.denta-tv-home-card,.home-news-inner,.faq-inner{border:1px solid #75dcff!important;border-radius:24px!important;background:linear-gradient(145deg,#063a80,#075eb5)!important;color:#fff!important;box-shadow:0 6px 0 #032451,0 12px 28px #001c4c55,inset 0 1px 0 #ffffff66!important}
+.denta-today,.appointment-booking,.editorial-band,.local-area-section,.trust-section,.support-banner-section,.home-news-section,.faq-section{color:#fff!important}
+.denta-today h2,.appointment-booking h2,.editorial-band h2,.local-area-section h2,.trust-section h2,.support-banner-section h2,.home-news-section h2,.faq-section h2{color:#fff!important}
+footer{background:#021b48!important;color:#dff5ff!important;border-top:1px solid #67dfff!important}
+#denta-entry-splash{background:radial-gradient(circle at 50% 36%,#158ff1 0,#0754b4 48%,#02183f 100%)!important}
+#denta-entry-splash img{filter:drop-shadow(0 0 24px #75eaff)!important}
+@media(max-width:700px){
+ body{padding-bottom:120px!important;background-attachment:scroll!important}
+ header{display:none!important}
+ .denta-app-install{width:calc(100% - 22px)!important;margin:12px auto 8px!important;padding:8px 10px!important;gap:8px!important;border-radius:26px!important;min-height:88px!important}
+ .denta-app-install-icon{flex-basis:62px!important;width:62px!important;height:62px!important}
+ .denta-app-install-copy strong{font-size:14px!important;line-height:1.5!important}
+ .denta-app-install-copy small{font-size:10px!important;line-height:1.5!important}
+ .denta-install-btn{min-height:44px!important;padding:7px 12px!important;font-size:12px!important}
+ .denta-premium-hero{padding:12px 12px 18px!important}
+ .denta-premium-hero:before{inset:7px;border-radius:22px}
+ .denta-premium-hero .hero-inner{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)!important;gap:6px!important}
+ .denta-mascot-image{height:clamp(285px,82vw,390px)!important;object-fit:contain!important}
+ .denta-premium-hero h1{font-size:20px!important;line-height:1.7!important}
+ .denta-premium-hero h1 em{font-size:1.35em!important}
+ .denta-premium-hero .hero-copy{font-size:10px!important;line-height:1.9!important}
+ .denta-premium-hero .eyebrow{font-size:10px!important;line-height:1.7!important}
+ .denta-premium-hero .hero-actions{gap:6px!important}
+ .denta-premium-hero .hero-actions .btn{min-height:38px!important;padding:6px 9px!important;font-size:10px!important}
+ .search-wrap{width:calc(100% - 24px)!important;margin:8px auto 16px!important;padding:7px!important;border-radius:26px!important}
+ .searchbox{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 54px!important;gap:5px!important}
+ .searchbox .field{min-height:48px!important;padding:4px 6px!important;border-radius:15px!important}
+ .searchbox .field input{font-size:10px!important;min-width:0!important}
+ .searchbox .field>span{font-size:15px!important}
+ .searchbox button{min-width:0!important;width:54px!important;min-height:48px!important;padding:4px!important;font-size:0!important;border-radius:18px!important}
+ .searchbox button:before{content:"⌕";font-size:32px!important;line-height:1!important}
+ .search-wrap .hint{font-size:9px!important}
+ #features{margin:12px auto 18px!important;padding:0 12px!important}
+ #features .section-head{margin-bottom:10px!important}
+ #features .section-head h2{font-size:17px!important}
+ #features .section-head p{display:none!important}
+ #features .cards{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+ #features .feature{min-height:154px!important;padding:10px 5px!important;border-radius:23px!important}
+ #features .feature-icon{width:58px!important;height:58px!important;border-radius:18px!important;margin-bottom:7px!important;font-size:30px!important}
+ #features .feature h3{font-size:11px!important;line-height:1.7!important}
+ .social-impact{margin:12px auto 20px!important;padding:0 12px!important}
+ .social-impact-inner{grid-template-columns:43% 1fr!important;gap:8px!important;padding:9px!important;border-radius:25px!important}
+ .social-impact-photo{height:178px!important;border-radius:18px!important}
+ .social-impact-copy h2{font-size:16px!important;line-height:1.6!important}
+ .social-impact-copy p{font-size:9px!important;line-height:1.8!important;max-height:78px!important;overflow:hidden!important}
+ .social-impact-copy small{font-size:8px!important}
+ .social-impact-icon{display:none!important}
+ .denta-bottom-nav{height:86px!important;right:2%!important;left:2%!important;width:96%!important;bottom:max(5px,env(safe-area-inset-bottom))!important;padding:5px 4px!important;border-radius:30px!important}
+ .denta-bottom-nav a svg{width:27px!important;height:27px!important}
+ .denta-bottom-nav a small{font-size:9px!important}
+ .denta-bottom-nav .denta-bottom-main>span{width:68px!important;height:68px!important;font-size:50px!important}
+ .denta-bottom-nav .denta-bottom-main{transform:translateY(-12px)!important}
+ .denta-bottom-nav .denta-bottom-main small{font-size:10px!important}
+ .denta-today,.appointment-booking,.editorial-band,.local-area-section,.trust-section,.home-news-section,.faq-section,.denta-tv-home{margin-left:12px!important;margin-right:12px!important}
+}
+@media(max-width:360px){
+ .denta-app-install-copy strong{font-size:12px!important}
+ .denta-install-btn{font-size:10px!important;padding:6px 8px!important}
+ .denta-premium-hero h1{font-size:17px!important}
+ .denta-premium-hero .hero-copy{font-size:9px!important}
+ .searchbox{grid-template-columns:1fr 1fr 44px!important}
+ .searchbox button{width:44px!important}
+ #features .feature h3{font-size:9px!important}
+}
+@media(min-width:701px){
+ .denta-app-install{display:flex!important}
+ .denta-bottom-nav{height:100px!important;max-width:1120px!important;margin:auto!important}
+}
