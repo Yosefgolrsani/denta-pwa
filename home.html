@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#123c58">
 <link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/denta-3d.css">
 <link rel="icon" type="image/png" href="/file_0000000054008207a7910f46138db9a2.png">
 <link rel="shortcut icon" type="image/png" href="/file_0000000054008207a7910f46138db9a2.png">
 <link rel="apple-touch-icon" href="/file_0000000054008207a7910f46138db9a2.png">
@@ -1358,9 +1359,6 @@ document.getElementById('searchForm').addEventListener('submit',function(event){
  const logo=document.querySelector('header .logo-image');
  const mascot=document.querySelector('.denta-mascot-image');
  if(logo&&mascot)logo.src=mascot.src;
- document.querySelectorAll('a[href="/magazine"]').forEach(function(a){if(!a.closest('.denta-bottom-nav'))a.remove();});
- const tvNetwork=document.getElementById('denta-tv-network');
- if(tvNetwork)tvNetwork.remove();
 })();
 </script>
 
