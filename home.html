@@ -1286,6 +1286,10 @@ document.getElementById('searchForm').addEventListener('submit',function(event){
   <small>ثبت کلینیک</small>
  </a>
  
+ <a href="/magazine" aria-label="مجله دنتا">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h8"/></svg>
+  <small>مجله</small>
+ </a>
  <a href="/panel" aria-label="حساب من">
   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.5-4.1 3.6-6.5 8-6.5s7.5 2.4 8 6.5"/></svg>
   <small>حساب من</small>
@@ -1318,7 +1322,7 @@ document.getElementById('searchForm').addEventListener('submit',function(event){
  const logo=document.querySelector('header .logo-image');
  const mascot=document.querySelector('.denta-mascot-image');
  if(logo&&mascot)logo.src=mascot.src;
- document.querySelectorAll('a[href="/magazine"]').forEach(function(a){a.remove();});
+ document.querySelectorAll('a[href="/magazine"]').forEach(function(a){if(!a.closest('.denta-bottom-nav'))a.remove();});
  const tvNetwork=document.getElementById('denta-tv-network');
  if(tvNetwork)tvNetwork.remove();
 })();
