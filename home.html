@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#123c58">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
 <link rel="shortcut icon" href="/favicon.svg?v=2">
 <title>دنتا | جستجوی کلینیک دندان‌پزشکی و راهنمای نوبت‌دهی</title>
@@ -48,6 +49,8 @@ header{position:sticky;top:0;z-index:10;background:#fbfaf6ed;backdrop-filter:blu
 .navlinks a:hover{color:var(--gold)}
 .btn{display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:999px;padding:11px 21px;font-weight:bold;font-size:13px;cursor:pointer;transition:.2s}
 .primary{background:var(--green);color:white;box-shadow:0 8px 20px #174b4320}
+.denta-install-btn{background:linear-gradient(135deg,#e7d4aa,#c4a267);color:#17334a;border:0;box-shadow:0 8px 22px #0b20352b}
+.denta-install-btn:hover{transform:translateY(-2px);filter:brightness(1.03)}
 .primary:hover{background:var(--green2);transform:translateY(-1px)}
 .outline{border-color:#d8d1c1;color:var(--green);background:transparent}
 .hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 82% 8%,#426b5a 0,transparent 37%),linear-gradient(115deg,#102b29,#1c4840 62%,#244f46);color:white;padding:74px 22px 84px}
@@ -619,7 +622,7 @@ footer{margin-top:0}
     <span class="eyebrow">تجربه‌ای تازه در انتخاب خدمات دندان‌پزشکی</span>
     <h1>کلینیک دندان‌پزشکی موردنظرتان را با <em>دنتا</em> پیدا کنید</h1>
     <p class="hero-copy">در دنتا می‌توانید کلینیک دندان‌پزشکی را بر اساس نام، شهر یا استان جستجو کنید، نشانی و شماره تماس مراکز ثبت‌شده را ببینید و برای هماهنگی نوبت مستقیماً با کلینیک ارتباط بگیرید.</p>
-    <div class="hero-actions"><a class="btn primary" href="#clinic-search">جستجوی کلینیک‌ها</a><a class="btn outline" href="/register">معرفی کلینیک من</a></div>
+    <div class="hero-actions"><a class="btn primary" href="#clinic-search">جستجوی کلینیک‌ها</a><a class="btn outline" href="/register">معرفی کلینیک من</a><button class="btn denta-install-btn" id="dentaInstallButton" type="button">⬇ نصب اپلیکیشن دنتا</button></div>
    </div>
    <div class="hero-art" aria-label="تصویر فضای دندان‌پزشکی دنتا">
     <div class="hero-photo-frame">
@@ -1013,6 +1016,47 @@ document.getElementById('searchForm').addEventListener('submit',function(event){
   const todays=all.filter(e=>e.date===key);
   eventEl.textContent=todays.length?todays.map(e=>(e.title&&e.title.fa)||'مناسبت').join('، '):'مناسبت ثبت‌شده‌ای برای امروز در تقویم موجود نیست.';
  }).catch(()=>{eventEl.textContent='اطلاعات مناسبت امروز در حال حاضر دریافت نشد.'});
+})();
+</script>
+
+
+<script>
+(function(){
+ let installPrompt=null;
+ const button=document.getElementById('dentaInstallButton');
+ if(!button)return;
+ const isInstalled=window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
+ if(isInstalled){button.hidden=true;return;}
+ window.addEventListener('beforeinstallprompt',function(event){
+  event.preventDefault();
+  installPrompt=event;
+  button.textContent='⬇ نصب اپلیکیشن دنتا';
+  button.hidden=false;
+ });
+ window.addEventListener('appinstalled',function(){
+  installPrompt=null;
+  button.hidden=true;
+ });
+ button.addEventListener('click',async function(){
+  if(installPrompt){
+   installPrompt.prompt();
+   await installPrompt.userChoice;
+   installPrompt=null;
+   return;
+  }
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const message=isIOS
+   ? 'برای نصب دنتا، دکمه اشتراک‌گذاری مرورگر را بزنید و گزینه Add to Home Screen یا افزودن به صفحه اصلی را انتخاب کنید.'
+   : 'اگر گزینه نصب نمایش داده نمی‌شود، منوی سه‌نقطه مرورگر Chrome را باز کنید و گزینه Install app یا افزودن به صفحه اصلی را انتخاب کنید.';
+  alert(message);
+ });
+ if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+   navigator.serviceWorker.register('/sw.js').catch(function(error){
+    console.warn('Denta service worker registration failed:',error);
+   });
+  });
+ }
 })();
 </script>
 
