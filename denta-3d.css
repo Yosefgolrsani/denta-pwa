@@ -16,3 +16,25 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @keyframes d3MascotPop{0%{opacity:0;transform:scale(.65) translateY(25px)}70%{transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
 @keyframes d3SplashOut{to{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){#denta-entry-splash{animation:none;opacity:0;visibility:hidden}#denta-entry-splash img{animation:none}}
+
+/* DENTA home: coherent premium blue 3D surfaces */
+.denta-app-install{position:relative!important;max-width:1120px!important;margin:14px auto 20px!important;padding:15px 20px!important;border:1px solid #8bd8ff!important;border-radius:24px!important;background:linear-gradient(125deg,#073a78,#087bd0 55%,#0b4f9e)!important;color:#fff!important;box-shadow:0 7px 0 #052e62,0 16px 34px #0758b744,inset 0 1px 0 #ffffff88!important}
+.denta-app-install strong,.denta-app-install small,.denta-app-install p{color:#fff!important}
+.denta-app-install-icon{border-radius:18px!important;background:linear-gradient(145deg,#fff,#bfe8ff)!important;box-shadow:0 5px 0 #75bce9,0 9px 18px #001f4b55!important}
+.denta-install-btn,.denta-app-install button{background:linear-gradient(145deg,#ffe7a1,#e8ad3d)!important;color:#073568!important;border:1px solid #fff0b8!important;box-shadow:0 5px 0 #9b651c,0 10px 20px #001f4b55!important;font-weight:900!important}
+.denta-premium-hero{border:1px solid #83d7ff!important;border-radius:28px!important;background:radial-gradient(circle at 15% 5%,#168de0 0,#0758b7 45%,#082c55 100%)!important;box-shadow:0 9px 0 #052e62,0 20px 38px #073d7838,inset 0 1px 0 #ffffff66!important}
+.denta-premium-hero h1,.denta-premium-hero p,.denta-premium-hero .eyebrow{color:#fff!important}
+.denta-premium-hero .btn,.denta-premium-hero a.btn{border:1px solid #a5e4ff!important}
+.denta-bottom-nav{background:linear-gradient(145deg,#082c55ed,#0758b7f2)!important;border:1px solid #74d4ff!important;box-shadow:0 -5px 0 #052e62,0 -12px 30px #0758b744,inset 0 1px 0 #ffffff66!important;backdrop-filter:blur(16px)}
+.denta-bottom-nav a{color:#eaf7ff!important;text-shadow:0 2px 8px #001b42!important}
+.denta-bottom-nav a.active{color:#ffdc83!important}
+.denta-bottom-nav a svg{filter:drop-shadow(0 3px 5px #001b42)!important}
+.denta-bottom-nav a[href="/register"]{color:#ffe08a!important}
+.denta-bottom-nav a[href="/register"] span{background:linear-gradient(145deg,#fff0b7,#e9ad38)!important;color:#073568!important;box-shadow:0 5px 0 #98651e,0 9px 18px #001b4266!important}
+.denta-today-card,.denta-tv-home-card,.art-card,.result-card,.trust-card,.support-banner-card{border:1px solid #b6ddf7!important;border-radius:20px!important;box-shadow:0 7px 0 #d1e5f5,0 14px 28px #073d7820,inset 0 1px 0 #fff!important}
+.denta-mascot-image{filter:drop-shadow(0 14px 18px #052e6255)!important}
+@media(max-width:700px){
+ .denta-app-install{margin:10px 12px 16px!important;padding:13px 14px!important;border-radius:20px!important}
+ .denta-premium-hero{border-radius:22px!important}
+ .denta-bottom-nav{border-radius:24px 24px 0 0!important}
+}
