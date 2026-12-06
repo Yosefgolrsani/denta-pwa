@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061b4c"/><stop offset=".55" stop-color="#087ee8"/><stop offset="1" stop-color="#04133b"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff3b0"/><stop offset=".48" stop-color="#f8c64d"/><stop offset="1" stop-color="#a96909"/></linearGradient>
+ <linearGradient id="tooth" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset=".65" stop-color="#dce8ff"/><stop offset="1" stop-color="#9db9ed"/></linearGradient>
+ <linearGradient id="mask" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7ceaff"/><stop offset="1" stop-color="#0074d9"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="url(#gold)" stroke-width="12"/>
+<path d="M56 270C12 170 130 72 250 96s225 106 205 208-141 149-244 119S71 348 56 270Z" fill="none" stroke="#20d9ff" stroke-width="8" opacity=".8" filter="url(#glow)"/>
+<!-- tooth doctor body -->
+<path d="M137 362c-18 46-9 101 29 122h180c39-25 46-75 22-122l-48-62H185Z" fill="#0873db" stroke="#a8dfff" stroke-width="9"/>
+<path d="M184 328l72 70 72-70 31 30-45 126H198l-45-126Z" fill="#fff" stroke="#b6d5ff" stroke-width="9"/>
+<!-- tooth head -->
+<path d="M256 64c-45 0-82 23-100 59-16 32-13 68-4 101l20 83c8 34 29 54 52 43 14-7 18-34 32-34s18 27 32 34c23 11 44-9 52-43l20-83c9-33 12-69-4-101-18-36-55-59-100-59Z" fill="url(#tooth)" stroke="#d7edff" stroke-width="9"/>
+<!-- brows and eyes -->
+<path d="M169 166q34-30 70-4" fill="none" stroke="#10254f" stroke-width="17" stroke-linecap="round"/>
+<path d="M278 162q32-28 65-1" fill="none" stroke="#10254f" stroke-width="17" stroke-linecap="round"/>
+<path d="M171 214q33-44 66 0" fill="none" stroke="#10254f" stroke-width="16" stroke-linecap="round"/>
+<ellipse cx="311" cy="210" rx="28" ry="38" fill="#06336c"/>
+<ellipse cx="315" cy="202" rx="12" ry="17" fill="#28baff"/>
+<circle cx="320" cy="190" r="7" fill="#fff"/>
+<!-- surgical mask -->
+<path d="M132 250q124-43 248 0l-18 91q-106 76-212 0Z" fill="url(#mask)" stroke="#b4f1ff" stroke-width="9"/>
+<path d="M137 276q119-28 238 0M142 310q114-20 228 0M150 342q106 15 212 0" fill="none" stroke="#b9f4ff" stroke-width="7" opacity=".9"/>
+<path d="M133 255q-28-9-39 17M379 255q28-9 39 17" fill="none" stroke="#6de5ff" stroke-width="8" stroke-linecap="round"/>
+<!-- thumbs up -->
+<path d="M88 382c-15-7-21-26-10-39l36-42c10-12 28-13 39-2l18 19 14 65-31 34-66-35Z" fill="url(#tooth)" stroke="#a9d8ff" stroke-width="9"/>
+<path d="M107 340l-9-44c-3-17 8-31 24-31 14 0 23 10 25 25l5 39" fill="url(#tooth)" stroke="#a9d8ff" stroke-width="9" stroke-linecap="round"/>
+<path d="M87 383l64 36" stroke="#0874d7" stroke-width="13" stroke-linecap="round"/>
+<!-- coat details -->
+<path d="M204 404l-28 78M308 404l28 78" stroke="#b9d8ff" stroke-width="8"/>
+<path d="M246 411l10 15 10-15" fill="none" stroke="#e8f4ff" stroke-width="7"/>
+</svg>
