@@ -548,6 +548,101 @@ footer{margin-top:0}
 .denta-ticker-group span{font-size:12px;padding:0 18px}
 @media(max-width:600px){.denta-home-ticker{height:48px;min-height:48px}.denta-ticker-label{font-size:10px;padding:0 9px;gap:5px}.denta-ticker-label img{width:23px;height:23px}.denta-ticker-group span{font-size:10px;padding:0 12px}}
 </style>
+
+<style id="denta-luxury-mobile-refresh">
+:root{--denta-blue:#174cbd;--denta-navy:#102d59;--denta-pale:#edf3ff;--denta-line:#e5ebf5}
+body{background:#f7f9fd;color:#17243b;padding-bottom:0}
+header{background:rgba(255,255,255,.96);border-bottom:1px solid var(--denta-line);box-shadow:0 5px 24px #173b7010}
+.logo-wordmark{color:#102d59}
+.logo-image{filter:drop-shadow(0 5px 12px #174cbd20)}
+.btn,.primary{border-radius:14px}
+.primary{background:linear-gradient(135deg,#174cbd,#2874df);box-shadow:0 8px 20px #174cbd24}
+.denta-mobile-categories{display:flex;gap:9px;overflow-x:auto;padding:12px 15px;background:#fff;border-bottom:1px solid #edf1f7;scrollbar-width:none}
+.denta-mobile-categories::-webkit-scrollbar{display:none}
+.denta-mobile-categories a{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:10px 14px;border:1px solid #dce6f7;border-radius:13px;background:linear-gradient(145deg,#f4f7ff,#eaf1ff);color:#173e82;font-size:12px;font-weight:800;white-space:nowrap}
+.denta-mobile-categories a:nth-child(2){background:#eaf8f4;border-color:#d3eee4;color:#16816a}
+.denta-mobile-categories a:nth-child(3){background:#fff1f4;border-color:#f8dce4;color:#b13e60}
+.denta-mobile-categories a span{font-size:17px}
+.search-wrap{margin:0 auto;padding:12px 15px 0;max-width:1080px;background:#fff}
+.searchbox{grid-template-columns:1fr 1fr auto;gap:8px;padding:8px;border:1px solid #e6ebf4;border-radius:17px;box-shadow:0 8px 25px #183a700c}
+.field{background:#f6f8fc;border:1px solid #e9edf4;border-radius:12px}
+.field input{font-size:13px}
+.searchbox button{min-width:120px;background:linear-gradient(135deg,#174cbd,#2874df)}
+.hint{margin:7px 5px 0;font-size:10px}
+.hero{min-height:0;padding:32px 16px 36px!important;background:radial-gradient(circle at 85% 15%,#4b8ee9 0,transparent 35%),linear-gradient(125deg,#102d59,#174cbd 70%,#3184e8);border-radius:0 0 24px 24px}
+.hero-inner{grid-template-columns:1.05fr .95fr;gap:12px}
+.hero h1{font-size:clamp(20px,5vw,29px);line-height:1.7;margin:8px 0}
+.hero-copy{font-size:11px;line-height:2;color:#e4edff;margin-bottom:12px}
+.eyebrow{font-size:9px;color:#dbe8ff}
+.hero-actions{gap:7px}
+.hero-actions .btn{padding:9px 11px;font-size:10px;border-radius:11px}
+.hero .outline{border-color:#ffffff80}
+.hero .primary{background:#fff;color:#174cbd}
+.denta-install-btn{background:linear-gradient(135deg,#e5f0ff,#fff);color:#174cbd}
+.hero-art{min-height:150px}
+.hero-photo-frame{height:155px;border-radius:18px;box-shadow:0 15px 35px #071d4560}
+.hero-photo-caption{right:7px;left:7px;bottom:7px;padding:7px;border-radius:10px}
+.hero-photo-caption strong{font-size:9px}
+.hero-photo-caption small{font-size:8px}
+.photo-spark{width:24px;height:24px;flex-basis:24px;font-size:13px}
+.denta-today{padding:14px 15px}
+.denta-today-card{border-radius:16px}
+.appointment-booking{margin:20px 15px;border-radius:20px}
+section.content{margin:40px auto;padding:0 15px}
+.section-head{text-align:right;margin-bottom:18px}
+.section-head h2{font-size:21px}
+.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.feature{border-radius:17px;padding:0;overflow:hidden}
+.feature-photo{width:100%;height:120px;object-fit:cover}
+.feature-body{padding:13px}
+.feature h3{font-size:13px;margin:8px 0 4px}
+.feature p{font-size:10px;line-height:1.9}
+.feature-icon{width:35px;height:35px;border-radius:11px;font-size:17px}
+.editorial-band{padding:30px 15px}
+.editorial-inner{gap:15px}
+.editorial-copy h2{font-size:20px}
+.editorial-copy p{font-size:11px}
+.editorial-visual{min-height:155px;border-radius:18px}
+.editorial-visual strong{font-size:20px}
+.home-news-section{padding:30px 15px}
+.home-news-heading h2{font-size:19px}
+.faq-section,.trust-section{padding-left:15px;padding-right:15px}
+.social-impact{padding:0 15px}
+.social-impact-inner{border-radius:18px}
+footer{padding-bottom:100px}
+.denta-bottom-nav{display:none}
+@media(max-width:600px){
+ .nav{padding:9px 13px;gap:8px}
+ .logo-image{width:37px;height:37px}
+ .logo-wordmark{font-size:20px}
+ .logo small{font-size:8px}
+ .navlinks{gap:6px}
+ .navlinks .optional,.navlinks>a[href="#appointment-booking"],.navlinks .member-login{display:none}
+ .navlinks .btn{padding:9px 11px;font-size:10px;white-space:nowrap}
+ .search-wrap{padding:10px 12px 0}
+ .searchbox{grid-template-columns:1fr;gap:7px}
+ .field{min-height:42px}
+ .searchbox button{width:100%;min-height:42px}
+ .hero{padding:25px 13px 30px!important}
+ .hero-inner{grid-template-columns:1fr;gap:13px}
+ .hero h1{font-size:25px;max-width:100%}
+ .hero-copy{font-size:11px;max-width:100%}
+ .hero-art{min-height:170px}
+ .hero-photo-frame{height:175px;max-width:100%;width:100%}
+ .hero-actions .btn{flex:1 1 auto}
+ .denta-bottom-nav{position:fixed;z-index:100;bottom:0;right:0;left:0;display:flex;align-items:flex-end;justify-content:space-around;height:72px;padding:7px 7px max(8px,env(safe-area-inset-bottom));background:#fffffffa;border-top:1px solid #e5ebf5;box-shadow:0 -8px 28px #102d5914;backdrop-filter:blur(12px)}
+ .denta-bottom-nav a{min-width:0;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#8994a6;text-decoration:none}
+ .denta-bottom-nav a>span{font-size:24px;line-height:1.2}
+ .denta-bottom-nav small{font-size:9px;font-weight:700}
+ .denta-bottom-nav a.active{color:#174cbd}
+ .denta-bottom-nav .denta-bottom-main{position:relative;top:-15px;flex:1.15;color:#fff}
+ .denta-bottom-nav .denta-bottom-main>span{display:grid;place-items:center;width:58px;height:58px;border-radius:18px;background:linear-gradient(145deg,#286fe0,#174cbd);box-shadow:0 10px 24px #174cbd45;font-size:34px}
+ .denta-bottom-nav .denta-bottom-main small{color:#174cbd}
+ body{padding-bottom:82px}
+ footer{padding-bottom:35px}
+}
+@media(min-width:601px){.denta-mobile-categories{justify-content:center}}
+</style>
 </head>
 <body>
 <header>
@@ -567,6 +662,13 @@ footer{margin-top:0}
   </nav>
  </div>
 </header>
+
+<nav class="denta-mobile-categories" aria-label="دسته‌بندی سریع دنتا">
+ <a href="#clinic-search" data-denta-search="کلینیک">کلینیک <span>▦</span></a>
+ <a href="#clinic-search" data-denta-search="دندان‌پزشک">دندان‌پزشک <span>♙</span></a>
+ <a href="#clinic-search" data-denta-search="خدمات دندان‌پزشکی">خدمات <span>✚</span></a>
+ <a href="/register">ثبت کلینیک <span>＋</span></a>
+</nav>
 
 <main>
  
@@ -1060,5 +1162,31 @@ document.getElementById('searchForm').addEventListener('submit',function(event){
 })();
 </script>
 
+
+<nav class="denta-bottom-nav" aria-label="دسترسی سریع">
+ <a href="/" class="active"><span>⌂</span><small>خانه</small></a>
+ <a href="#clinic-search"><span>⌕</span><small>جستجو</small></a>
+ <a href="/register" class="denta-bottom-main"><span>＋</span><small>ثبت کلینیک</small></a>
+ <a href="/magazine"><span>▤</span><small>مجله</small></a>
+ <a href="/panel"><span>♙</span><small>حساب من</small></a>
+</nav>
+<script>
+(function(){
+ const main=document.querySelector('main');
+ if(main){
+  const search=main.querySelector('#clinic-search');
+  const hero=main.querySelector('.hero');
+  const tv=main.querySelector('.denta-tv-home');
+  if(search&&hero) main.insertBefore(search,hero);
+  if(hero&&tv) main.insertBefore(hero,tv);
+ }
+ document.querySelectorAll('[data-denta-search]').forEach(function(link){
+  link.addEventListener('click',function(){
+   const input=document.getElementById('q');
+   if(input){input.value=link.getAttribute('data-denta-search');}
+  });
+ });
+})();
+</script>
 </body>
 </html>
