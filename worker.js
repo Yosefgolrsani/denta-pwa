@@ -36,7 +36,8 @@ export default {
 
     // موقتاً همه صفحات HTML را به صفحه تعمیرات هدایت کن؛ فایل‌های CSS، تصویر و API در دسترس می‌مانند.
     const acceptsHtml = request.method === "GET" && (request.headers.get("Accept") || "").includes("text/html");
-    if (acceptsHtml && !path.startsWith("/api/")) {
+    const isPreviewDeployment = /^[0-9a-f]{8}-denta-pwa\.yosefgolrsani\.workers\.dev$/i.test(url.hostname);
+    if (acceptsHtml && !path.startsWith("/api/") && !isPreviewDeployment) {
       const maintenance = await env.ASSETS.fetch(new Request(new URL("/maintenance.html", url), request));
       const headers = new Headers(maintenance.headers);
       headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
