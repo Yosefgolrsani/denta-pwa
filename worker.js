@@ -75,6 +75,7 @@ export default {
       "/about": "/about.html",
       "/register": "/register.html",
       "/calendar": "/calendar.html",
+      "/early-appointments": "/early-appointments.html",
       "/live": "/live.html",
       "/dental-clinics/andisheh": "/andisheh-dentistry.html"
     };
