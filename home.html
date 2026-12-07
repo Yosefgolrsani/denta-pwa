@@ -792,6 +792,25 @@ header{background:rgba(246,251,255,.9)!important;border-bottom:1px solid #b9d9f4
 @media(max-width:600px){.denta-bottom-nav{background:linear-gradient(180deg,#fff,#e5f3ff)!important}.denta-bottom-nav .denta-bottom-main>span{border-radius:22px!important}}
 </style>
 <link rel="stylesheet" href="/denta-3d.css?v=20261207-3">
+<style id="early-slot-promo-style">
+.early-slot-promo{max-width:1180px;margin:44px auto 58px;padding:0 22px}
+.early-slot-promo-inner{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(220px,.8fr);align-items:center;gap:30px;min-height:270px;padding:34px 42px;border:1px solid #9cccf0;border-radius:30px;background:radial-gradient(circle at 15% 15%,#1687d9 0,transparent 34%),linear-gradient(120deg,#061f42,#0757ae 68%,#087fc7);box-shadow:0 18px 0 #d9eaf8,0 28px 48px #073d7820;color:#fff}
+.early-slot-promo-inner:before{content:"";position:absolute;z-index:-1;width:360px;height:360px;left:-105px;top:-185px;border:1px solid #ffffff35;border-radius:50%;box-shadow:0 0 0 32px #ffffff08,0 0 0 65px #ffffff06}
+.early-slot-promo-copy{position:relative;z-index:1}.early-slot-eyebrow{display:inline-block;color:#ffdc80;font-size:11px;font-weight:900;letter-spacing:.3px}
+.early-slot-promo h2{margin:12px 0 8px;color:#fff;font-size:clamp(22px,3vw,32px);line-height:1.7}
+.early-slot-promo p{max-width:590px;margin:0;color:#e3f1ff;font-size:13px;line-height:2.2}
+.early-slot-promo-button{display:inline-flex;align-items:center;gap:15px;margin-top:20px;padding:12px 21px;border-radius:14px;background:linear-gradient(135deg,#ffe08a,#c99b3e);color:#092b4a;font-size:13px;font-weight:900;box-shadow:0 8px 20px #001d3e40}
+.early-slot-promo-button span{font-size:18px}.early-slot-promo-copy small{display:block;margin-top:12px;color:#c8def1;font-size:10px}
+.early-slot-promo-art{position:relative;display:grid;place-items:center;min-height:190px}
+.early-slot-orbit{position:absolute;width:210px;height:210px;border:1px solid #ffffff35;border-radius:50%;box-shadow:0 0 0 24px #ffffff08,0 0 0 48px #ffffff06}
+.early-slot-calendar{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:150px;height:160px;border:1px solid #ffffffa0;border-radius:24px;background:linear-gradient(145deg,#ffffff30,#ffffff0d);box-shadow:0 22px 40px #001a3855;transform:rotate(-5deg);backdrop-filter:blur(8px)}
+.early-slot-calendar:before{content:"";position:absolute;top:0;left:0;right:0;height:30px;border-radius:23px 23px 0 0;background:#e9c978}
+.early-slot-calendar span{margin-top:22px;color:#e8f5ff;font-size:11px}.early-slot-calendar strong{color:#ffe08a;font-size:57px;line-height:1.25}.early-slot-calendar small{color:#dcecff;font-size:10px}
+.early-slot-spark{position:absolute;top:13px;right:22%;color:#ffe08a;font-size:32px}
+@media(max-width:700px){.early-slot-promo{margin:28px auto 42px;padding:0 14px}.early-slot-promo-inner{grid-template-columns:1fr;gap:10px;min-height:0;padding:24px 20px;border-radius:23px}.early-slot-promo h2{font-size:21px;line-height:1.8}.early-slot-promo p{font-size:12px}.early-slot-promo-button{width:100%;justify-content:center;min-height:48px}.early-slot-promo-art{min-height:145px}.early-slot-orbit{width:145px;height:145px}.early-slot-calendar{width:112px;height:122px;border-radius:19px}.early-slot-calendar:before{height:24px;border-radius:18px 18px 0 0}.early-slot-calendar span{margin-top:18px;font-size:9px}.early-slot-calendar strong{font-size:43px}.early-slot-calendar small{font-size:9px}.early-slot-spark{right:30%;top:0}}
+</style>
+</head>
+<body>
 </head>
 <body>
 <div id="denta-entry-splash" aria-label="خوش آمدید به دنتا"><img src="/denta-mascot.svg?v=1" alt="دندان پزشک ماسک‌دار دنتا"><strong>DENTA</strong><small>همراه انتخاب مطمئن شما</small></div>
@@ -912,6 +931,22 @@ header{background:rgba(246,251,255,.9)!important;border-bottom:1px solid #b9d9f4
   <div class="hint" id="searchHint">برای مشاهده کلینیک‌های تأییدشده، نام یا موقعیت را وارد کنید.</div>
  </div>
  <div class="results" id="searchResults" aria-live="polite"></div>
+
+ <section class="early-slot-promo" id="earlySlotPromo" aria-labelledby="earlySlotPromoTitle">
+  <div class="early-slot-promo-inner">
+   <div class="early-slot-promo-copy">
+    <span class="early-slot-eyebrow">DENTA SMART BOOKING · نوبت زودتر، درمان سریع‌تر</span>
+    <h2 id="earlySlotPromoTitle">نوبت خالی پیدا کن؛ زودتر درمانت را شروع کن</h2>
+    <p>اگر برای مراجعه عجله داری، نوبت‌های آزاد اعلام‌شده توسط کلینیک‌ها را یک‌جا ببین و برای رزرو، سریع اقدام کن.</p>
+    <a class="early-slot-promo-button" href="/early-appointments">مشاهده نوبت‌های خالی <span aria-hidden="true">←</span></a>
+    <small>زمان‌های آزاد توسط کلینیک‌ها اعلام می‌شوند.</small>
+   </div>
+   <div class="early-slot-promo-art" aria-hidden="true">
+    <div class="early-slot-orbit"></div>
+    <div class="early-slot-calendar"><span>نوبت آزاد</span><strong>✓</strong><small>رزرو سریع</small></div>
+    <span class="early-slot-spark">✦</span>
+   </div>
+  </div>
 
  <section class="editorial-band" aria-label="آگاهی و انتخاب بهتر">
   <div class="editorial-inner">
