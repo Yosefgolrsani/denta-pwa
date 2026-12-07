@@ -3,6 +3,18 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname.endsWith("/") && url.pathname !== "/" ? url.pathname.slice(0, -1) : url.pathname;
 
+    // موقتاً همه صفحات HTML را به صفحه تعمیرات هدایت کن؛ فایل‌های CSS، تصویر و API در دسترس می‌مانند.
+    const acceptsHtml = request.method === "GET" && (request.headers.get("Accept") || "").includes("text/html");
+    if (acceptsHtml && !path.startsWith("/api/")) {
+      const maintenance = await env.ASSETS.fetch(new Request(new URL("/maintenance.html", url), request));
+      const headers = new Headers(maintenance.headers);
+      headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+      headers.set("X-Robots-Tag", "noindex, nofollow");
+      headers.delete("Content-Length");
+      headers.delete("ETag");
+      return new Response(maintenance.body, { status: 503, statusText: "Service Unavailable", headers });
+    }
+
     const withAnalytics = async (response, currentPath) => {
       if (!response || !response.headers.get("content-type")?.includes("text/html")) return response;
       if (["/super-admin", "/super-admin.html", "/index.html"].includes(currentPath)) return response;
