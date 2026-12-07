@@ -310,3 +310,104 @@ footer{background:#02132d!important;color:#cfeaff!important;border-top:1px solid
  .feature{border-radius:20px!important}
  .denta-bottom-nav{width:100%!important;left:0!important;right:0!important;bottom:0!important;border-radius:18px 18px 0 0!important;padding-bottom:env(safe-area-inset-bottom)!important}
 }
+
+
+/* DENTA mobile viewport repair: keep the premium home layout compact and responsive.
+   This final layer intentionally overrides older visual experiments above. */
+@media (max-width: 1024px) {
+  html, body { width:100%; max-width:100%; overflow-x:hidden!important; }
+  body { padding-bottom:112px!important; }
+  header { display:none!important; }
+  main { width:100%!important; max-width:760px!important; margin:0 auto!important; padding:8px 10px 126px!important; }
+  .denta-app-install {
+    display:flex!important; align-items:center!important; gap:9px!important;
+    width:calc(100% - 12px)!important; max-width:740px!important;
+    min-height:72px!important; margin:9px auto 13px!important; padding:8px 10px!important;
+    border-radius:20px!important;
+  }
+  .denta-app-install-icon { width:54px!important; height:54px!important; flex:0 0 54px!important; }
+  .denta-app-install-copy { min-width:0!important; flex:1 1 auto!important; }
+  .denta-app-install-copy strong { font-size:clamp(11px,2.1vw,16px)!important; line-height:1.5!important; }
+  .denta-app-install-copy small { font-size:clamp(9px,1.6vw,12px)!important; line-height:1.5!important; }
+  .denta-install-btn { min-height:42px!important; padding:7px 12px!important; font-size:clamp(10px,1.8vw,13px)!important; white-space:nowrap!important; }
+  .denta-premium-hero {
+    width:calc(100% - 8px)!important; max-width:740px!important; min-height:0!important;
+    margin:10px auto 16px!important; padding:18px 12px 20px!important; border-radius:24px!important;
+  }
+  .denta-premium-hero .hero-inner {
+    display:grid!important; grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)!important;
+    align-items:center!important; gap:8px!important; width:100%!important;
+  }
+  .denta-premium-hero .denta-mascot-art,
+  .denta-premium-hero .hero-art {
+    grid-column:1!important; grid-row:1!important; width:100%!important;
+    min-width:0!important; min-height:0!important; max-height:300px!important;
+    display:flex!important; align-items:center!important; justify-content:center!important;
+    overflow:hidden!important;
+  }
+  .denta-premium-hero .denta-hero-copy {
+    grid-column:2!important; grid-row:1!important; width:100%!important;
+    min-width:0!important; text-align:right!important;
+  }
+  .denta-premium-hero .denta-mascot-image {
+    display:block!important; width:100%!important; height:auto!important;
+    max-width:100%!important; max-height:300px!important; object-fit:contain!important;
+    margin:0 auto!important;
+  }
+  .denta-premium-hero .denta-hero-copy .eyebrow { font-size:clamp(9px,1.6vw,12px)!important; line-height:1.6!important; }
+  .denta-premium-hero .denta-hero-copy h1 {
+    margin:6px 0!important; font-size:clamp(17px,3.3vw,25px)!important;
+    line-height:1.65!important; overflow-wrap:anywhere!important;
+  }
+  .denta-premium-hero .denta-hero-copy .hero-copy {
+    margin:6px 0 10px!important; font-size:clamp(9px,1.55vw,12px)!important;
+    line-height:1.85!important;
+  }
+  .denta-premium-hero .hero-actions { justify-content:flex-start!important; gap:6px!important; margin-top:8px!important; }
+  .denta-premium-hero .hero-actions .btn { min-height:34px!important; padding:6px 9px!important; font-size:10px!important; }
+  .appointment-hunter { width:calc(100% - 8px)!important; max-width:740px!important; margin:14px auto!important; }
+  .appointment-hunter-inner { gap:12px!important; }
+  .search-wrap, .results { width:calc(100% - 8px)!important; max-width:740px!important; margin:12px auto!important; }
+  .searchbox { display:grid!important; grid-template-columns:minmax(0,1fr) minmax(0,1fr) 58px!important; gap:6px!important; }
+  .searchbox .field { min-width:0!important; min-height:46px!important; }
+  .searchbox .field input { min-width:0!important; font-size:11px!important; }
+  .searchbox button { min-width:0!important; width:58px!important; min-height:46px!important; padding:5px!important; font-size:11px!important; }
+  #features, .content#features, .social-impact, .editorial-band, .local-area-section,
+  .home-news-section, .trust-section, .faq-section, .support-banner-section {
+    width:calc(100% - 8px)!important; max-width:740px!important; margin:14px auto!important;
+  }
+  #features .cards, .cards { grid-template-columns:repeat(3,minmax(0,1fr))!important; gap:8px!important; }
+  #features .feature, .feature { min-width:0!important; padding:10px 6px!important; }
+  .social-impact-inner { grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)!important; gap:9px!important; padding:10px!important; }
+  .social-impact-photo { width:100%!important; height:145px!important; object-fit:cover!important; }
+  .social-impact-copy h2 { font-size:clamp(14px,2.6vw,19px)!important; line-height:1.6!important; }
+  .social-impact-copy p { font-size:clamp(9px,1.5vw,11px)!important; line-height:1.8!important; }
+  .denta-bottom-nav {
+    position:fixed!important; z-index:1000!important; left:2%!important; right:2%!important;
+    bottom:5px!important; width:96%!important; max-width:740px!important; height:76px!important;
+    margin:0 auto!important; padding:5px 4px!important; transform:none!important;
+    display:flex!important; align-items:center!important; justify-content:space-around!important;
+    border-radius:24px!important;
+  }
+  .denta-bottom-nav a { min-width:0!important; gap:2px!important; }
+  .denta-bottom-nav a svg { width:25px!important; height:25px!important; }
+  .denta-bottom-nav a small { font-size:9px!important; white-space:nowrap!important; }
+  .denta-bottom-nav .denta-bottom-main { transform:translateY(-9px)!important; }
+  .denta-bottom-nav .denta-bottom-main>span { width:60px!important; height:60px!important; font-size:43px!important; }
+}
+@media (max-width: 420px) {
+  .denta-app-install { gap:6px!important; padding:7px!important; }
+  .denta-app-install-icon { width:44px!important; height:44px!important; flex-basis:44px!important; }
+  .denta-install-btn { padding:6px 8px!important; font-size:9px!important; }
+  .denta-premium-hero { padding:13px 8px 15px!important; }
+  .denta-premium-hero .hero-inner { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important; gap:5px!important; }
+  .denta-premium-hero .denta-mascot-image { max-height:230px!important; }
+  .denta-premium-hero .denta-mascot-art, .denta-premium-hero .hero-art { max-height:230px!important; }
+  .denta-premium-hero .denta-hero-copy h1 { font-size:17px!important; }
+  .denta-premium-hero .denta-hero-copy .hero-copy { font-size:9px!important; }
+  #features .cards, .cards { gap:5px!important; }
+  #features .feature h3, .feature h3 { font-size:10px!important; }
+  .social-impact-photo { height:120px!important; }
+  .denta-bottom-nav { height:70px!important; }
+  .denta-bottom-nav .denta-bottom-main>span { width:54px!important; height:54px!important; font-size:39px!important; }
+}
