@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS public.denta_open_slots (
   slot_at timestamptz NOT NULL,
   duration_minutes integer NOT NULL DEFAULT 30 CHECK (duration_minutes BETWEEN 10 AND 240),
   treatment text,
-  fee_toman bigint NOT NULL DEFAULT 0 CHECK (fee_toman >= 0),
+  platform_fee_toman bigint NOT NULL DEFAULT 0 CHECK (platform_fee_toman >= 0),
   status text NOT NULL DEFAULT 'open' CHECK (status IN ('open','claimed','cancelled','expired')),
   claimed_patient_id uuid REFERENCES public.patients(id),
   appointment_id uuid REFERENCES public.appointments(id),
@@ -51,7 +51,7 @@ CREATE OR REPLACE FUNCTION public.denta_create_open_slot(
   p_duration_minutes integer DEFAULT 30,
   p_treatment text DEFAULT NULL,
   p_location_text text DEFAULT NULL,
-  p_fee_toman bigint DEFAULT 0,
+  p_platform_fee_toman bigint DEFAULT 0,
   p_dentist_id uuid DEFAULT NULL
 )
 RETURNS uuid
@@ -71,16 +71,16 @@ BEGIN
   END IF;
   IF p_slot_at <= now() THEN RAISE EXCEPTION 'زمان نوبت باید در آینده باشد'; END IF;
   IF p_duration_minutes < 10 OR p_duration_minutes > 240 THEN RAISE EXCEPTION 'مدت نوبت معتبر نیست'; END IF;
-  IF p_fee_toman < 0 THEN RAISE EXCEPTION 'مبلغ نمی‌تواند منفی باشد'; END IF;
+  IF p_platform_fee_toman < 0 THEN RAISE EXCEPTION 'مبلغ نمی‌تواند منفی باشد'; END IF;
 
   SELECT c.name INTO v_clinic_name FROM public.clinics c WHERE c.id = p_clinic_id;
   IF v_clinic_name IS NULL THEN RAISE EXCEPTION 'کلینیک پیدا نشد'; END IF;
 
   INSERT INTO public.denta_open_slots
-    (clinic_id, clinic_name, location_text, dentist_id, slot_at, duration_minutes, treatment, fee_toman, created_by)
+    (clinic_id, clinic_name, location_text, dentist_id, slot_at, duration_minutes, treatment, platform_fee_toman, created_by)
   VALUES
     (p_clinic_id, v_clinic_name, NULLIF(trim(p_location_text), ''), p_dentist_id, p_slot_at,
-     p_duration_minutes, NULLIF(trim(p_treatment), ''), p_fee_toman, auth.uid())
+     p_duration_minutes, NULLIF(trim(p_treatment), ''), p_platform_fee_toman, auth.uid())
   RETURNING id INTO v_id;
   RETURN v_id;
 END;
@@ -102,9 +102,13 @@ DECLARE
   v_appointment_id uuid;
   v_phone text;
 BEGIN
+  IF auth.uid() IS NULL THEN RAISE EXCEPTION 'برای رزرو باید شماره موبایل خود را با کد پیامکی تأیید کنید'; END IF;
   IF length(trim(coalesce(p_full_name,''))) < 3 THEN RAISE EXCEPTION 'نام و نام خانوادگی را کامل وارد کنید'; END IF;
   v_phone := regexp_replace(coalesce(p_phone,''), '[^0-9+]', '', 'g');
   IF length(v_phone) < 10 OR length(v_phone) > 15 THEN RAISE EXCEPTION 'شماره تماس معتبر وارد کنید'; END IF;
+  IF regexp_replace(coalesce(auth.jwt() ->> 'phone',''), '[^0-9+]', '', 'g') <> v_phone THEN
+    RAISE EXCEPTION 'شماره تأییدشده با شماره واردشده یکسان نیست';
+  END IF;
 
   SELECT * INTO v_slot FROM public.denta_open_slots
   WHERE id = p_slot_id FOR UPDATE;
@@ -164,7 +168,7 @@ END;
 $$;
 
 CREATE OR REPLACE FUNCTION public.denta_open_slot_report(p_clinic_id uuid)
-RETURNS TABLE (open_count bigint, claimed_count bigint, recovered_revenue_toman bigint)
+RETURNS TABLE (open_count bigint, claimed_count bigint, platform_fees_toman bigint)
 LANGUAGE plpgsql
 STABLE
 SECURITY DEFINER
@@ -180,18 +184,18 @@ BEGIN
   SELECT
     count(*) FILTER (WHERE s.status = 'open'),
     count(*) FILTER (WHERE s.status = 'claimed'),
-    coalesce(sum(s.fee_toman) FILTER (WHERE s.status = 'claimed'),0)::bigint
+    coalesce(sum(s.platform_fee_toman) FILTER (WHERE s.status = 'claimed'),0)::bigint
   FROM public.denta_open_slots s
   WHERE s.clinic_id = p_clinic_id;
 END;
 $$;
 
 REVOKE ALL ON FUNCTION public.denta_create_open_slot(uuid,timestamptz,integer,text,text,bigint,uuid) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.denta_claim_open_slot(uuid,text,text) FROM PUBLIC;
+REVOKE ALL ON FUNCTION public.denta_claim_open_slot(uuid,text,text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.denta_close_open_slot(uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.denta_open_slot_report(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.denta_create_open_slot(uuid,timestamptz,integer,text,text,bigint,uuid) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.denta_claim_open_slot(uuid,text,text) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.denta_claim_open_slot(uuid,text,text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.denta_close_open_slot(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.denta_open_slot_report(uuid) TO authenticated;
 
