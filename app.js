@@ -185,6 +185,34 @@ async function loadAppointments() {
     </article>`;
   }).join('') : '<p class="muted">نوبت آینده‌ای ثبت نشده است.</p>';
 }
+async function loadEmptySlots() {
+  const panel = $('emptySlotsPanel');
+  if (!panel || !activeClinicId) return;
+  const { data, error } = await supabase.from('denta_open_slots')
+    .select('id, clinic_name, location_text, slot_at, duration_minutes, treatment, fee_toman, status')
+    .eq('clinic_id', activeClinicId).order('slot_at', { ascending: false }).limit(100);
+  if (error) {
+    $('openSlotList').innerHTML = '<p class="muted">برای فعال‌سازی این بخش، ابتدا فایل SQL قابلیت شکار نوبت خالی باید در Supabase اجرا شود.</p>';
+    setFormMessage('openSlotMessage', error.message, true);
+    return;
+  }
+  const { data: report, error: reportError } = await supabase.rpc('denta_open_slot_report', {p_clinic_id: activeClinicId});
+  if (!reportError && report && report[0]) {
+    $('openSlotCount').textContent = faNumber(report[0].open_count);
+    $('claimedSlotCount').textContent = faNumber(report[0].claimed_count);
+    $('recoveredSlotRevenue').textContent = faNumber(report[0].recovered_revenue_toman) + ' تومان';
+  }
+  const rows = data || [];
+  const labels = {open:'آماده رزرو',claimed:'رزرو شده',cancelled:'لغو شده',expired:'منقضی'};
+  $('openSlotList').innerHTML = rows.length ? rows.map(s => `
+    <article class="record">
+      <div><strong>${escapeHtml(s.treatment || 'نوبت آزاد')}</strong>
+      <small>${escapeHtml(formatDate(s.slot_at))} · ${faNumber(s.duration_minutes)} دقیقه</small>
+      <small>${escapeHtml(s.location_text || 'محدوده ثبت نشده')} · ${escapeHtml(labels[s.status] || s.status)}</small></div>
+      ${s.status === 'open' ? `<button type="button" class="small-action" data-close-open-slot="${s.id}">بستن نوبت</button>` : ''}
+    </article>`).join('') : '<p class="muted">هنوز ساعت خالی ثبت نکرده‌اید.</p>';
+}
+
 async function loadFinancePermissionManagement() {
   const panel = $('financePermissionPanel');
   const list = $('financeSecretaryList');
@@ -549,6 +577,7 @@ async function refreshDashboard() {
     await loadPatients();
     await loadDentists();
     await loadAppointments();
+    await loadEmptySlots();
     await loadPayments();
     await loadRevenueReport();
   } catch (error) {
