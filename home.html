@@ -781,14 +781,13 @@ header{background:rgba(246,251,255,.9)!important;border-bottom:1px solid #b9d9f4
 .denta-bottom-nav a.active{color:#0758b7!important}
 .denta-bottom-nav a>svg{filter:drop-shadow(0 2px 2px #0758b72a)}
 .denta-tv-home-card{background:linear-gradient(135deg,#061f42,#0757ae 65%,#0786d6)!important}
-#denta-entry-splash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;padding:0 16px max(34px,env(safe-area-inset-bottom));overflow:hidden;background:radial-gradient(circle at 50% 38%,#147ed6,#082c55 68%,#041a34);color:#fff;animation:d3SplashOut .65s ease 2.4s forwards;pointer-events:none}
-#denta-entry-splash img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center;background:transparent;border-radius:0;filter:none;animation:d3MascotPop 1.1s cubic-bezier(.2,.8,.2,1) both}
-#denta-entry-splash strong,#denta-entry-splash small{position:relative;z-index:1;text-shadow:0 3px 15px #001b3a;}
-#denta-entry-splash strong{font-size:30px;letter-spacing:4px;color:#fff}
-#denta-entry-splash small{font-size:12px;color:#d9efff}
-@keyframes d3MascotPop{0%{opacity:0;transform:scale(.65) translateY(25px)}70%{transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
-@keyframes d3SplashOut{to{opacity:0;visibility:hidden}}
-@media(prefers-reduced-motion:reduce){#denta-entry-splash img{animation:none}#denta-entry-splash{animation:none;opacity:0;visibility:hidden}}
+#denta-entry-splash{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);overflow:hidden;background:radial-gradient(circle at 50% 38%,#147ed6,#082c55 68%,#041a34);color:#fff;animation:d3SplashOut .55s ease 4.5s forwards;pointer-events:auto}
+#denta-entry-splash img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;background:transparent;border:0;border-radius:0;filter:drop-shadow(0 10px 22px #001b3a66);animation:d3MascotPop 1s cubic-bezier(.2,.8,.2,1) both}
+#denta-entry-splash strong,#denta-entry-splash small{position:absolute;z-index:1;text-shadow:0 3px 15px #001b3a}
+#denta-entry-splash strong{bottom:max(54px,calc(env(safe-area-inset-bottom) + 34px));font-size:28px;letter-spacing:4px;color:#fff}
+#denta-entry-splash small{bottom:max(30px,calc(env(safe-area-inset-bottom) + 10px));font-size:12px;color:#d9efff}
+@keyframes d3MascotPop{0%{opacity:0;transform:scale(.94)}100%{opacity:1;transform:scale(1)}}
+@keyframes d3SplashOut{to{opacity:0;visibility:hidden;pointer-events:none}}
 @media(max-width:600px){.denta-bottom-nav{background:linear-gradient(180deg,#fff,#e5f3ff)!important}.denta-bottom-nav .denta-bottom-main>span{border-radius:22px!important}}
 </style>
 <link rel="stylesheet" href="/denta-3d.css?v=20261207-3">
@@ -818,7 +817,7 @@ header{background:rgba(246,251,255,.9)!important;border-bottom:1px solid #b9d9f4
 <body>
 </head>
 <body>
-<div id="denta-entry-splash" aria-label="خوش آمدید به دنتا"><img src="/denta-mascot.svg?v=1" alt="دندان پزشک ماسک‌دار دنتا"><strong>DENTA</strong><small>همراه انتخاب مطمئن شما</small></div>
+<div id="denta-entry-splash" aria-label="خوش آمدید به دنتا"><img src="/denta-mascot.svg?v=2" alt="دندان پزشک ماسک‌دار دنتا"><strong>DENTA</strong><small>همراه انتخاب مطمئن شما</small></div>
 <header>
  <div class="nav">
   <a class="logo" href="/" aria-label="دنتا، صفحه اصلی"><img class="logo-image" src="/denta-app-icon.svg?v=4" alt="نشان دنتا"><span><span class="logo-wordmark">DENTA</span><small>همراه انتخاب مطمئن شما</small></span></a>
