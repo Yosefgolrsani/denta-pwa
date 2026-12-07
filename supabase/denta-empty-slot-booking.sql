@@ -51,7 +51,7 @@ CREATE OR REPLACE FUNCTION public.denta_create_open_slot(
   p_duration_minutes integer DEFAULT 30,
   p_treatment text DEFAULT NULL,
   p_location_text text DEFAULT NULL,
-  p_platform_fee_toman bigint DEFAULT 0,
+  p_fee_toman bigint DEFAULT 0,
   p_dentist_id uuid DEFAULT NULL
 )
 RETURNS uuid
@@ -71,7 +71,7 @@ BEGIN
   END IF;
   IF p_slot_at <= now() THEN RAISE EXCEPTION 'زمان نوبت باید در آینده باشد'; END IF;
   IF p_duration_minutes < 10 OR p_duration_minutes > 240 THEN RAISE EXCEPTION 'مدت نوبت معتبر نیست'; END IF;
-  IF p_platform_fee_toman < 0 THEN RAISE EXCEPTION 'مبلغ نمی‌تواند منفی باشد'; END IF;
+  IF p_fee_toman < 0 THEN RAISE EXCEPTION 'مبلغ نمی‌تواند منفی باشد'; END IF;
 
   SELECT c.name INTO v_clinic_name FROM public.clinics c WHERE c.id = p_clinic_id;
   IF v_clinic_name IS NULL THEN RAISE EXCEPTION 'کلینیک پیدا نشد'; END IF;
@@ -80,7 +80,7 @@ BEGIN
     (clinic_id, clinic_name, location_text, dentist_id, slot_at, duration_minutes, treatment, platform_fee_toman, created_by)
   VALUES
     (p_clinic_id, v_clinic_name, NULLIF(trim(p_location_text), ''), p_dentist_id, p_slot_at,
-     p_duration_minutes, NULLIF(trim(p_treatment), ''), p_platform_fee_toman, auth.uid())
+     p_duration_minutes, NULLIF(trim(p_treatment), ''), p_fee_toman, auth.uid())
   RETURNING id INTO v_id;
   RETURN v_id;
 END;
