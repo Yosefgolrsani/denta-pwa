@@ -189,7 +189,7 @@ async function loadEmptySlots() {
   const panel = $('emptySlotsPanel');
   if (!panel || !activeClinicId) return;
   const { data, error } = await supabase.from('denta_open_slots')
-    .select('id, clinic_name, location_text, slot_at, duration_minutes, treatment, fee_toman, status')
+    .select('id, clinic_name, location_text, slot_at, duration_minutes, treatment, platform_fee_toman, status')
     .eq('clinic_id', activeClinicId).order('slot_at', { ascending: false }).limit(100);
   if (error) {
     $('openSlotList').innerHTML = '<p class="muted">برای فعال‌سازی این بخش، ابتدا فایل SQL قابلیت شکار نوبت خالی باید در Supabase اجرا شود.</p>';
@@ -200,7 +200,7 @@ async function loadEmptySlots() {
   if (!reportError && report && report[0]) {
     $('openSlotCount').textContent = faNumber(report[0].open_count);
     $('claimedSlotCount').textContent = faNumber(report[0].claimed_count);
-    $('recoveredSlotRevenue').textContent = faNumber(report[0].recovered_revenue_toman) + ' تومان';
+    $('recoveredSlotRevenue').textContent = faNumber(report[0].platform_fees_toman) + ' تومان';
   }
   const rows = data || [];
   const labels = {open:'آماده رزرو',claimed:'رزرو شده',cancelled:'لغو شده',expired:'منقضی'};
@@ -584,6 +584,45 @@ async function refreshDashboard() {
     showMessage('خطا در دریافت اطلاعات: ' + error.message, true);
   }
 }
+
+$('openSlotDentist').innerHTML = '<option value="">بدون تعیین دندان‌پزشک</option>' +
+  dentistsCache.map(d => `<option value="${d.id}">${escapeHtml(d.full_name)}</option>`).join('');
+$('openSlotForm')?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!activeClinicId) return;
+  const local = $('openSlotAt').value;
+  if (!local) return setFormMessage('openSlotMessage','تاریخ و ساعت را انتخاب کنید.',true);
+  const button = $('saveOpenSlotBtn'); button.disabled = true; button.textContent = 'در حال انتشار...';
+  try {
+    const { error } = await supabase.rpc('denta_create_open_slot', {
+      p_clinic_id: activeClinicId,
+      p_slot_at: new Date(local).toISOString(),
+      p_duration_minutes: Number($('openSlotDuration').value || 30),
+      p_treatment: $('openSlotTreatment').value.trim() || null,
+      p_location_text: $('openSlotLocation').value.trim() || null,
+      p_fee_toman: Number($('openSlotFee').value || 0),
+      p_dentist_id: $('openSlotDentist').value || null
+    });
+    if (error) throw error;
+    $('openSlotForm').reset(); $('openSlotDuration').value = 30; $('openSlotFee').value = 0;
+    setFormMessage('openSlotMessage','ساعت خالی با موفقیت منتشر شد.');
+    await loadEmptySlots();
+  } catch (error) { setFormMessage('openSlotMessage','ثبت ساعت خالی انجام نشد: '+error.message,true); }
+  finally { button.disabled = false; button.textContent = 'انتشار ساعت خالی'; }
+});
+$('refreshOpenSlots')?.addEventListener('click', loadEmptySlots);
+$('openSlotList')?.addEventListener('click', async event => {
+  const button = event.target.closest('[data-close-open-slot]');
+  if (!button) return;
+  if (!confirm('این ساعت از فهرست نوبت‌های آزاد برداشته شود؟')) return;
+  button.disabled = true;
+  try {
+    const { error } = await supabase.rpc('denta_close_open_slot',{p_slot_id:button.dataset.closeOpenSlot});
+    if (error) throw error;
+    await loadEmptySlots();
+    setFormMessage('openSlotMessage','ساعت خالی بسته شد.');
+  } catch (error) { setFormMessage('openSlotMessage','بستن ساعت انجام نشد: '+error.message,true); button.disabled=false; }
+});
 
 themeBtn.addEventListener('click', () => {
   document.body.classList.toggle('dark');
