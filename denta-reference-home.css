@@ -182,3 +182,45 @@
  .social-impact-copy{direction:rtl!important;text-align:right!important}
  .denta-bottom-nav{direction:rtl!important}
 }
+
+
+/* Appointment Hunter feature section on the public homepage */
+.appointment-hunter{direction:rtl;position:relative;isolation:isolate;overflow:hidden;width:calc(100% - 32px);max-width:1160px;margin:26px auto 30px;padding:24px;border:1px solid #f1c968;border-radius:30px;color:#fff;background:radial-gradient(circle at 18% 22%,#1268c9 0,transparent 35%),radial-gradient(circle at 85% 85%,#07346c 0,transparent 42%),linear-gradient(135deg,#041c47,#0756b5 58%,#062b64);box-shadow:0 16px 38px #031b4938,inset 0 1px 0 #ffffff55}
+.appointment-hunter:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(115deg,transparent 0 45px,#ffffff08 46px 47px);pointer-events:none}
+.appointment-hunter-inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:24px;max-width:1080px;margin:auto}
+.appointment-hunter-visual{position:relative;min-height:290px;overflow:hidden;border-radius:24px;background:radial-gradient(ellipse at 70% 35%,#1688e9 0,transparent 44%),linear-gradient(145deg,#052e6b,#031b42);border:1px solid #70cfff77;box-shadow:inset 0 0 30px #43b9ff24}
+.hunter-calendar{position:absolute;top:20px;left:20px;width:86px;height:76px;border:3px solid #5ebaff;border-radius:15px;background:linear-gradient(145deg,#1979d7,#06438f);color:#eaf8ff;box-shadow:0 8px 18px #001c4a66;display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-8deg)}
+.hunter-calendar span{font-size:38px;line-height:1}.hunter-calendar small{font-size:10px;font-weight:900;color:#ffdc80}
+.hunter-target{position:absolute;right:24px;top:28px;width:138px;height:138px;border:4px solid #ffd66f;border-radius:50%;box-shadow:0 0 0 12px #ffd66f18,0 0 24px #ffd66f66;display:grid;place-items:center}
+.hunter-target:before,.hunter-target:after{content:"";position:absolute;border:2px solid #ffd66f88;border-radius:50%;inset:18px}.hunter-target:after{inset:38px}
+.hunter-target-tooth{position:relative;z-index:2;font-size:58px;filter:drop-shadow(0 5px 8px #001a4c88)}
+.hunter-target i{position:absolute;left:-15px;right:-15px;height:3px;background:#ffdb78;box-shadow:0 0 10px #ffd66f}
+.hunter-tooth-archer{position:absolute;left:13%;bottom:16px;z-index:2;font-size:118px;line-height:1;filter:drop-shadow(0 10px 12px #001638aa)}
+.hunter-cape{position:absolute;z-index:-1;left:-25px;bottom:2px;width:125px;height:95px;border-radius:70% 15% 50% 20%;background:linear-gradient(145deg,#0b8ded,#034a9d);transform:rotate(15deg);border:2px solid #54c8ff}
+.hunter-bow{position:absolute;left:100px;top:8px;width:54px;height:142px;border-right:7px solid #ffd16b;border-radius:0 100% 100% 0;transform:rotate(-17deg);filter:drop-shadow(0 0 5px #ffd16b77)}
+.hunter-arrow{position:absolute;left:85px;top:66px;width:145px;height:4px;background:linear-gradient(90deg,#ffdf87,#fff5c8);transform:rotate(-8deg);box-shadow:0 0 8px #ffd66f}
+.hunter-arrow:after{content:"";position:absolute;right:-1px;top:-5px;border-left:12px solid #ffe18a;border-top:7px solid transparent;border-bottom:7px solid transparent}
+.hunter-spark{position:absolute;color:#ffdc79;text-shadow:0 0 12px #ffd66f}.hunter-spark-one{right:18px;bottom:25px;font-size:28px}.hunter-spark-two{left:45%;top:20px;font-size:24px}
+.appointment-hunter-copy{text-align:right;min-width:0}
+.appointment-hunter-kicker{display:inline-block;color:#ffdf8a;font-size:11px;font-weight:900;letter-spacing:1.2px;margin-bottom:8px}
+.appointment-hunter-copy h2{margin:0 0 10px;color:#ffcf59;font-size:clamp(28px,4vw,48px);font-weight:1000;line-height:1.4;text-shadow:0 4px 0 #05255a,0 0 18px #ffcf5933}
+.appointment-hunter-copy p{margin:0 0 20px;color:#e5f2ff;font-size:15px;line-height:2.1}
+.appointment-hunter-cta{display:flex;align-items:center;justify-content:center;gap:12px;min-height:58px;padding:12px 18px;border:1px solid #fff0b7;border-radius:40px;background:linear-gradient(145deg,#ffe28a,#f7a927 60%,#d98a12);color:#2e1a00;text-decoration:none;font-weight:1000;font-size:16px;box-shadow:0 6px 0 #8e5a0d,0 12px 24px #001c4b66,inset 0 1px 0 #fff8d7}
+.appointment-hunter-cta span{font-size:22px}.appointment-hunter-cta b{font-size:24px;margin-right:auto}
+.appointment-hunter-note{display:block;margin-top:13px;color:#b9e4ff;font-size:11px;line-height:1.8}
+@media(max-width:700px){
+ .appointment-hunter{width:calc(100% - 22px);margin:18px 11px 22px;padding:13px;border-radius:24px}
+ .appointment-hunter-inner{display:flex;flex-direction:column;gap:12px}
+ .appointment-hunter-visual{width:100%;min-height:205px;height:205px;flex:none;border-radius:19px}
+ .hunter-calendar{top:12px;left:12px;width:64px;height:60px;border-radius:12px}.hunter-calendar span{font-size:30px}
+ .hunter-target{right:15px;top:16px;width:100px;height:100px;border-width:3px}.hunter-target:before{inset:13px}.hunter-target:after{inset:28px}.hunter-target-tooth{font-size:43px}
+ .hunter-tooth-archer{left:12%;bottom:10px;font-size:85px}.hunter-cape{width:92px;height:70px;left:-17px}
+ .hunter-bow{left:70px;top:0;width:38px;height:108px;border-right-width:5px}.hunter-arrow{left:62px;top:50px;width:110px;height:3px}
+ .hunter-spark-one{right:12px;bottom:13px;font-size:20px}.hunter-spark-two{left:46%;top:12px;font-size:18px}
+ .appointment-hunter-copy{width:100%}.appointment-hunter-kicker{font-size:9px;margin-bottom:4px}
+ .appointment-hunter-copy h2{font-size:30px;margin-bottom:6px}
+ .appointment-hunter-copy p{font-size:12px;line-height:2;margin-bottom:13px}
+ .appointment-hunter-cta{min-height:52px;padding:10px 14px;font-size:13px;gap:8px}
+ .appointment-hunter-cta span{font-size:19px}.appointment-hunter-cta b{font-size:20px}
+ .appointment-hunter-note{font-size:9px;margin-top:9px}
+}
