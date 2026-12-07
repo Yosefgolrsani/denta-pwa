@@ -135,3 +135,18 @@
  .denta-premium-hero .denta-mascot-art{display:block!important}
  .denta-premium-hero .denta-hero-copy{text-align:center!important}
 }
+
+/* Align the public homepage with the supplied reference image */
+@media(max-width:700px){
+  .denta-app-install-icon{position:relative!important;overflow:hidden!important}
+  .denta-app-install-icon img{display:block!important;width:54px!important;height:54px!important;object-fit:contain!important;filter:drop-shadow(0 3px 5px #00376a66)!important}
+  .denta-app-install-icon{font-size:0!important}
+  .denta-today,.appointment-booking{display:none!important}
+  .denta-premium-hero .hero-inner{min-height:405px!important}
+  .denta-premium-hero .denta-mascot-art{height:390px!important;min-height:0!important;display:flex!important;align-items:flex-end!important;justify-content:center!important}
+  .denta-premium-hero .denta-mascot-image{height:390px!important;max-height:390px!important;object-fit:contain!important}
+  .denta-premium-hero .denta-hero-copy{padding:10px 0!important}
+  .denta-premium-hero .hero-copy{display:none!important}
+  .denta-premium-hero h1{font-size:17px!important}
+  .search-wrap{margin-top:-4px!important}
+}
