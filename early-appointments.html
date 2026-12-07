@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0755a5"><meta name="robots" content="index,follow">
+<title>شکار نوبت خالی دنتا | نوبت زودتر دندان‌پزشکی</title>
+<meta name="description" content="نوبت‌های آزاد و لغوشده کلینیک‌های دندان‌پزشکی را پیدا کنید و زودتر درمان خود را شروع کنید.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#1689ed 0,#0755a5 38%,#062d68 100%);color:#fff;font-family:Tahoma,Arial,sans-serif;line-height:1.9;min-height:100vh;padding-bottom:35px}
+a{color:inherit;text-decoration:none}.wrap{max-width:900px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{font-size:22px;font-weight:900;color:#ffe08b}.back,.btn{border:1px solid #8adfff;background:#075db6;color:#fff;border-radius:30px;padding:10px 18px;font:inherit;cursor:pointer}
+.hero{margin:24px 0;padding:24px;border:1px solid #73dfff;border-radius:26px;background:linear-gradient(135deg,#0b76d5dd,#062e73ee);box-shadow:0 0 25px #3acaff70,inset 0 0 22px #ffffff18}
+.kicker{color:#ffe08b;font-size:13px;font-weight:bold}.hero h1{font-size:clamp(26px,5vw,42px);line-height:1.5;margin:6px 0}.hero p{margin:0;color:#e3f4ff}
+.filters,.claim{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{width:100%;padding:12px 14px;border:1px solid #7bcfff;border-radius:14px;background:#063d86;color:#fff;font:inherit;min-width:0}.field::placeholder{color:#c3e6ff}
+.slots{display:grid;gap:14px;margin:18px 0}.slot{padding:18px;border-radius:20px;border:1px solid #7ee0ff;background:linear-gradient(145deg,#0c6bc1,#062d70);box-shadow:0 8px 26px #001c4d66}.slot h2{margin:0;color:#ffe08b;font-size:19px}.slot p{margin:4px 0;color:#e4f4ff}.slot .meta{font-size:13px;color:#c5e8ff}.slot-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}.gold{background:linear-gradient(135deg,#fff0a8,#e6a928);color:#173b70;border:0;font-weight:bold;box-shadow:0 4px 12px #f7bd4c70}
+.message{padding:12px;border-radius:12px;background:#083d7c;color:#fff;margin:12px 0}.empty{text-align:center;padding:25px;border:1px dashed #8adfff;border-radius:18px;color:#d9f2ff}
+dialog{border:1px solid #8ce2ff;border-radius:20px;background:#073b80;color:#fff;width:min(94vw,480px);padding:22px}dialog::backdrop{background:#00152dcc}dialog h2{margin-top:0;color:#ffe08b}label{display:block;font-size:13px;margin:10px 0 4px}.claim{grid-template-columns:1fr}.actions{display:flex;gap:9px;margin-top:14px}.actions button{flex:1}
+@media(max-width:600px){.filters{grid-template-columns:1fr}.hero{padding:20px}.wrap{padding:14px}}
+</style>
+</head>
+<body><main class="wrap">
+<div class="top"><div class="brand">🦷 DENTA</div><a class="back" href="/">بازگشت به دنتا</a></div>
+<section class="hero"><span class="kicker">خدمت هوشمند دنتا</span><h1>شکار نوبت خالی!</h1><p>اگر بیماری نوبتش را لغو کند، آن ساعت را از دست ندهید. نوبت‌های آزاد کلینیک‌ها را ببینید و اولین نفری باشید که رزرو را قطعی می‌کند.</p></section>
+<div class="filters"><input id="search" class="field" placeholder="جستجوی کلینیک یا درمان"><input id="location" class="field" placeholder="شهر یا محدوده"></div>
+<button id="enableAlerts" class="btn" type="button">فعال‌سازی اعلان نوبت جدید</button><div id="status" class="message" role="status">در حال دریافت نوبت‌های آزاد...</div>
+<section id="slots" class="slots" aria-live="polite"></section>
+<dialog id="claimDialog"><h2>دریافت این نوبت</h2><p id="chosenSlot"></p><form id="claimForm" class="claim"><input id="fullName" class="field" required minlength="3" maxlength="150" placeholder="نام و نام خانوادگی"><input id="phone" class="field" required inputmode="tel" maxlength="20" placeholder="شماره موبایل با کد کشور، مثلاً +98912..."><button class="btn" type="button" id="sendCode">ارسال کد تأیید پیامکی</button><p id="otpStatus" class="meta" role="status" aria-live="polite"></p><input id="otpCode" class="field" inputmode="numeric" maxlength="6" placeholder="کد پیامکی" required><div class="actions"><button class="btn gold" id="claimButton" type="submit">تأیید کد و رزرو نوبت</button><button class="btn" type="button" id="closeDialog">انصراف</button></div></form><p class="meta">با تأیید، نوبت به نام شما ثبت و برای کلینیک ارسال می‌شود.</p></dialog>
+</main>
+<script>
+let supabase=null, selectedSlot=null, allSlots=[], otpPhone='', verifiedPhone='';
+const $=id=>document.getElementById(id);
+const faDate=v=>new Intl.DateTimeFormat('fa-IR',{dateStyle:'full',timeStyle:'short'}).format(new Date(v));
+function msg(t,err=false){$('status').textContent=t;$('status').style.background=err?'#7c2020':'#083d7c'}
+function otpMsg(t,err=false){$('otpStatus').textContent=t;$('otpStatus').style.color=err?'#ffb8b8':'#d5f5ff'}
+function render(){
+ const q=$('search').value.trim().toLocaleLowerCase(),loc=$('location').value.trim().toLocaleLowerCase();
+ const rows=allSlots.filter(s=>(!q||[s.clinic_name,s.treatment].join(' ').toLocaleLowerCase().includes(q))&&(!loc||String(s.location_text||'').toLocaleLowerCase().includes(loc)));
+ $('slots').innerHTML=rows.length?rows.map(s=>'<article class="slot"><h2>'+esc(s.clinic_name)+'</h2><p>📅 '+esc(faDate(s.slot_at))+'</p><p>🦷 '+esc(s.treatment||'ویزیت دندان‌پزشکی')+' · '+esc(String(s.duration_minutes))+' دقیقه</p><p class="meta">📍 '+esc(s.location_text||'نشانی هنگام هماهنگی با کلینیک اعلام می‌شود')+'</p><div class="slot-actions"><strong>'+ 'هزینه طبق تعرفه کلینیک'+'</strong><button class="btn gold" data-claim="'+s.id+'">این نوبت را می‌خواهم</button></div></article>').join(''):'<div class="empty">در حال حاضر نوبت خالی منطبق با جستجوی شما ثبت نشده است. کمی بعد دوباره بررسی کنید.</div>';
+}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function load(){
+ try{const c=await fetch('/api/config',{cache:'no-store'});if(!c.ok)throw Error('تنظیمات اتصال دریافت نشد');const cfg=await c.json();supabase=(await import('https://esm.sh/@supabase/supabase-js@2')).createClient(cfg.supabaseUrl,cfg.supabaseKey);
+ const {data,error}=await supabase.from('denta_open_slots').select('id,clinic_name,location_text,slot_at,duration_minutes,treatment,platform_fee_toman').eq('status','open').gt('slot_at',new Date().toISOString()).order('slot_at').limit(100);
+ if(error)throw error;allSlots=data||[];render();msg(allSlots.length?'نوبت‌های آزاد موجود نمایش داده شدند.':'هنوز ساعت خالی ثبت نشده است.');
+ }catch(e){msg('دریافت نوبت‌ها انجام نشد: '+e.message,true);}
+}
+$('slots').addEventListener('click',e=>{const b=e.target.closest('[data-claim]');if(!b)return;selectedSlot=allSlots.find(s=>s.id===b.dataset.claim);if(!selectedSlot)return;$('chosenSlot').textContent=selectedSlot.clinic_name+' · '+faDate(selectedSlot.slot_at);$('claimDialog').showModal();});
+$('closeDialog').addEventListener('click',()=>$('claimDialog').close());
+function normalizePhone(v){let p=String(v||'').replace(/[^0-9+]/g,'');if(p.startsWith('09'))p='+98'+p.slice(1);return p;}
+$('sendCode').addEventListener('click',async()=>{const p=normalizePhone($('phone').value);if(p.length<10){msg('شماره موبایل را با کد کشور وارد کنید.',true);return;}const b=$('sendCode');b.disabled=true;try{const {error}=await supabase.auth.signInWithOtp({phone:p});if(error)throw error;otpPhone=p;verifiedPhone='';b.textContent='کد ارسال شد؛ ارسال دوباره';otpMsg('کد تأیید به شماره شما ارسال شد.');}catch(e){otpMsg('ارسال کد انجام نشد: '+e.message,true);}finally{b.disabled=false;}});
+
+$('search').addEventListener('input',render);$('location').addEventListener('input',render);
+$('claimForm').addEventListener('submit',async e=>{e.preventDefault();if(!selectedSlot)return;const b=$('claimButton');b.disabled=true;b.textContent='در حال تأیید...';try{const p=normalizePhone($('phone').value);if(!otpPhone||p!==otpPhone)throw Error('ابتدا برای همین شماره کد تأیید دریافت کنید.');if(verifiedPhone!==p){const {error:otpError}=await supabase.auth.verifyOtp({phone:p,token:$('otpCode').value.trim(),type:'sms'});if(otpError)throw otpError;verifiedPhone=p;otpMsg('شماره موبایل تأیید شد. اکنون رزرو در حال ثبت است.');}const {data,error}=await supabase.rpc('denta_claim_open_slot',{p_slot_id:selectedSlot.id,p_full_name:$('fullName').value.trim(),p_phone:p});if(error)throw error;$('claimDialog').close();$('claimForm').reset();otpPhone='';verifiedPhone='';otpMsg('');msg('نوبت با موفقیت به نام شما ثبت شد. کلینیک برای هماهنگی با شما تماس می‌گیرد.');await load();}catch(e){otpMsg(e.message||'تأیید یا رزرو انجام نشد.',true);msg(e.message||'رزرو انجام نشد؛ ممکن است فرد دیگری زودتر نوبت را گرفته باشد.',true);await load();}finally{b.disabled=false;b.textContent='تأیید کد و رزرو نوبت';}});
+$('enableAlerts').addEventListener('click',async()=>{if(!('Notification' in window)){msg('مرورگر شما اعلان را پشتیبانی نمی‌کند.',true);return;}const p=await Notification.requestPermission();msg(p==='granted'?'اعلان نوبت‌های تازه فعال شد.':'اجازه اعلان داده نشد.',p!=='granted');});
+const channel=()=>{if(!supabase)return;supabase.channel('denta-open-slots-live').on('postgres_changes',{event:'*',schema:'public',table:'denta_open_slots'},payload=>{if(payload.new&&payload.new.status==='open'&&new Date(payload.new.slot_at)>new Date()){if('Notification' in window&&Notification.permission==='granted')new Notification('نوبت خالی جدید در دنتا',{body:(payload.new.clinic_name||'یک کلینیک')+' یک ساعت آزاد ثبت کرد.'});load();}}).subscribe();};
+load().then(channel);setInterval(load,30000);
+</script></body></html>
