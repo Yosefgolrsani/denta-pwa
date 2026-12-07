@@ -29,7 +29,8 @@ dialog{border:1px solid #8ce2ff;border-radius:20px;background:#073b80;color:#fff
 let supabase=null, selectedSlot=null, allSlots=[], otpPhone='', verifiedPhone='';
 const $=id=>document.getElementById(id);
 const faDate=v=>new Intl.DateTimeFormat('fa-IR',{dateStyle:'full',timeStyle:'short'}).format(new Date(v));
-function msg(t,err=false){$('status').textContent=t;$('status').style.background=err?'#7c2020':'#083d7c'}\nfunction otpMsg(t,err=false){$('otpStatus').textContent=t;$('otpStatus').style.color=err?'#ffb8b8':'#d5f5ff'}
+function msg(t,err=false){$('status').textContent=t;$('status').style.background=err?'#7c2020':'#083d7c'}
+function otpMsg(t,err=false){$('otpStatus').textContent=t;$('otpStatus').style.color=err?'#ffb8b8':'#d5f5ff'}
 function render(){
  const q=$('search').value.trim().toLocaleLowerCase(),loc=$('location').value.trim().toLocaleLowerCase();
  const rows=allSlots.filter(s=>(!q||[s.clinic_name,s.treatment].join(' ').toLocaleLowerCase().includes(q))&&(!loc||String(s.location_text||'').toLocaleLowerCase().includes(loc)));
