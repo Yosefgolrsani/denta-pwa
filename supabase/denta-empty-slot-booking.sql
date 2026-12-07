@@ -199,4 +199,15 @@ GRANT EXECUTE ON FUNCTION public.denta_claim_open_slot(uuid,text,text) TO authen
 GRANT EXECUTE ON FUNCTION public.denta_close_open_slot(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.denta_open_slot_report(uuid) TO authenticated;
 
+DO $
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_publication WHERE pubname = 'supabase_realtime')
+     AND NOT EXISTS (
+       SELECT 1 FROM pg_publication_tables
+       WHERE pubname = 'supabase_realtime' AND schemaname = 'public' AND tablename = 'denta_open_slots'
+     ) THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.denta_open_slots;
+  END IF;
+END $;
+
 COMMIT;
