@@ -159,6 +159,28 @@
         <div class="section-title"><h2>نوبت‌های آینده</h2></div>
         <div id="appointmentList" class="record-list"><p class="muted">هنوز نوبتی بارگذاری نشده است.</p></div>
       </section>
+      
+      <section class="workspace card" id="emptySlotsPanel">
+        <div class="section-title"><h2>شکار نوبت خالی دنتا</h2><span class="pill">پر کردن ساعت‌های لغوشده</span></div>
+        <p class="muted">ساعت آزاد را ثبت کنید تا بیماران متقاضی بتوانند آن را رزرو کنند. اولین رزرو موفق، ساعت را به‌صورت اتمیک می‌گیرد.</p>
+        <div class="stats">
+          <article class="stat card"><span>ساعت‌های باز</span><strong id="openSlotCount">۰</strong><small>در انتظار رزرو</small></article>
+          <article class="stat card"><span>نوبت‌های پرشده</span><strong id="claimedSlotCount">۰</strong><small>رزرو موفق</small></article>
+          <article class="stat card"><span>درآمد بازیابی‌شده</span><strong id="recoveredSlotRevenue">۰ تومان</strong><small>بر اساس مبلغ ثبت‌شده</small></article>
+        </div>
+        <form id="openSlotForm" class="data-form">
+          <label for="openSlotAt">تاریخ و ساعت آزاد *</label><input id="openSlotAt" type="datetime-local" required>
+          <label for="openSlotDentist">دندان‌پزشک</label><select id="openSlotDentist"><option value="">بدون تعیین دندان‌پزشک</option></select>
+          <label for="openSlotTreatment">نوع درمان یا خدمت</label><input id="openSlotTreatment" maxlength="160" placeholder="مثلاً ویزیت، ترمیم، عصب‌کشی">
+          <label for="openSlotLocation">نشانی یا محدوده کلینیک</label><input id="openSlotLocation" maxlength="220" placeholder="شهر، محله یا نشانی کوتاه">
+          <label for="openSlotDuration">مدت نوبت (دقیقه)</label><input id="openSlotDuration" type="number" min="10" max="240" step="5" value="30" required>
+          <label for="openSlotFee">مبلغ نوبت (تومان، برای گزارش)</label><input id="openSlotFee" type="number" min="0" step="1000" value="0">
+          <button class="primary" type="submit" id="saveOpenSlotBtn">انتشار ساعت خالی</button>
+          <p id="openSlotMessage" class="message" aria-live="polite"></p>
+        </form>
+        <div class="section-title"><h2>ساعت‌های ثبت‌شده</h2><button class="small-action" type="button" id="refreshOpenSlots">به‌روزرسانی</button></div>
+        <div id="openSlotList" class="record-list"><p class="muted">در حال بارگذاری...</p></div>
+      </section>
     </section>
     <footer>دنتا · دستیار مدیریت کلینیک دندان‌پزشکی</footer>
   </main>
