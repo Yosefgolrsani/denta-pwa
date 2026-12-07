@@ -803,6 +803,16 @@ header{background:rgba(246,251,255,.9)!important;border-bottom:1px solid #b9d9f4
 .early-slot-promo-button span{font-size:18px}.early-slot-promo-copy small{display:block;margin-top:12px;color:#c8def1;font-size:10px}
 .early-slot-promo-art{position:relative;display:grid;place-items:center;min-height:230px}
 .early-slot-hunter-image{display:block;width:100%;max-width:330px;max-height:290px;object-fit:contain;border-radius:20px;filter:drop-shadow(0 16px 24px #001a3866)}
+@media(max-width:700px){
+ .early-slot-promo{margin:16px 12px 24px;padding:0}
+ .early-slot-promo-inner{grid-template-columns:minmax(0,1fr);gap:12px;min-height:0;padding:22px 18px;border-radius:22px;text-align:center}
+ .early-slot-promo-copy{width:100%;min-width:0}
+ .early-slot-promo h2{font-size:23px;line-height:1.7}
+ .early-slot-promo p{max-width:none;font-size:12px;line-height:2}
+ .early-slot-promo-button{justify-content:center;width:100%;margin-top:15px}
+ .early-slot-promo-art{width:100%;min-height:0}
+ .early-slot-hunter-image{width:100%;max-width:360px;max-height:none;margin:auto}
+}
 </style>
 </head>
 <body>
@@ -835,6 +845,22 @@ header{background:rgba(246,251,255,.9)!important;border-bottom:1px solid #b9d9f4
 </nav>
 
 <main>
+
+ <section class="early-slot-promo" id="earlySlotPromo" aria-labelledby="earlySlotPromoTitle">
+  <div class="early-slot-promo-inner">
+   <div class="early-slot-promo-copy">
+    <span class="early-slot-eyebrow">DENTA SMART BOOKING · نوبت زودتر، درمان سریع‌تر</span>
+    <h2 id="earlySlotPromoTitle">نوبت خالی پیدا کن؛ زودتر درمانت را شروع کن</h2>
+    <p>اگر برای مراجعه عجله داری، نوبت‌های آزاد اعلام‌شده توسط کلینیک‌ها را یک‌جا ببین و برای رزرو، سریع اقدام کن.</p>
+    <a class="early-slot-promo-button" href="/early-appointments">مشاهده نوبت‌های خالی <span aria-hidden="true">←</span></a>
+    <small>زمان‌های آزاد توسط کلینیک‌ها اعلام می‌شوند.</small>
+   </div>
+   <div class="early-slot-promo-art">
+    <img class="early-slot-hunter-image" src="/file_000000000ab081f5ad24b73bb1fc04bf.png" alt="دندان قهرمان دنتا با تیر و کمان در حال شکار نوبت خالی" loading="lazy">
+   </div>
+  </div>
+ </section>
+
  
  <section class="denta-tv-home" aria-label="شبکه اختصاصی دنتا">
   <div class="denta-tv-home-card">
@@ -926,20 +952,6 @@ header{background:rgba(246,251,255,.9)!important;border-bottom:1px solid #b9d9f4
   <div class="hint" id="searchHint">برای مشاهده کلینیک‌های تأییدشده، نام یا موقعیت را وارد کنید.</div>
  </div>
  <div class="results" id="searchResults" aria-live="polite"></div>
-
- <section class="early-slot-promo" id="earlySlotPromo" aria-labelledby="earlySlotPromoTitle">
-  <div class="early-slot-promo-inner">
-   <div class="early-slot-promo-copy">
-    <span class="early-slot-eyebrow">DENTA SMART BOOKING · نوبت زودتر، درمان سریع‌تر</span>
-    <h2 id="earlySlotPromoTitle">نوبت خالی پیدا کن؛ زودتر درمانت را شروع کن</h2>
-    <p>اگر برای مراجعه عجله داری، نوبت‌های آزاد اعلام‌شده توسط کلینیک‌ها را یک‌جا ببین و برای رزرو، سریع اقدام کن.</p>
-    <a class="early-slot-promo-button" href="/early-appointments">مشاهده نوبت‌های خالی <span aria-hidden="true">←</span></a>
-    <small>زمان‌های آزاد توسط کلینیک‌ها اعلام می‌شوند.</small>
-   </div>
-   <div class="early-slot-promo-art">
-    <img class="early-slot-hunter-image" src="/file_000000000ab081f5ad24b73bb1fc04bf.png" alt="دندان قهرمان دنتا با تیر و کمان در حال شکار نوبت خالی" loading="lazy">
-   </div>
-  </div>
 
  <section class="editorial-band" aria-label="آگاهی و انتخاب بهتر">
   <div class="editorial-inner">
@@ -1369,7 +1381,10 @@ document.getElementById('searchForm').addEventListener('submit',function(event){
   const features=main.querySelector('#features');
   const social=main.querySelector('.social-impact');
   const tv=main.querySelector('.denta-tv-home');
-  if(hero) main.insertBefore(hero,main.firstElementChild);
+  const earlySlot=main.querySelector('#earlySlotPromo');
+  if(earlySlot) main.insertBefore(earlySlot,main.firstElementChild);
+  if(hero&&earlySlot) earlySlot.insertAdjacentElement('afterend',hero);
+  else if(hero) main.insertBefore(hero,main.firstElementChild);
   if(search&&hero) hero.insertAdjacentElement('afterend',search);
   const results=main.querySelector('#searchResults');
   if(search&&results) search.insertAdjacentElement('afterend',results);
