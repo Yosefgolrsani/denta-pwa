@@ -141,6 +141,7 @@ async function loadDentists() {
     .order('full_name');
   if (error) throw error;
   dentistsCache = data || [];
+  if ($('openSlotDentist')) $('openSlotDentist').innerHTML = '<option value="">بدون تعیین دندان‌پزشک</option>' + dentistsCache.map(d => `<option value="${d.id}">${escapeHtml(d.full_name)}</option>`).join('');
   $('dentistCount').textContent = faNumber(dentistsCache.length);
   $('appointmentDentist').innerHTML = '<option value="">بدون تعیین دندان‌پزشک</option>' +
     dentistsCache.map(d => `<option value="${d.id}">${escapeHtml(d.full_name)}</option>`).join('');
