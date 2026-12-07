@@ -1,11 +1,12 @@
-const CACHE = "denta-pwa-v9";
+const CACHE = "denta-pwa-v10";
 
 const FILES = [
   "./",
   "./index.html",
   "./home.html",
   "./style.css",
-  "./manifest.webmanifest"
+  "./manifest.webmanifest",
+  "./denta-app-icon.svg?v=3"
 ];
 
 self.addEventListener("install", event => {
