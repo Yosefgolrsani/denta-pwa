@@ -150,3 +150,35 @@
   .denta-premium-hero h1{font-size:17px!important}
   .search-wrap{margin-top:-4px!important}
 }
+
+/* Corrected reference layout: mascot on left, Denta wordmark on right */
+@media(max-width:700px){
+ .denta-app-install{direction:ltr!important;display:flex!important;align-items:center!important;gap:8px!important}
+ .denta-app-install-icon{flex:0 0 60px!important;width:60px!important;height:60px!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:radial-gradient(circle,#fff 0,#d8f3ff 57%,#3ca9ed 65%,transparent 73%)!important}
+ .denta-app-install-icon img{width:55px!important;height:55px!important;object-fit:contain!important}
+ .denta-app-install-copy{direction:rtl!important;text-align:right!important;flex:1!important}
+ .denta-install-btn{direction:rtl!important;white-space:nowrap!important;padding:12px 13px!important;font-size:12px!important}
+ .denta-premium-hero{height:520px!important;min-height:520px!important;max-height:520px!important;padding:14px 12px 18px!important;overflow:hidden!important}
+ .denta-premium-hero .hero-inner{direction:ltr!important;display:grid!important;grid-template-columns:48% 52%!important;align-items:center!important;gap:0!important;width:100%!important;height:100%!important;min-height:0!important;max-width:100%!important}
+ .denta-premium-hero .denta-mascot-art{grid-column:1!important;grid-row:1!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;width:100%!important;height:100%!important;min-height:0!important;overflow:hidden!important}
+ .denta-premium-hero .denta-mascot-image{display:block!important;width:145%!important;max-width:none!important;height:100%!important;max-height:none!important;object-fit:fill!important;object-position:center bottom!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;filter:drop-shadow(0 10px 12px #001c4b77)!important}
+ .denta-premium-hero .denta-hero-copy{direction:rtl!important;grid-column:2!important;grid-row:1!important;display:block!important;align-self:center!important;width:100%!important;min-width:0!important;padding:10px 4px!important;text-align:center!important}
+ .denta-premium-hero .eyebrow,.denta-premium-hero .hero-copy,.denta-premium-hero .hero-actions{display:none!important}
+ .denta-premium-hero .denta-hero-copy:before{content:"دنتا"!important;display:block!important;margin:0 0 4px!important;color:#ffe08a!important;font-size:clamp(48px,14vw,66px)!important;font-weight:1000!important;line-height:1.2!important;text-shadow:0 3px 0 #9c6825,0 0 18px #ffd66b99!important}
+ .denta-premium-hero h1{margin:8px 0 10px!important;color:#fff!important;font-size:clamp(14px,4.2vw,18px)!important;line-height:1.9!important;font-weight:900!important;letter-spacing:0!important}
+ .denta-premium-hero h1 em{color:#ffda78!important}
+ .denta-premium-hero .denta-hero-copy:after{content:"— DENTA —"!important;display:block!important;margin:8px 0 0!important;color:#ffdc85!important;font-size:22px!important;font-weight:1000!important;letter-spacing:2px!important;text-shadow:0 2px 8px #001c4b!important}
+ .search-wrap{order:1!important;width:calc(100% - 24px)!important;margin:0 12px 18px!important}
+ .searchbox{direction:ltr!important;display:flex!important;gap:4px!important;align-items:center!important;padding:7px!important}
+ .searchbox .field{direction:rtl!important;flex:1 1 0!important;width:0!important;min-width:0!important;padding:0 5px!important}
+ .searchbox .field input{font-size:11px!important;text-align:center!important}
+ .searchbox .field span{font-size:18px!important}
+ .searchbox button{order:0!important;flex:0 0 52px!important;width:52px!important;min-width:52px!important;height:52px!important}
+ .searchbox .field:first-child{order:1!important}
+ .searchbox .field:nth-child(2){order:2!important}
+ #features{direction:ltr!important}
+ #features .feature-body{direction:rtl!important}
+ .social-impact-inner{direction:ltr!important}
+ .social-impact-copy{direction:rtl!important;text-align:right!important}
+ .denta-bottom-nav{direction:rtl!important}
+}
