@@ -835,6 +835,24 @@ header{background:rgba(246,251,255,.9)!important;border-bottom:1px solid #b9d9f4
    <div class="hero-art denta-mascot-art"><img class="denta-mascot-image" src="/denta-mascot.svg?v=2" alt="شخصیت دندان‌پزشک دنتا با ماسک پزشکی در فضای کلینیک" fetchpriority="high"></div>
   </div>
  </section>
+
+ <section class="appointment-hunter" id="appointment-hunter" aria-labelledby="appointmentHunterTitle">
+  <div class="appointment-hunter-inner">
+   <div class="appointment-hunter-visual" aria-hidden="true">
+    <div class="hunter-calendar"><span>▦</span><small>نوبت</small></div>
+    <div class="hunter-target"><span class="hunter-target-tooth">🦷</span><i></i></div>
+    <div class="hunter-tooth-archer">🦷<span class="hunter-cape"></span><span class="hunter-bow"></span><span class="hunter-arrow"></span></div>
+    <span class="hunter-spark hunter-spark-one">✦</span><span class="hunter-spark hunter-spark-two">✧</span>
+   </div>
+   <div class="appointment-hunter-copy">
+    <span class="appointment-hunter-kicker">DENTA · APPOINTMENT HUNTER</span>
+    <h2 id="appointmentHunterTitle">شکارچی نوبت</h2>
+    <p>نوبت خالی موردنظرت را راحت‌تر پیدا کن. کلینیک‌های دندان‌پزشکی را جستجو کن و برای هماهنگی زمان نوبت، مستقیم با مرکز تماس بگیر.</p>
+    <a class="appointment-hunter-cta" href="#clinic-search"><span aria-hidden="true">▦</span> شکار نوبت‌های خالی <b aria-hidden="true">←</b></a>
+    <small class="appointment-hunter-note">جستجوی کلینیک · انتخاب مرکز · هماهنگی نوبت</small>
+   </div>
+  </div>
+ </section>
  <section class="denta-app-install" aria-label="نصب اپلیکیشن دنتا"><div class="denta-app-install-icon"><img src="/denta-mascot.svg?v=2" alt="" aria-hidden="true"><b>↓</b></div><div class="denta-app-install-copy"><strong>اپلیکیشن دنتا را نصب کنید</strong><small>سریع‌تر، راحت‌تر و هوشمندانه‌تر</small></div><button class="denta-install-btn" id="dentaInstallButton" type="button">⬇ نصب اپلیکیشن دنتا</button></section>
   <section class="denta-today" aria-label="تاریخ و مناسبت امروز">
   <div class="denta-today-card">
@@ -1285,11 +1303,14 @@ document.getElementById('searchForm').addEventListener('submit',function(event){
  const main=document.querySelector('main');
  if(main){
   const hero=main.querySelector('.denta-premium-hero');
+  const hunter=main.querySelector('#appointment-hunter');
   const search=main.querySelector('#clinic-search');
   const features=main.querySelector('#features');
   const social=main.querySelector('.social-impact');
   if(hero) main.insertBefore(hero,main.firstElementChild);
-  if(search&&hero) hero.insertAdjacentElement('afterend',search);
+  if(hunter&&hero) hero.insertAdjacentElement('afterend',hunter);
+  if(search&&hunter) hunter.insertAdjacentElement('afterend',search);
+  else if(search&&hero) hero.insertAdjacentElement('afterend',search);
   const results=main.querySelector('#searchResults');
   if(search&&results) search.insertAdjacentElement('afterend',results);
   if(features&&results) results.insertAdjacentElement('afterend',features);
