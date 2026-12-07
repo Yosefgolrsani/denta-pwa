@@ -6,7 +6,7 @@ const FILES = [
   "./home.html",
   "./style.css",
   "./manifest.webmanifest",
-  "./denta-app-icon.svg?v=3"
+  "/file_0000000054008207a7910f46138db9a2.png?v=1"
 ];
 
 self.addEventListener("install", event => {
