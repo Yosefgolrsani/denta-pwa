@@ -12,7 +12,7 @@
   "description": "اپلیکیشن دنتا برای جستجوی کلینیک‌های دندان‌پزشکی، آشنایی با خدمات و مطالب سلامت دهان و دندان.",
   "icons": [
     {
-      "src": "/denta-app-icon.svg?v=3",
+      "src": "/denta-app-icon.svg?v=4",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
