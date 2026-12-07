@@ -224,3 +224,89 @@
  .appointment-hunter-cta span{font-size:19px}.appointment-hunter-cta b{font-size:20px}
  .appointment-hunter-note{font-size:9px;margin-top:9px}
 }
+
+
+/* DENTA visual reset v1 — visual layer only; keep existing routes, forms and database logic */
+:root{--denta-night:#031638;--denta-blue:#0755b5;--denta-blue2:#087fd2;--denta-cyan:#59d5ff;--denta-gold:#ffc94f;--denta-white:#f5fbff}
+html,body{background:#031638!important;color:#f5fbff!important;font-family:Tahoma,Arial,sans-serif!important}
+body{background:radial-gradient(ellipse at 50% -10%,#126bd0 0,#073a83 34%,#031638 78%)!important;line-height:1.9!important}
+body>header,header{position:sticky!important;top:0!important;background:#031b3beF!important;border-bottom:1px solid #65caff55!important;backdrop-filter:blur(16px)!important;box-shadow:0 8px 28px #00132b55!important}
+.nav{max-width:1220px!important;padding:10px 20px!important}
+.logo{color:#ffdc83!important}.logo-image{border-radius:14px!important;filter:drop-shadow(0 0 10px #4ccaff55)!important}
+.logo-wordmark{color:#ffda76!important;font-weight:1000!important}.logo small{color:#d5efff!important}
+.navlinks a{color:#eaf7ff!important}.navlinks .btn,.navlinks .member-login{border-radius:30px!important;border:1px solid #7ddcff66!important;background:#0753a5!important;padding:9px 16px!important}
+.navlinks .btn.primary{background:linear-gradient(135deg,#ffe38c,#f3a927)!important;color:#2b1a00!important;border-color:#fff0b5!important}
+main{max-width:1280px!important;margin:0 auto!important;padding:18px 18px 50px!important}
+.denta-premium-hero{position:relative!important;overflow:hidden!important;margin:18px auto 22px!important;padding:clamp(22px,4vw,48px)!important;border:1px solid #6bd4ff99!important;border-radius:34px!important;background:radial-gradient(circle at 18% 18%,#1685e8 0,transparent 35%),linear-gradient(125deg,#06285e,#075bb8 56%,#031b46)!important;box-shadow:0 24px 60px #00132b66,inset 0 1px 0 #ffffff66!important}
+.denta-premium-hero:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,transparent 30%,#ffffff0a 50%,transparent 68%)}
+.hero-inner{display:grid!important;grid-template-columns:1fr minmax(260px,.85fr)!important;align-items:center!important;gap:25px!important;max-width:1120px!important;margin:auto!important}
+.denta-hero-copy{position:relative!important;z-index:2!important;text-align:right!important}
+.denta-hero-copy .eyebrow{display:inline-block!important;color:#ffdc83!important;font-weight:900!important;font-size:13px!important}
+.denta-hero-copy h1{color:#fff!important;font-size:clamp(30px,4vw,54px)!important;line-height:1.45!important;font-weight:1000!important;text-shadow:0 5px 0 #03265b!important;margin:10px 0!important}
+.denta-hero-copy .hero-copy{color:#d8efff!important;font-size:clamp(14px,1.5vw,18px)!important;line-height:2.1!important;max-width:650px!important}
+.hero-actions{display:flex!important;flex-wrap:wrap!important;gap:12px!important;margin-top:22px!important}
+.btn{border-radius:32px!important;font-weight:900!important;padding:13px 22px!important}
+.btn.primary{background:linear-gradient(135deg,#ffe38c,#f5ad2f)!important;color:#2c1a00!important;border:1px solid #fff1bd!important;box-shadow:0 5px 0 #8e5a0d,0 12px 25px #001b4d55!important}
+.btn.outline{background:#073a79!important;color:#fff!important;border:1px solid #82dfff!important}
+.hero-art{display:flex!important;align-items:center!important;justify-content:center!important;min-width:0!important}
+.denta-mascot-image{width:min(100%,430px)!important;max-height:430px!important;object-fit:contain!important;filter:drop-shadow(0 18px 28px #00183f88)!important}
+.denta-app-install{width:calc(100% - 24px)!important;max-width:1120px!important;min-height:84px!important;margin:18px auto!important;padding:14px 20px!important;border-radius:28px!important;border:1px solid #77d9ff!important;background:linear-gradient(110deg,#062d66,#086bc1 60%,#06478e)!important;box-shadow:0 12px 30px #001b4b66,inset 0 1px 0 #ffffff55!important;color:#fff!important}
+.denta-app-install-copy strong{color:#fff!important;font-weight:1000!important}.denta-app-install-copy small{color:#d8f1ff!important}
+.denta-install-btn{border:1px solid #fff0b9!important;border-radius:30px!important;background:linear-gradient(135deg,#ffe38c,#f5ad2f)!important;color:#2b1a00!important;font-weight:1000!important}
+.denta-today-card{border:1px solid #65caff55!important;border-radius:24px!important;background:#062957cc!important;color:#eaf7ff!important;box-shadow:0 12px 28px #001b4b55!important}
+.appointment-booking{border:1px solid #6bd4ff66!important;border-radius:30px!important;background:linear-gradient(125deg,#06265a,#0755a8)!important;box-shadow:0 18px 38px #001a4a66!important;color:#fff!important}
+.appointment-booking h2,.appointment-booking h3{color:#ffda76!important}.appointment-booking p{color:#d9efff!important}
+.appointment-hunter{width:calc(100% - 24px)!important;max-width:1120px!important;margin:22px auto!important;border-radius:30px!important}
+.search-wrap{width:calc(100% - 24px)!important;max-width:1120px!important;margin:20px auto!important;padding:14px!important;border:1px solid #6bd4ff77!important;border-radius:26px!important;background:#05285bcc!important;box-shadow:0 16px 35px #001b4b66!important}
+.searchbox{border:1px solid #7ddcff!important;border-radius:22px!important;background:#f8fcff!important;box-shadow:0 8px 24px #001a4a33!important}
+.searchbox .field input{color:#06264c!important}.searchbox .field span{color:#0874c9!important}
+.searchbox button{border-radius:18px!important;background:linear-gradient(135deg,#ffe38c,#f5ad2f)!important;color:#2c1a00!important;font-weight:1000!important}
+.hint{color:#d6edff!important}
+.results{width:calc(100% - 24px)!important;max-width:1120px!important;margin:12px auto!important}
+.result-card{border:1px solid #70d2ff77!important;border-radius:22px!important;background:#f7fbff!important;color:#092b50!important;box-shadow:0 10px 25px #001b4b55!important}
+.editorial-band,.local-area-section,.home-news-section,.content#features,.trust-section,.faq-section,.social-impact,.support-banner-section{max-width:1120px!important;margin:26px auto!important;border-radius:28px!important}
+.section-head h2,.section-head h3,.content h2,.trust-section h2,.faq-section h2{color:#ffda76!important}
+.section-head p,.content p,.trust-section p,.faq-section p{color:#d8efff!important}
+.cards{gap:18px!important}
+.feature{overflow:hidden!important;border:1px solid #72d6ff88!important;border-radius:24px!important;background:linear-gradient(180deg,#0b4e96,#05234f)!important;color:#fff!important;box-shadow:0 14px 32px #001b4b66!important}
+.feature-photo{width:100%!important;object-fit:cover!important}
+.feature-body h3{color:#ffdc83!important}.feature-body p{color:#d9efff!important}.feature-icon{background:linear-gradient(135deg,#ffe38c,#f5ad2f)!important;color:#2b1a00!important}
+.social-impact{border:1px solid #ffdc83!important;background:linear-gradient(120deg,#06265a,#0756ad)!important;color:#fff!important;box-shadow:0 16px 35px #001b4b66!important}
+.social-impact h2,.social-impact strong{color:#ffdc83!important}.social-impact p{color:#e0f2ff!important}
+footer{background:#02132d!important;color:#cfeaff!important;border-top:1px solid #66cfff55!important}
+.denta-bottom-nav{background:#031b3bf2!important;border:1px solid #6bd4ff66!important;box-shadow:0 -8px 30px #00152f66!important;backdrop-filter:blur(16px)!important}
+.denta-bottom-nav a{color:#d8efff!important}.denta-bottom-nav a.active{color:#ffdc83!important}
+.denta-bottom-nav .denta-bottom-main>span{background:linear-gradient(135deg,#ffe38c,#f5ad2f)!important;color:#2b1a00!important;border:2px solid #fff0b5!important;box-shadow:0 0 20px #ffc94f55!important}
+@media(min-width:701px){
+ .denta-premium-hero{min-height:420px!important}
+ .appointment-hunter-inner{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important}
+ .denta-bottom-nav{max-width:650px!important;left:50%!important;transform:translateX(-50%)!important;border-radius:26px 26px 0 0!important}
+}
+@media(max-width:700px){
+ main{padding:10px 7px 30px!important}
+ .nav{padding:8px 12px!important}.logo{font-size:19px!important}.logo-image{width:38px!important;height:38px!important}
+ .denta-premium-hero{margin:10px 4px 16px!important;padding:18px 15px!important;border-radius:25px!important}
+ .hero-inner{display:flex!important;flex-direction:column-reverse!important;gap:8px!important}
+ .hero-art{width:100%!important;max-height:245px!important;min-height:190px!important}
+ .denta-mascot-image{width:min(100%,265px)!important;max-height:245px!important}
+ .denta-hero-copy{text-align:center!important;width:100%!important}
+ .denta-hero-copy .eyebrow{font-size:10px!important}
+ .denta-hero-copy h1{font-size:28px!important;line-height:1.5!important;margin:5px 0!important}
+ .denta-hero-copy .hero-copy{font-size:12px!important;line-height:2!important;margin:8px auto!important}
+ .hero-actions{justify-content:center!important;gap:8px!important;margin-top:14px!important}
+ .hero-actions .btn{font-size:12px!important;padding:10px 14px!important}
+ .denta-app-install{width:calc(100% - 14px)!important;margin:12px 7px!important;padding:10px!important;gap:8px!important;min-height:72px!important;border-radius:22px!important}
+ .denta-app-install-icon{width:48px!important;height:48px!important;flex-basis:48px!important}
+ .denta-app-install-copy strong{font-size:11px!important}.denta-app-install-copy small{font-size:9px!important}
+ .denta-install-btn{font-size:10px!important;padding:10px!important}
+ .appointment-hunter{width:calc(100% - 14px)!important;margin:14px 7px!important}
+ .search-wrap{width:calc(100% - 14px)!important;margin:14px 7px!important;padding:9px!important}
+ .searchbox{gap:5px!important;padding:6px!important}
+ .searchbox .field{min-width:0!important;padding:0 5px!important}.searchbox .field input{font-size:11px!important}
+ .searchbox button{font-size:11px!important;padding:10px!important}
+ .denta-today-card{margin:10px 7px!important}
+ .content#features,.trust-section,.faq-section,.social-impact,.editorial-band,.local-area-section,.home-news-section{margin:18px 7px!important;padding:16px 12px!important}
+ .cards{grid-template-columns:1fr!important}
+ .feature{border-radius:20px!important}
+ .denta-bottom-nav{width:100%!important;left:0!important;right:0!important;bottom:0!important;border-radius:18px 18px 0 0!important;padding-bottom:env(safe-area-inset-bottom)!important}
+}
