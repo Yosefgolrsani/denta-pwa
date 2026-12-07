@@ -1,50 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="700" viewBox="0 0 900 700">
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="700" viewBox="0 0 900 700" role="img" aria-labelledby="title desc">
+<title id="title">شخصیت دنتا</title><desc id="desc">شخصیت دندان سفید با چشم‌های آبی، ماسک پزشکی و روپوش سفید، نشسته روی صندلی دندان‌پزشکی آبی</desc>
 <defs>
- <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#3d94df"/><stop offset=".55" stop-color="#0c4e91"/><stop offset="1" stop-color="#062849"/></linearGradient>
- <linearGradient id="chair" x2="1" y2="1"><stop stop-color="#39a9f7"/><stop offset="1" stop-color="#06417b"/></linearGradient>
- <linearGradient id="coat" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c9e4ff"/></linearGradient>
- <linearGradient id="mask" x2="0" y2="1"><stop stop-color="#7be2ff"/><stop offset="1" stop-color="#0785c9"/></linearGradient>
- <radialGradient id="shine"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
- <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="15"/></filter>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#3f9ce9"/><stop offset=".52" stop-color="#0755a5"/><stop offset="1" stop-color="#06284c"/></linearGradient>
+ <linearGradient id="chair" x2="1" y2="1"><stop stop-color="#1689e5"/><stop offset="1" stop-color="#063d79"/></linearGradient>
+ <linearGradient id="white" x2="0.8" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c9e4ff"/></linearGradient>
+ <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#1688eb"/><stop offset="1" stop-color="#063d8c"/></linearGradient>
+ <linearGradient id="mask" x2="0" y2="1"><stop stop-color="#9ceeff"/><stop offset="1" stop-color="#078bd4"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+ <radialGradient id="lamp"><stop stop-color="#fff9d9"/><stop offset="1" stop-color="#ffd36a"/></radialGradient>
 </defs>
 <rect width="900" height="700" rx="42" fill="url(#bg)"/>
-<circle cx="150" cy="110" r="190" fill="url(#shine)" opacity=".25"/>
-<g opacity=".32" stroke="#b9e8ff" stroke-width="8" fill="none"><path d="M45 190h210v-95h110"/><path d="M650 80h160v120h45"/><circle cx="370" cy="95" r="38"/></g>
-<g opacity=".9"><rect x="650" y="90" width="175" height="115" rx="14" fill="#071d39" stroke="#9bdcff" stroke-width="5"/><path d="M705 177c-35-42 17-79 39-43 22-36 74 1 39 43-18 20-39 34-39 34s-20-14-39-34z" fill="#12a9ed"/></g>
-<ellipse cx="450" cy="635" rx="360" ry="36" fill="#001a32" opacity=".35" filter="url(#shadow)"/>
+<g opacity=".25" stroke="#d9f2ff" stroke-width="8" fill="none"><path d="M0 120h230V30h150M650 0v80h180v110"/><circle cx="730" cy="250" r="115"/></g>
+<rect x="665" y="90" width="170" height="112" rx="15" fill="#061e42" stroke="#8cddff" stroke-width="7"/>
+<path d="M714 164c-26-33 13-61 34-34 21-27 60 2 34 34-15 17-34 30-34 30s-19-13-34-30z" fill="#11a7ef"/>
+<ellipse cx="445" cy="654" rx="330" ry="30" fill="#001b39" opacity=".45" filter="url(#shadow)"/>
 <!-- dental chair -->
-<g>
- <path d="M180 250Q180 175 265 170h255q92 0 92 90v260H180z" fill="url(#chair)" stroke="#8ddcff" stroke-width="15"/>
- <path d="M210 495h490q40 0 40 36v30H170v-25q0-41 40-41z" fill="#0875c0" stroke="#9de4ff" stroke-width="12"/>
- <path d="M245 555l-30 82M665 555l40 82" stroke="#b9d8ec" stroke-width="18" stroke-linecap="round"/>
- <path d="M215 636h-70M700 636h70" stroke="#d6e6f4" stroke-width="16" stroke-linecap="round"/>
-</g>
-<!-- dentist body -->
-<path d="M260 540q-5-155 120-190h160q130 32 130 190v85H260z" fill="url(#coat)" stroke="#d9f0ff" stroke-width="12"/>
-<path d="M390 365l65 95 67-95 45 175H345z" fill="#0874bd"/>
-<path d="M455 458l-28 40 28 90 30-90z" fill="#f7fbff"/>
+<path d="M210 265q0-95 94-95h220q92 0 92 95v260H210z" fill="url(#chair)" stroke="#8ddcff" stroke-width="14"/>
+<path d="M185 500h495q42 0 42 40v38H165v-35q0-43 20-43z" fill="url(#chair)" stroke="#8ddcff" stroke-width="12"/>
+<path d="M250 575l-25 70M650 575l30 70" stroke="#d7eaff" stroke-width="18" stroke-linecap="round"/>
+<path d="M210 646h-65M690 646h65" stroke="#d7eaff" stroke-width="16" stroke-linecap="round"/>
+<!-- legs and blue scrubs -->
+<path d="M360 490q-15 75 52 115l170 74q52 22 80-20 25-39-18-70L505 470z" fill="url(#blue)" stroke="#8bcaff" stroke-width="10"/>
+<path d="M470 482q-5 75 48 112l120 69q46 25 73-12 26-38-10-70L585 455z" fill="url(#blue)" stroke="#8bcaff" stroke-width="10"/>
+<!-- sneakers -->
+<path d="M610 620q40-38 87-9l91 38q38 17 26 52-8 22-43 22H615q-48-4-47-42 1-34 42-61z" fill="url(#white)" stroke="#a9d7fa" stroke-width="9"/>
+<path d="M405 625q42-35 86-9l89 36q40 17 28 51-8 22-43 22H410q-48-4-48-41 1-34 43-59z" fill="url(#white)" stroke="#a9d7fa" stroke-width="9"/>
+<g stroke="#0875d1" stroke-width="8" stroke-linecap="round"><path d="M670 665l48 0M690 682l40 0M455 664l44 0M474 682l38 0"/></g>
+<!-- coat body -->
+<path d="M280 390q-4-95 93-122h145q105 28 114 128l-20 150H290z" fill="url(#white)" stroke="#d6efff" stroke-width="12"/>
+<path d="M380 290l78 95 77-95 47 180H330z" fill="#0875cf"/>
+<path d="M458 385l-29 39 29 89 29-89z" fill="#fff"/>
 <!-- arms -->
-<path d="M310 420q-95 40-100 130 0 50 54 54 50 3 70-45l42-93" fill="url(#coat)" stroke="#d6edff" stroke-width="12"/>
-<path d="M610 420q85 35 108 105 18 49-28 69-45 18-74-27l-55-85" fill="url(#coat)" stroke="#d6edff" stroke-width="12"/>
-<!-- head tooth silhouette -->
-<path d="M330 95q-15-44 45-55 55-9 83 28 33-36 87-24 63 13 46 78l-9 180q-3 95-124 104-124-8-124-104z" fill="url(#coat)" stroke="#b7ddfa" stroke-width="12"/>
-<path d="M374 190q23-25 52 0M503 190q23-25 52 0" fill="none" stroke="#092f55" stroke-width="15" stroke-linecap="round"/>
-<ellipse cx="402" cy="220" rx="14" ry="18" fill="#082b50"/><ellipse cx="528" cy="220" rx="14" ry="18" fill="#082b50"/>
-<circle cx="407" cy="214" r="5" fill="#fff"/><circle cx="533" cy="214" r="5" fill="#fff"/>
-<!-- surgical mask -->
-<path d="M330 250q105-52 225 0l-17 93q-94 56-190 0z" fill="url(#mask)" stroke="#d7f5ff" stroke-width="9"/>
-<path d="M332 267q-42-4-50 35M555 267q43-4 50 35" fill="none" stroke="#b9edff" stroke-width="10" stroke-linecap="round"/>
-<path d="M360 284q75 24 165 0M355 310q82 25 175 0" fill="none" stroke="#d5f8ff" stroke-width="7" opacity=".8"/>
-<!-- coat lapels and logo -->
-<path d="M385 375l70 84-48 39-63-91zM520 375l-65 84 49 39 63-91z" fill="#fff" stroke="#c5e4f8" stroke-width="7"/>
-<rect x="510" y="475" width="78" height="68" rx="12" fill="#fff" stroke="#d2eaff" stroke-width="4"/>
-<path d="M535 510q-20-22 0-34 15-7 20 8 9-15 23-7 19 13-1 34l-20 18z" fill="#0874bd"/>
-<path d="M534 510q28 15 52-2" stroke="#e7b84c" stroke-width="6" fill="none"/>
-<text x="549" y="560" font-family="Arial,sans-serif" font-size="15" font-weight="bold" fill="#073866" text-anchor="middle">DENTA</text>
-<!-- thumbs up -->
-<path d="M245 500q-20-18-5-38l25-30q14-18 29-4l12 15 12-28q11-24 31-12 14 9 5 30l-20 52q-8 20-30 20h-40q-10 0-19-5z" fill="url(#coat)" stroke="#c8e6fb" stroke-width="8"/>
-<path d="M300 447l18-38" stroke="#c8e6fb" stroke-width="8" stroke-linecap="round"/>
-<!-- lamp -->
-<g transform="translate(80 40)"><path d="M0 0l90 55" stroke="#c4e6fb" stroke-width="14"/><path d="M70 35q55-30 108 0l-20 55H88z" fill="#f7fcff" stroke="#9bdcff" stroke-width="8"/><circle cx="112" cy="57" r="18" fill="#ffe58b"/><circle cx="153" cy="57" r="18" fill="#ffe58b"/></g>
-<g fill="#ffe18b"><path d="M785 280l8 20 20 8-20 8-8 20-8-20-20-8 20-8z"/><path d="M125 315l6 15 15 6-15 6-6 15-6-15-15-6 15-6z"/></g>
+<path d="M310 340q-87 22-130 94-26 43 10 70 39 28 76-5l95-93" fill="url(#white)" stroke="#c9e6ff" stroke-width="12"/>
+<path d="M585 345q79 20 119 88 29 44-5 73-36 30-75-1l-83-85" fill="url(#white)" stroke="#c9e6ff" stroke-width="12"/>
+<!-- welcoming hand -->
+<path d="M190 431q-28-24-48 2l-35 41q-18 22 3 43l72 55q29 22 54-5 21-23 1-47l-28-34 16-26q15-25-7-40-20-13-35 11z" fill="url(#white)" stroke="#c7e6ff" stroke-width="9"/>
+<!-- tooth head -->
+<path d="M300 105q-18-68 62-76 63-8 96 40 38-48 102-37 76 14 59 96l-12 175q-8 103-148 113-141-9-149-113z" fill="url(#white)" stroke="#b9defb" stroke-width="12"/>
+<!-- expressive brows and big eyes -->
+<path d="M350 174q34-42 77-7M505 165q39-39 76-1" fill="none" stroke="#092b55" stroke-width="16" stroke-linecap="round"/>
+<ellipse cx="395" cy="235" rx="47" ry="57" fill="#082b50"/><ellipse cx="548" cy="235" rx="47" ry="57" fill="#082b50"/>
+<ellipse cx="395" cy="236" rx="32" ry="43" fill="#087ed0"/><ellipse cx="548" cy="236" rx="32" ry="43" fill="#087ed0"/>
+<ellipse cx="397" cy="238" rx="21" ry="30" fill="#020e25"/><ellipse cx="550" cy="238" rx="21" ry="30" fill="#020e25"/>
+<circle cx="410" cy="216" r="13" fill="#fff"/><circle cx="563" cy="216" r="13" fill="#fff"/>
+<!-- medical mask -->
+<path d="M292 275q166-70 330 0l-20 105q-144 82-290 0z" fill="url(#mask)" stroke="#d7f7ff" stroke-width="10"/>
+<path d="M302 300q154-36 309 0M300 333q155-16 303 0M310 365q140 27 280 0" fill="none" stroke="#d6f8ff" stroke-width="8" opacity=".9"/>
+<path d="M294 283q-48-8-58 40M618 283q49-8 58 40" fill="none" stroke="#b9edff" stroke-width="10" stroke-linecap="round"/>
+<!-- lapels and tooth badge -->
+<path d="M378 407l80 78-46 45-75-95M538 407l-80 78 46 45 75-95" fill="#fff" stroke="#c6e4fb" stroke-width="8"/>
+<path d="M558 478q-19-24-39-4-15 20 2 43l22 24 22-24q18-24 2-43-20-20-39 4z" fill="#fff" stroke="#0877c8" stroke-width="7"/>
+<path d="M544 503q18 11 36 0" stroke="#e9bd52" stroke-width="6" fill="none"/>
+<!-- clinic lamp -->
+<g transform="translate(65 22)"><path d="M0 0l105 60" stroke="#d8efff" stroke-width="18"/><path d="M82 38q65-35 135 0l-20 76H100z" fill="#f9fdff" stroke="#a8ddff" stroke-width="8"/><g fill="url(#lamp)"><circle cx="125" cy="77" r="19"/><circle cx="170" cy="77" r="19"/><circle cx="215" cy="77" r="19"/></g></g>
+<rect x="615" y="585" width="225" height="72" rx="22" fill="#06284bd9" stroke="#e9c46d" stroke-width="3"/>
+<text x="727" y="615" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="20" font-weight="bold" fill="#ffe29a">DENTA</text>
+<text x="727" y="640" text-anchor="middle" font-family="Tahoma,Arial,sans-serif" font-size="13" fill="#fff">همراه لبخند شما</text>
 </svg>
