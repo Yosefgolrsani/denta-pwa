@@ -3,6 +3,20 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname.endsWith("/") && url.pathname !== "/" ? url.pathname.slice(0, -1) : url.pathname;
 
+    const withPreviewAnalytics = async (response) => {
+      if (!response || !response.headers.get("content-type")?.includes("text/html")) return response;
+      const html = await response.text();
+      if (html.includes('/analytics.js')) return new Response(html, response);
+      const updated = html.replace(/<\/body>/i, '<script src="/analytics.js" defer></script>\n</body>');
+      const headers = new Headers(response.headers);
+      headers.delete("Content-Length");
+      headers.delete("ETag");
+      headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+      headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+      headers.set("Referrer-Policy", "no-referrer");
+      return new Response(updated, { status: response.status, statusText: response.statusText, headers });
+    };
+
     // پیش‌نمایش خصوصی صفحه اصلی؛ دسترسی فقط با Secret تنظیم‌شده در Cloudflare
     if (path === "/__preview-home") {
       const suppliedToken = url.searchParams.get("key") || "";
@@ -31,20 +45,6 @@ export default {
       headers.delete("ETag");
       return new Response(maintenance.body, { status: 503, statusText: "Service Unavailable", headers });
     }
-
-    const withPreviewAnalytics = async (response) => {
-      if (!response || !response.headers.get("content-type")?.includes("text/html")) return response;
-      const html = await response.text();
-      if (html.includes('/analytics.js')) return new Response(html, response);
-      const updated = html.replace(/<\\/body>/i, '<script src="/analytics.js" defer></script>\\n</body>');
-      const headers = new Headers(response.headers);
-      headers.delete("Content-Length");
-      headers.delete("ETag");
-      headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
-      headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
-      headers.set("Referrer-Policy", "no-referrer");
-      return new Response(updated, { status: response.status, statusText: response.statusText, headers });
-    };
 
     const withAnalytics = async (response, currentPath) => {
       if (!response || !response.headers.get("content-type")?.includes("text/html")) return response;
