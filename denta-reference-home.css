@@ -947,3 +947,87 @@ footer{background:#02132d!important;color:#cfeaff!important;border-top:1px solid
     object-fit: contain !important;
   }
 }
+
+
+/* Final responsive correction: actual hero image + all homepage media */
+@media (max-width: 700px) {
+  .hero.denta-premium-hero {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 12px 12px 18px !important;
+    margin: 0 auto 12px !important;
+    overflow: hidden !important;
+  }
+  .hero.denta-premium-hero .hero-inner {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+  .hero.denta-premium-hero .denta-mascot-art {
+    order: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    display: flex !important;
+    justify-content: center !important;
+    overflow: visible !important;
+  }
+  .hero.denta-premium-hero img.denta-mascot-image {
+    display: block !important;
+    width: min(44vw, 168px) !important;
+    min-width: 0 !important;
+    max-width: 168px !important;
+    height: 190px !important;
+    min-height: 0 !important;
+    max-height: 190px !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  .hero.denta-premium-hero .denta-hero-copy {
+    order: 1 !important;
+    width: 100% !important;
+    padding: 0 5px !important;
+    text-align: center !important;
+  }
+  .hero.denta-premium-hero .denta-hero-copy:before { font-size: 34px !important; }
+  .hero.denta-premium-hero .denta-hero-copy:after { font-size: 15px !important; margin: 2px 0 5px !important; }
+  .hero.denta-premium-hero h1 { font-size: 16px !important; line-height: 1.65 !important; margin: 4px auto !important; }
+  .hero.denta-premium-hero .hero-copy { font-size: 11px !important; line-height: 1.7 !important; }
+
+  .feature-photo { display: block !important; width: 100% !important; height: 112px !important; object-fit: cover !important; }
+  .editorial-photo, .social-impact-photo { width: 100% !important; height: 118px !important; object-fit: cover !important; }
+  .founder-photo-wrap img { width: 112px !important; height: 112px !important; object-fit: cover !important; }
+  .support-banner-card > img { width: 72px !important; height: 72px !important; object-fit: contain !important; }
+}
+@media (min-width: 701px) {
+  .hero.denta-premium-hero { height: auto !important; min-height: 0 !important; max-height: none !important; }
+  .hero.denta-premium-hero .hero-inner {
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important;
+    align-items: center !important;
+    gap: 28px !important;
+    height: auto !important;
+  }
+  .hero.denta-premium-hero img.denta-mascot-image {
+    width: min(100%, 430px) !important;
+    height: auto !important;
+    max-width: 430px !important;
+    max-height: 430px !important;
+    object-fit: contain !important;
+  }
+  .feature-photo { width: 100% !important; height: 220px !important; object-fit: cover !important; }
+  .editorial-photo, .social-impact-photo { width: 100% !important; height: 230px !important; object-fit: cover !important; }
+  .founder-photo-wrap img { width: 210px !important; height: 210px !important; object-fit: cover !important; }
+  .support-banner-card > img { width: 120px !important; height: 120px !important; object-fit: contain !important; }
+}
