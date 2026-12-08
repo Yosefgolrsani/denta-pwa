@@ -3,6 +3,17 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname.endsWith("/") && url.pathname !== "/" ? url.pathname.slice(0, -1) : url.pathname;
 
+    // پیش‌نمایش عمومیِ بدون ایندکس خالی‌جا؛ صفحه اصلی و حالت تعمیر را تغییر نمی‌دهد.
+    if (path === "/khalija-preview.html") {
+      const preview = await env.ASSETS.fetch(new Request(new URL("/khalija-preview.html", url), request));
+      const headers = new Headers(preview.headers);
+      headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+      headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+      headers.delete("Content-Length");
+      headers.delete("ETag");
+      return new Response(preview.body, { status: preview.status, statusText: preview.statusText, headers });
+    }
+
     // حالت تعمیر موقت: صفحات سایت نمایش داده نمی‌شوند؛ API و فایل‌های ثابت برای حفظ سرویس باقی می‌مانند.
     if (!path.startsWith("/api/") && path !== "/api" && path !== "/maintenance.html" && !/\.(?:svg|png|jpe?g|webp|gif|ico|css|js|woff2?|ttf|webmanifest)$/i.test(path)) {
       const maintenance = await env.ASSETS.fetch(new Request(new URL("/maintenance.html", url), request));
