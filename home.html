@@ -793,6 +793,92 @@ header{background:rgba(246,251,255,.9)!important;border-bottom:1px solid #b9d9f4
 </style>
 <link rel="stylesheet" href="/denta-3d.css?v=20261207-3">
 <link rel="stylesheet" href="/denta-reference-home.css?v=11">
+
+<style id="denta-hero-image-final-override">
+/* Lock mascot image proportions on physical phones, including browsers with desktop viewport emulation */
+.hero.denta-premium-hero .hero-inner .denta-mascot-art {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  overflow:hidden !important;
+  min-width:0 !important;
+}
+.hero.denta-premium-hero .hero-inner .denta-mascot-art > img.denta-mascot-image {
+  display:block !important;
+  width: min(100%, 340px) !important;
+  height: 340px !important;
+  max-width: 340px !important;
+  max-height: 340px !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  object-fit:contain !important;
+  object-position:center !important;
+  border:0 !important;
+  border-radius:20px !important;
+  box-shadow:0 12px 30px #031b3840 !important;
+}
+@media (max-device-width: 900px), (pointer: coarse) and (max-width: 1100px) {
+  .hero.denta-premium-hero {
+    width:100% !important;
+    max-width:100% !important;
+    height:auto !important;
+    min-height:0 !important;
+    padding:14px 14px 20px !important;
+    overflow:hidden !important;
+  }
+  .hero.denta-premium-hero .hero-inner {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:center !important;
+    gap:10px !important;
+    width:100% !important;
+    height:auto !important;
+  }
+  .hero.denta-premium-hero .hero-inner .denta-mascot-art {
+    order:0 !important;
+    width:100% !important;
+    height:270px !important;
+    max-height:270px !important;
+    min-height:0 !important;
+  }
+  .hero.denta-premium-hero .hero-inner .denta-mascot-art > img.denta-mascot-image {
+    width:auto !important;
+    height:260px !important;
+    max-width:min(76vw, 260px) !important;
+    max-height:260px !important;
+    object-fit:contain !important;
+  }
+  .hero.denta-premium-hero .denta-hero-copy {
+    order:1 !important;
+    width:100% !important;
+    max-width:760px !important;
+    text-align:center !important;
+  }
+  .hero.denta-premium-hero h1 {
+    font-size:clamp(19px, 4vw, 27px) !important;
+    line-height:1.6 !important;
+  }
+}
+@media (min-device-width: 901px) and (min-width: 1101px) and (pointer: fine) {
+  .hero.denta-premium-hero .hero-inner {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) minmax(280px,360px) !important;
+    align-items:center !important;
+    gap:42px !important;
+  }
+  .hero.denta-premium-hero .hero-inner .denta-mascot-art {
+    width:360px !important;
+    height:360px !important;
+  }
+  .hero.denta-premium-hero .hero-inner .denta-mascot-art > img.denta-mascot-image {
+    width:340px !important;
+    height:340px !important;
+    max-width:340px !important;
+    max-height:340px !important;
+  }
+}
+</style>
+
 </head>
 <body>
 
