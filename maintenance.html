@@ -3,34 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#063b83">
+<meta name="theme-color" content="#172B4D">
 <meta name="robots" content="noindex,nofollow">
-<title>دنتا | در حال به‌روزرسانی</title>
+<meta name="description" content="خالی‌جا؛ هر ظرفیت خالی، یک فرصت تازه. به‌زودی همراه شما هستیم.">
+<title>خالی‌جا | در دست ساخت</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Tahoma,Arial,sans-serif}
-body{min-height:100vh;display:grid;place-items:center;padding:24px;color:#fff;background:radial-gradient(ellipse at 50% 35%,#147bd7 0,#0754ad 42%,#031c50 100%);overflow:hidden}
-body:before,body:after{content:"";position:fixed;width:75vw;height:75vw;border:1px solid #70dfff35;border-radius:50%;pointer-events:none;animation:pulse 5s ease-in-out infinite}
-body:after{width:110vw;height:110vw;animation-delay:1.5s}
-.card{position:relative;z-index:1;width:min(520px,100%);padding:34px 26px 30px;text-align:center;border:1px solid #8eeaff;border-radius:30px;background:linear-gradient(145deg,#ffffff18,#001e554f);box-shadow:0 0 28px #35caff66,inset 0 1px 0 #ffffff80;backdrop-filter:blur(12px)}
-.logo{width:142px;height:142px;object-fit:contain;filter:drop-shadow(0 10px 22px #001b55aa);animation:float 3.8s ease-in-out infinite}
-.word{font-size:25px;letter-spacing:5px;font-weight:900;margin:8px 0 24px;text-shadow:0 3px 12px #001b55}
-h1{font-size:clamp(23px,5vw,30px);line-height:1.8;margin:8px 0 12px;color:#ffe08a}
-p{font-size:15px;line-height:2.2;color:#e5f4ff;margin:0 auto;max-width:410px}
-.status{display:inline-flex;align-items:center;gap:9px;margin-top:24px;padding:10px 18px;border:1px solid #ffe08a;border-radius:30px;background:linear-gradient(135deg,#ffe9a8,#d99a2e);color:#082e64;font-weight:bold;font-size:13px;box-shadow:0 5px 20px #f6c45b55}
-.dot{width:8px;height:8px;border-radius:50%;background:#0753a7;box-shadow:0 0 0 5px #0753a71c}
-small{display:block;color:#c6e8ff;font-size:11px;margin-top:25px}
-@keyframes float{50%{transform:translateY(-8px)}}@keyframes pulse{50%{transform:scale(1.05);opacity:.45}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Tahoma,Arial,sans-serif}
+body{min-height:100vh;display:grid;place-items:center;padding:22px;color:#fff;background:radial-gradient(ellipse at 50% 15%,#344e70 0,#172b4d 48%,#0c1930 100%);overflow:hidden}
+body:before,body:after{content:"";position:fixed;width:72vmax;height:72vmax;border:1px solid #f5a64a20;border-radius:50%;pointer-events:none;animation:orbit 24s linear infinite}
+body:after{width:105vmax;height:105vmax;border-color:#ffffff0d;animation-direction:reverse;animation-duration:36s}
+.glow{position:fixed;width:340px;height:340px;max-width:80vw;border-radius:50%;background:#f5a64a12;filter:blur(45px);pointer-events:none}
+.card{position:relative;z-index:1;width:min(540px,100%);padding:clamp(28px,7vw,48px) clamp(22px,6vw,42px);text-align:center;border:1px solid #f5a64a66;border-radius:30px;background:linear-gradient(145deg,#ffffff12,#07162b88);box-shadow:0 24px 80px #0005,inset 0 1px 0 #ffffff26;backdrop-filter:blur(14px)}
+.mark{display:inline-flex;align-items:center;justify-content:center;width:76px;height:76px;margin:0 auto 16px;border:1px solid #f5a64a88;border-radius:25px;background:linear-gradient(145deg,#f9c477,#d8872f);color:#172b4d;font-size:35px;font-weight:900;box-shadow:0 10px 30px #f5a64a35;transform:rotate(-5deg)}
+.brand{font-size:clamp(34px,8vw,48px);font-weight:900;letter-spacing:-1px;color:#fff;margin:0;text-shadow:0 4px 22px #0005}
+.brand span{color:#f5b45e}
+.english{font-size:11px;letter-spacing:5px;color:#f6c27d;margin:8px 0 27px;direction:ltr}
+h1{font-size:clamp(23px,5vw,30px);line-height:1.8;margin:0 0 10px;color:#ffe0ad}
+p{font-size:15px;line-height:2.25;color:#e5ebf3;margin:0 auto;max-width:420px}
+.tagline{margin-top:13px;color:#f5c27d;font-weight:bold;font-size:16px}
+.status{display:inline-flex;align-items:center;gap:10px;margin-top:27px;padding:11px 22px;border:1px solid #f5b45e88;border-radius:30px;background:#f5a64a18;color:#ffe2b8;font-weight:bold;font-size:14px}
+.dot{width:9px;height:9px;border-radius:50%;background:#f5a64a;box-shadow:0 0 0 5px #f5a64a22;animation:blink 1.8s ease-in-out infinite}
+.categories{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:25px}
+.categories span{padding:7px 12px;border:1px solid #ffffff24;border-radius:20px;color:#dce5ef;font-size:11px;background:#ffffff09}
+small{display:block;color:#aebed0;font-size:11px;margin-top:28px}
+@keyframes blink{50%{opacity:.4;box-shadow:0 0 0 8px #f5a64a0d}}
+@keyframes orbit{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
+<div class="glow" aria-hidden="true"></div>
 <main class="card">
-<img class="logo" src="/denta-app-icon.svg?v=4" alt="نشان دندان‌پزشک ماسک‌دار دنتا">
-<div class="word">DENTA</div>
-<h1>دنتا موقتاً در حال تعمیر و به‌روزرسانی است</h1>
-<p>برای بهتر شدن تجربه شما، در حال انجام تغییرات فنی هستیم. لطفاً کمی بعد دوباره به ما سر بزنید.</p>
-<div class="status"><span class="dot"></span> به‌زودی بازمی‌گردیم</div>
-<small>از صبوری و همراهی شما سپاسگزاریم</small>
+<div class="mark" aria-hidden="true">خ</div>
+<div class="brand">خالی<span>‌جا</span></div>
+<div class="english">K H A L I J A</div>
+<h1>یک همراه تازه در راه است</h1>
+<p>داریم خالی‌جا را آماده می‌کنیم تا پیدا کردن نوبت‌ها و ظرفیت‌های خالی، برای همه آسان‌تر و مطمئن‌تر شود.</p>
+<div class="tagline">هر ظرفیت خالی، یک فرصت تازه!</div>
+<div class="status"><span class="dot"></span> خالی‌جا در دست ساخت است</div>
+<div class="categories" aria-label="دسته‌بندی‌های خالی‌جا">
+<span>دندان‌پزشکی</span><span>زیبایی</span><span>ورزش</span><span>خدمات</span>
+</div>
+<small>به‌زودی همراه شما هستیم؛ ممنون از شکیبایی‌تان</small>
 </main>
 </body>
 </html>
