@@ -25,6 +25,17 @@ export default {
       return new Response(page.body, { status: page.status, statusText: page.statusText, headers });
     }
 
+    // پیش‌نمایش پنل کسب‌وکار خالی‌جا؛ بدون ورود واقعی و بدون اتصال به داده‌ها.
+    if (path === "/khalija-business-panel.html") {
+      const page = await env.ASSETS.fetch(new Request(new URL("/khalija-business-panel.html", url), request));
+      const headers = new Headers(page.headers);
+      headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+      headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+      headers.delete("Content-Length");
+      headers.delete("ETag");
+      return new Response(page.body, { status: page.status, statusText: page.statusText, headers });
+    }
+
     // حالت تعمیر موقت: صفحات سایت نمایش داده نمی‌شوند؛ API و فایل‌های ثابت برای حفظ سرویس باقی می‌مانند.
     if (!path.startsWith("/api/") && path !== "/api" && path !== "/maintenance.html" && !/\.(?:svg|png|jpe?g|webp|gif|ico|css|js|woff2?|ttf|webmanifest)$/i.test(path)) {
       const maintenance = await env.ASSETS.fetch(new Request(new URL("/maintenance.html", url), request));
