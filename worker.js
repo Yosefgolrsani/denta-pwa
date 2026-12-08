@@ -136,7 +136,7 @@ export default {
     }
 
     if (path === "/api/health") {
-      return Response.json({ ok: true, app: "Denta", status: "running" });
+      return Response.json({ ok: true, app: "Khalija Denta", status: "running" });
     }
 
     if (path === "/api/config") {
