@@ -101,7 +101,7 @@ create index if not exists khalija_availability_search_idx
   on public.khalija_availability(starts_at, status, business_id);
 
 create or replace function public.khalija_set_updated_at()
-returns trigger language plpgsql as $
+returns trigger language plpgsql as $$
 begin
   new.updated_at = now();
   return new;
