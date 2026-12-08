@@ -36,6 +36,26 @@ create table if not exists public.khalija_businesses (
   updated_at timestamptz not null default now()
 );
 
+
+-- مالک عادی اجازه تأیید یا تعلیق کسب‌وکار و تغییر نشان تأیید را ندارد.
+-- این فیلدها فقط از مسیر مدیریتی امنِ سرور (service_role) تغییر می‌کنند.
+create or replace function public.khalija_protect_moderation_fields()
+returns trigger language plpgsql as $
+begin
+  if auth.uid() is not null
+     and (new.status is distinct from old.status
+       or new.is_verified is distinct from old.is_verified) then
+    raise exception 'تغییر وضعیت تأیید فقط از مسیر مدیریت مجاز است';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists khalija_businesses_protect_moderation on public.khalija_businesses;
+create trigger khalija_businesses_protect_moderation
+before update on public.khalija_businesses
+for each row execute function public.khalija_protect_moderation_fields();
+
 create table if not exists public.khalija_business_members (
   id uuid primary key default gen_random_uuid(),
   business_id uuid not null references public.khalija_businesses(id) on delete cascade,
@@ -121,7 +141,7 @@ using (
   or owner_user_id = (select auth.uid())
   or exists (
     select 1 from public.khalija_business_members m
-    where m.business_id = id and m.user_id = (select auth.uid())
+    where m.business_id = khalija_businesses.id and m.user_id = (select auth.uid())
   )
 );
 
@@ -184,7 +204,7 @@ using (
   )
   or exists (
     select 1 from public.khalija_business_members m
-    where m.business_id = business_id and m.user_id = (select auth.uid()) and m.role = 'manager'
+    where m.business_id = khalija_services.business_id and m.user_id = (select auth.uid()) and m.role = 'manager'
   )
 );
 
@@ -199,7 +219,7 @@ using (
   )
   or exists (
     select 1 from public.khalija_business_members m
-    where m.business_id = business_id and m.user_id = (select auth.uid()) and m.role = 'manager'
+    where m.business_id = khalija_services.business_id and m.user_id = (select auth.uid()) and m.role = 'manager'
   )
 )
 with check (
@@ -229,7 +249,7 @@ using (
   )
   or exists (
     select 1 from public.khalija_business_members m
-    where m.business_id = business_id and m.user_id = (select auth.uid()) and m.role = 'manager'
+    where m.business_id = khalija_availability.business_id and m.user_id = (select auth.uid()) and m.role = 'manager'
   )
 );
 
@@ -244,7 +264,7 @@ using (
   )
   or exists (
     select 1 from public.khalija_business_members m
-    where m.business_id = business_id and m.user_id = (select auth.uid()) and m.role = 'manager'
+    where m.business_id = khalija_availability.business_id and m.user_id = (select auth.uid()) and m.role = 'manager'
   )
 )
 with check (
@@ -254,7 +274,7 @@ with check (
   )
   or exists (
     select 1 from public.khalija_business_members m
-    where m.business_id = business_id and m.user_id = (select auth.uid()) and m.role = 'manager'
+    where m.business_id = khalija_availability.business_id and m.user_id = (select auth.uid()) and m.role = 'manager'
   )
 );
 
