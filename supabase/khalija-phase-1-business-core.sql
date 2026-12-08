@@ -101,7 +101,7 @@ create index if not exists khalija_availability_search_idx
   on public.khalija_availability(starts_at, status, business_id);
 
 create or replace function public.khalija_set_updated_at()
-returns trigger language plpgsql as $$$
+returns trigger language plpgsql as $
 begin
   new.updated_at = now();
   return new;
@@ -229,7 +229,7 @@ with check (
   )
   or exists (
     select 1 from public.khalija_business_members m
-    where m.business_id = business_id and m.user_id = (select auth.uid()) and m.role = 'manager'
+    where m.business_id = khalija_services.business_id and m.user_id = (select auth.uid()) and m.role = 'manager'
   )
 );
 
