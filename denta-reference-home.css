@@ -865,3 +865,85 @@ footer{background:#02132d!important;color:#cfeaff!important;border-top:1px solid
     width: 43px !important; height: 43px !important; font-size: 30px !important;
   }
 }
+
+
+/* Explicit image sizing by viewport: prevent desktop dimensions leaking into phones */
+@media (max-width: 700px) {
+  .denta-premium-hero .denta-mascot-art,
+  .denta-premium-hero .hero-art {
+    width: 100% !important;
+    height: 118px !important;
+    min-height: 0 !important;
+    max-height: 118px !important;
+  }
+  .denta-premium-hero .denta-mascot-image {
+    width: auto !important;
+    height: 118px !important;
+    max-width: min(52vw, 126px) !important;
+    max-height: 118px !important;
+    object-fit: contain !important;
+  }
+  .feature-photo {
+    width: 100% !important;
+    height: 112px !important;
+    max-height: 112px !important;
+    object-fit: cover !important;
+  }
+  .editorial-photo, .social-impact-photo {
+    width: 100% !important;
+    height: 122px !important;
+    max-height: 122px !important;
+    object-fit: cover !important;
+  }
+  .founder-photo-wrap img {
+    width: 116px !important;
+    height: 116px !important;
+    max-width: 116px !important;
+    object-fit: cover !important;
+  }
+  .support-banner-card > img {
+    width: 76px !important;
+    height: 76px !important;
+    max-width: 76px !important;
+    object-fit: contain !important;
+  }
+}
+@media (min-width: 701px) {
+  .denta-premium-hero .denta-mascot-art,
+  .denta-premium-hero .hero-art {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: 440px !important;
+  }
+  .denta-premium-hero .denta-mascot-image {
+    width: min(100%, 430px) !important;
+    height: auto !important;
+    max-width: 430px !important;
+    max-height: 430px !important;
+    object-fit: contain !important;
+  }
+  .feature-photo {
+    width: 100% !important;
+    height: 220px !important;
+    max-height: 220px !important;
+    object-fit: cover !important;
+  }
+  .editorial-photo, .social-impact-photo {
+    width: 100% !important;
+    height: 240px !important;
+    max-height: 240px !important;
+    object-fit: cover !important;
+  }
+  .founder-photo-wrap img {
+    width: 210px !important;
+    height: 210px !important;
+    max-width: 210px !important;
+    object-fit: cover !important;
+  }
+  .support-banner-card > img {
+    width: 120px !important;
+    height: 120px !important;
+    max-width: 120px !important;
+    object-fit: contain !important;
+  }
+}
