@@ -615,3 +615,151 @@ footer{background:#02132d!important;color:#cfeaff!important;border-top:1px solid
     max-width: 100% !important;
   }
 }
+
+
+/* DENTA mobile compact pass — reduce oversized hero and appointment panels */
+@media (max-width: 700px) {
+  .denta-premium-hero {
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 12px 12px 16px !important;
+    margin: 8px auto 12px !important;
+    border-radius: 0 0 20px 20px !important;
+  }
+  .denta-premium-hero .hero-inner {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    gap: 5px !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+  .denta-premium-hero .denta-mascot-art,
+  .denta-premium-hero .hero-art {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: 180px !important;
+    overflow: hidden !important;
+    margin: 0 auto !important;
+  }
+  .denta-premium-hero .denta-mascot-image {
+    width: min(68vw, 190px) !important;
+    max-width: 190px !important;
+    height: 180px !important;
+    max-height: 180px !important;
+    object-fit: contain !important;
+    object-position: center bottom !important;
+    margin: 0 auto !important;
+  }
+  .denta-premium-hero .denta-hero-copy {
+    padding: 0 4px !important;
+    text-align: center !important;
+  }
+  .denta-premium-hero .denta-hero-copy:before {
+    font-size: 38px !important;
+    line-height: 1.15 !important;
+    margin: 0 0 2px !important;
+  }
+  .denta-premium-hero .denta-hero-copy:after {
+    font-size: 15px !important;
+    margin: 3px 0 0 !important;
+  }
+  .denta-premium-hero .denta-hero-copy h1 {
+    margin: 4px auto !important;
+    max-width: 340px !important;
+    font-size: 17px !important;
+    line-height: 1.65 !important;
+  }
+
+  .appointment-hunter {
+    width: calc(100% - 24px) !important;
+    margin: 12px auto 16px !important;
+    padding: 10px !important;
+    border-radius: 18px !important;
+  }
+  .appointment-hunter-inner {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 9px !important;
+  }
+  .appointment-hunter-visual {
+    width: 100% !important;
+    height: 132px !important;
+    min-height: 132px !important;
+    max-height: 132px !important;
+    border-radius: 14px !important;
+  }
+  .hunter-calendar {
+    top: 9px !important;
+    left: 10px !important;
+    width: 48px !important;
+    height: 46px !important;
+    border-width: 2px !important;
+    border-radius: 10px !important;
+  }
+  .hunter-calendar span { font-size: 25px !important; }
+  .hunter-calendar small { font-size: 8px !important; }
+  .hunter-target {
+    top: 12px !important;
+    right: 15px !important;
+    width: 86px !important;
+    height: 86px !important;
+    border-width: 3px !important;
+  }
+  .hunter-target:before { inset: 12px !important; }
+  .hunter-target:after { inset: 25px !important; }
+  .hunter-target-tooth { font-size: 38px !important; }
+  .hunter-tooth-archer {
+    left: 13% !important;
+    bottom: 5px !important;
+    font-size: 82px !important;
+  }
+  .hunter-cape {
+    left: -12px !important;
+    bottom: 0 !important;
+    width: 90px !important;
+    height: 66px !important;
+  }
+  .hunter-bow { left: 74px !important; top: 2px !important; height: 105px !important; }
+  .hunter-arrow { left: 65px !important; top: 48px !important; width: 105px !important; }
+  .appointment-hunter-copy { padding: 0 3px 3px !important; }
+  .appointment-hunter-kicker { font-size: 9px !important; margin-bottom: 3px !important; }
+  .appointment-hunter-copy h2 {
+    margin: 0 0 5px !important;
+    font-size: 24px !important;
+    line-height: 1.35 !important;
+  }
+  .appointment-hunter-copy p {
+    margin: 0 0 9px !important;
+    font-size: 12px !important;
+    line-height: 1.8 !important;
+  }
+  .appointment-hunter-cta {
+    min-height: 46px !important;
+    padding: 8px 13px !important;
+    font-size: 13px !important;
+    gap: 7px !important;
+  }
+  .appointment-hunter-cta span { font-size: 17px !important; }
+  .appointment-hunter-cta b { font-size: 18px !important; }
+  .appointment-hunter-note { margin-top: 6px !important; font-size: 9px !important; }
+
+  .search-wrap, .results {
+    margin-top: 10px !important;
+    margin-bottom: 12px !important;
+  }
+  .searchbox {
+    padding: 8px !important;
+    gap: 6px !important;
+    border-radius: 16px !important;
+  }
+  .searchbox .field { min-height: 42px !important; }
+  .searchbox .field input { padding: 7px 2px !important; font-size: 12px !important; }
+  .searchbox button { min-height: 42px !important; height: 42px !important; }
+  .denta-bottom-nav { height: 66px !important; }
+  .denta-bottom-nav .denta-bottom-main>span {
+    width: 50px !important; height: 50px !important; font-size: 35px !important;
+  }
+}
