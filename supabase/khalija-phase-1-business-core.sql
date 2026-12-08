@@ -40,7 +40,7 @@ create table if not exists public.khalija_businesses (
 -- مالک عادی اجازه تأیید یا تعلیق کسب‌وکار و تغییر نشان تأیید را ندارد.
 -- این فیلدها فقط از مسیر مدیریتی امنِ سرور (service_role) تغییر می‌کنند.
 create or replace function public.khalija_protect_moderation_fields()
-returns trigger language plpgsql as $
+returns trigger language plpgsql as $$
 begin
   if auth.uid() is not null
      and (new.status is distinct from old.status
@@ -49,7 +49,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists khalija_businesses_protect_moderation on public.khalija_businesses;
 create trigger khalija_businesses_protect_moderation
@@ -101,7 +101,7 @@ create index if not exists khalija_availability_search_idx
   on public.khalija_availability(starts_at, status, business_id);
 
 create or replace function public.khalija_set_updated_at()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql as $$$
 begin
   new.updated_at = now();
   return new;
