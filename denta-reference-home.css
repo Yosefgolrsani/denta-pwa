@@ -1031,3 +1031,88 @@ footer{background:#02132d!important;color:#cfeaff!important;border-top:1px solid
   .founder-photo-wrap img { width: 210px !important; height: 210px !important; object-fit: cover !important; }
   .support-banner-card > img { width: 120px !important; height: 120px !important; object-fit: contain !important; }
 }
+
+
+/* Desktop/tablet-wide layout cleanup */
+@media (min-width: 701px) {
+  html, body { width: 100% !important; overflow-x: hidden !important; }
+  body { font-size: 15px !important; }
+  header, main, footer { width: 100% !important; }
+  header .nav {
+    width: min(100% - 48px, 1180px) !important;
+    margin-inline: auto !important;
+  }
+  main {
+    width: min(100% - 48px, 1180px) !important;
+    margin-inline: auto !important;
+    padding: 22px 0 56px !important;
+  }
+  .hero.denta-premium-hero {
+    width: 100% !important;
+    max-width: 1180px !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 14px auto 24px !important;
+    padding: 34px 38px !important;
+    border-radius: 28px !important;
+    overflow: hidden !important;
+  }
+  .hero.denta-premium-hero .hero-inner {
+    width: 100% !important;
+    max-width: 1080px !important;
+    margin: 0 auto !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 360px) !important;
+    gap: 42px !important;
+    align-items: center !important;
+  }
+  .hero.denta-premium-hero .denta-hero-copy {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    text-align: right !important;
+  }
+  .hero.denta-premium-hero .denta-mascot-art {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: 360px !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    overflow: hidden !important;
+  }
+  .hero.denta-premium-hero img.denta-mascot-image {
+    display: block !important;
+    width: min(100%, 340px) !important;
+    height: 340px !important;
+    max-width: 340px !important;
+    max-height: 340px !important;
+    object-fit: contain !important;
+    border-radius: 18px !important;
+    box-shadow: 0 12px 30px #031b3840 !important;
+  }
+  .hero.denta-premium-hero .eyebrow { font-size: 13px !important; }
+  .hero.denta-premium-hero h1 { font-size: clamp(27px, 3vw, 40px) !important; line-height: 1.65 !important; }
+  .hero.denta-premium-hero .hero-copy { font-size: 15px !important; line-height: 2 !important; }
+  .hero.denta-premium-hero .hero-actions { display: flex !important; flex-wrap: wrap !important; gap: 12px !important; }
+  .hero.denta-premium-hero .hero-actions .btn { min-height: 46px !important; padding: 11px 20px !important; font-size: 13px !important; }
+
+  .appointment-hunter, .denta-app-install, .denta-today, .appointment-booking,
+  .feature-grid, .features-grid, .editorial-section, .social-impact-section {
+    max-width: 1120px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  .appointment-hunter { padding: 22px !important; margin-top: 20px !important; margin-bottom: 24px !important; }
+  .appointment-hunter-inner { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr) !important; gap: 28px !important; }
+  .appointment-hunter-visual { min-height: 240px !important; height: 240px !important; }
+  .appointment-hunter-copy h2 { font-size: 30px !important; }
+  .appointment-hunter-copy p { font-size: 14px !important; line-height: 1.9 !important; }
+  .denta-app-install { width: min(100% - 48px, 1000px) !important; min-height: 76px !important; }
+  .feature-photo { height: 190px !important; }
+  .editorial-photo, .social-impact-photo { height: 210px !important; }
+  .denta-bottom-nav { max-width: 650px !important; }
+}
