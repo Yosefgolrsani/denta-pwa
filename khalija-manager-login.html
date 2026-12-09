@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172b4d"><meta name="robots" content="noindex,nofollow,noarchive">
+<title>ورود مدیران | خالی‌جا</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#172b4d;--gold:#f5a64a;--cream:#f7f4ed;--ink:#24364e;--muted:#8490a0;--line:#e9e4da}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 10%,#fbe5c7 0,transparent 32%),var(--cream);font-family:Vazirmatn,Tahoma,sans-serif;color:var(--ink);display:grid;place-items:center;padding:20px}
+.card{width:min(100%,440px);background:#fff;border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:0 18px 55px #172b4d12}
+.brand{display:flex;align-items:center;gap:11px;margin-bottom:24px;color:var(--navy)}.mark{width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#ffd18e,#ed9635);display:grid;place-items:center;font-size:27px;font-weight:900}.brand b{font-size:20px}.brand small{display:block;color:#9a8b78;font-size:10px;letter-spacing:2px;direction:ltr}
+h1{font-size:22px;margin:0 0 5px;color:var(--navy)}.lead{font-size:12px;color:var(--muted);margin:0 0 22px}
+label{display:block;font-size:11px;font-weight:700;margin:13px 0 6px}input{width:100%;border:1px solid var(--line);border-radius:12px;padding:13px;font:inherit;font-size:13px;outline:none;background:#fffdf9}input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f5a64a22}
+button{font:inherit;cursor:pointer}.submit{width:100%;border:0;border-radius:12px;padding:13px;margin-top:18px;background:linear-gradient(135deg,#ffd18e,#f2a34a);color:#392b1c;font-weight:900}
+.switch{display:flex;gap:8px;margin-top:16px}.switch button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;color:#66758a;font-size:11px}.switch button.active{background:#f8f1e7;border-color:#efcf9e;color:#8b5b25;font-weight:800}
+#message{display:none;margin-top:14px;padding:11px 13px;border-radius:11px;background:#f4f0e8;color:#65543e;font-size:11px;line-height:1.9}#message.error{display:block;background:#faecea;color:#9e4038}#message.ok{display:block;background:#eaf5ef;color:#28785e}
+.small{font-size:10px;color:var(--muted);text-align:center;margin:18px 0 0}.small a{color:#946126;text-decoration:none}
+</style></head>
+<body><main class="card">
+<a class="brand" href="/khalija-preview.html" style="text-decoration:none"><span class="mark">خ</span><span><b>خالی‌جا</b><small>K H A L I J A</small></span></a>
+<h1 id="heading">ورود به پنل کسب‌وکار</h1><p class="lead" id="lead">با ایمیل و رمز عبور وارد حساب مدیریت کسب‌وکارت شو.</p>
+<form id="authForm">
+<label for="email">آدرس ایمیل</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com" required>
+<label for="password">رمز عبور</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="حداقل ۸ کاراکتر" required>
+<button class="submit" id="submit" type="submit">ورود به حساب</button>
+</form>
+<div class="switch"><button type="button" id="loginTab" class="active">ورود</button><button type="button" id="signupTab">ساخت حساب</button></div>
+<div id="message" role="status" aria-live="polite"></div>
+<p class="small"><a href="#" id="reset">رمز عبورم را فراموش کرده‌ام</a> · <a href="/khalija-preview.html">بازگشت به خالی‌جا</a></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+ const form=document.getElementById('authForm'),email=document.getElementById('email'),password=document.getElementById('password'),message=document.getElementById('message'),submit=document.getElementById('submit'),heading=document.getElementById('heading'),lead=document.getElementById('lead'),loginTab=document.getElementById('loginTab'),signupTab=document.getElementById('signupTab');
+ let mode='login',client=null;
+ function tell(text,type){message.textContent=text;message.className=type||'';message.style.display='block'}
+ function setMode(next){mode=next;const signup=mode==='signup';heading.textContent=signup?'ساخت حساب مدیر کسب‌وکار':'ورود به پنل کسب‌وکار';lead.textContent=signup?'با ایمیل خود حساب بساز؛ ممکن است برای تأیید، ایمیلی دریافت کنی.':'با ایمیل و رمز عبور وارد حساب مدیریت کسب‌وکارت شو.';submit.textContent=signup?'ساخت حساب':'ورود به حساب';loginTab.classList.toggle('active',!signup);signupTab.classList.toggle('active',signup);password.autocomplete=signup?'new-password':'current-password';message.style.display='none'}
+ loginTab.addEventListener('click',()=>setMode('login'));signupTab.addEventListener('click',()=>setMode('signup'));
+ async function setup(){if(!window.supabase){tell('ارتباط امن بارگذاری نشد. اتصال اینترنت را بررسی و صفحه را دوباره باز کن.','error');return null}const r=await fetch('/api/config',{cache:'no-store'});if(!r.ok)throw new Error('تنظیمات سامانه دریافت نشد.');const c=await r.json();if(!c.supabaseUrl||!c.supabaseKey)throw new Error('اتصال پایگاه داده هنوز در تنظیمات سرور کامل نشده است.');client=window.supabase.createClient(c.supabaseUrl,c.supabaseKey);const s=await client.auth.getSession();if(s.data.session)location.replace('/khalija-business-panel.html');return client}
+ form.addEventListener('submit',async e=>{e.preventDefault();submit.disabled=true;submit.textContent='لطفاً صبر کن…';try{const sb=client||await setup();if(!sb)return;const mail=email.value.trim();if(mode==='signup'){const r=await sb.auth.signUp({email:mail,password:password.value,options:{emailRedirectTo:location.origin+'/khalija-manager-login.html'}});if(r.error)throw r.error;if(r.data.session){tell('حساب ساخته شد. اکنون وارد پنل می‌شوی.','ok');location.replace('/khalija-business-panel.html')}else tell('درخواست ساخت حساب ثبت شد. ایمیلت را باز کن و اگر پیام تأیید دریافت کردی، آن را تأیید کن؛ سپس وارد شو.','ok')}else{const r=await sb.auth.signInWithPassword({email:mail,password:password.value});if(r.error)throw r.error;tell('ورود موفق بود؛ در حال انتقال به پنل…','ok');location.replace('/khalija-business-panel.html')}}catch(err){tell(err.message||'ورود انجام نشد. اطلاعات را بررسی کن.','error')}finally{submit.disabled=false;submit.textContent=mode==='signup'?'ساخت حساب':'ورود به حساب'}});
+ document.getElementById('reset').addEventListener('click',async e=>{e.preventDefault();try{const sb=client||await setup();if(!sb)return;if(!email.value.trim()){tell('ابتدا آدرس ایمیلت را وارد کن.','error');return}const r=await sb.auth.resetPasswordForEmail(email.value.trim(),{redirectTo:location.origin+'/khalija-manager-login.html'});if(r.error)throw r.error;tell('اگر این ایمیل در سامانه ثبت شده باشد، لینک بازیابی رمز برایت ارسال می‌شود.','ok')}catch(err){tell(err.message||'ارسال لینک بازیابی انجام نشد.','error')}});
+ setup().catch(err=>tell(err.message||'اتصال به سامانه برقرار نشد.','error'));
+})();
+</script></body></html>
