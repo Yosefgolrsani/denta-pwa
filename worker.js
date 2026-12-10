@@ -55,9 +55,9 @@ export default {
         const phone = String(event?.user?.phone || "");
         const otp = String(event?.sms?.otp || "");
         let receptor = phone;
-        if (/^\\+989\\d{9}$/.test(phone)) receptor = "0" + phone.slice(3);
-        else if (/^989\\d{9}$/.test(phone)) receptor = "0" + phone.slice(2);
-        if (!/^09\\d{9}$/.test(receptor) || !/^\\d{4,10}$/.test(otp)) {
+        if (/^\+989\d{9}$/.test(phone)) receptor = "0" + phone.slice(3);
+        else if (/^989\d{9}$/.test(phone)) receptor = "0" + phone.slice(2);
+        if (!/^09\d{9}$/.test(receptor) || !/^\d{4,10}$/.test(otp)) {
           return new Response("Invalid SMS event", { status: 400 });
         }
 
