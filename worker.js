@@ -127,6 +127,17 @@ export default {
       return new Response(page.body, { status: page.status, statusText: page.statusText, headers });
     }
 
+    // صفحه آزمایش ورود پیامکی خالی‌جا؛ بدون ایندکس و جدا از سایت عمومی.
+    if (path === "/khalija-sms-test.html") {
+      const page = await env.ASSETS.fetch(new Request(new URL("/khalija-sms-test.html", url), request));
+      const headers = new Headers(page.headers);
+      headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+      headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+      headers.delete("Content-Length");
+      headers.delete("ETag");
+      return new Response(page.body, { status: page.status, statusText: page.statusText, headers });
+    }
+
     // حالت تعمیر موقت: صفحات سایت نمایش داده نمی‌شوند؛ API و فایل‌های ثابت برای حفظ سرویس باقی می‌مانند.
     if (!path.startsWith("/api/") && path !== "/api" && path !== "/maintenance.html" && !/\.(?:svg|png|jpe?g|webp|gif|ico|css|js|woff2?|ttf|webmanifest)$/i.test(path)) {
       const maintenance = await env.ASSETS.fetch(new Request(new URL("/maintenance.html", url), request));
