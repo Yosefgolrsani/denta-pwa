@@ -164,6 +164,17 @@ export default {
       return new Response(page.body, { status: page.status, statusText: page.statusText, headers });
     }
 
+    // صفحه جستجو و درخواست رزرو مشتری خالی‌جا؛ خصوصی و بدون ایندکس، سایت عمومی همچنان در تعمیر می‌ماند.
+    if (path === "/khalija-customer.html") {
+      const page = await env.ASSETS.fetch(new Request(new URL("/khalija-customer.html", url), request));
+      const headers = new Headers(page.headers);
+      headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+      headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+      headers.delete("Content-Length");
+      headers.delete("ETag");
+      return new Response(page.body, { status: page.status, statusText: page.statusText, headers });
+    }
+
     // صفحه آزمایش ورود پیامکی خالی‌جا؛ بدون ایندکس و جدا از سایت عمومی.
     if (path === "/khalija-sms-test.html") {
       const page = await env.ASSETS.fetch(new Request(new URL("/khalija-sms-test.html", url), request));
