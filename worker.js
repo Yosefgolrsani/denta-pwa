@@ -13,6 +13,11 @@ export default {
         const hookSecret = env.SUPABASE_SEND_SMS_HOOK_SECRET || "";
         const arianetToken = env.ARIANET_API_TOKEN || "";
         if (!hookSecret.startsWith("v1,whsec_") || !arianetToken) {
+          console.warn("KHALIJA_SMS_HOOK", "configuration_missing", {
+            hookSecretPresent: Boolean(hookSecret),
+            hookSecretFormat: hookSecret.startsWith("v1,whsec_"),
+            arianetTokenPresent: Boolean(arianetToken)
+          });
           return new Response("SMS hook is not configured", { status: 503 });
         }
 
@@ -23,13 +28,26 @@ export default {
         const timestampNumber = Number(webhookTimestamp);
         if (!webhookId || !webhookSignature || !Number.isFinite(timestampNumber) ||
             Math.abs(Date.now() / 1000 - timestampNumber) > 300) {
+          console.warn("KHALIJA_SMS_HOOK", "webhook_headers_invalid", {
+            webhookIdPresent: Boolean(webhookId),
+            signaturePresent: Boolean(webhookSignature),
+            timestampValid: Number.isFinite(timestampNumber),
+            timestampWithinFiveMinutes: Number.isFinite(timestampNumber) &&
+              Math.abs(Date.now() / 1000 - timestampNumber) <= 300
+          });
           return new Response("Invalid webhook", { status: 401 });
         }
 
-        const secretBytes = Uint8Array.from(
-          atob(hookSecret.slice("v1,whsec_".length)),
-          (char) => char.charCodeAt(0)
-        );
+        let secretBytes;
+        try {
+          secretBytes = Uint8Array.from(
+            atob(hookSecret.slice("v1,whsec_".length)),
+            (char) => char.charCodeAt(0)
+          );
+        } catch {
+          console.error("KHALIJA_SMS_HOOK", "secret_base64_decode_failed");
+          return new Response("Invalid webhook secret format", { status: 500 });
+        }
         const signingKey = await crypto.subtle.importKey(
           "raw", secretBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
         );
@@ -49,7 +67,15 @@ export default {
           for (let i = 0; i < value.length; i++) mismatch |= value.charCodeAt(i) ^ expectedSignature.charCodeAt(i);
           return mismatch === 0;
         });
-        if (!validSignature) return new Response("Invalid webhook signature", { status: 401 });
+        if (!validSignature) {
+          console.warn("KHALIJA_SMS_HOOK", "signature_mismatch", {
+            signatureHeaderPresent: Boolean(webhookSignature),
+            signatureCandidates: signatures.length,
+            expectedSignatureLength: expectedSignature.length
+          });
+          return new Response("Invalid webhook signature", { status: 401 });
+        }
+        console.info("KHALIJA_SMS_HOOK", "signature_verified");
 
         const event = JSON.parse(rawBody);
         const phone = String(event?.user?.phone || "");
@@ -58,6 +84,12 @@ export default {
         if (/^\+989\d{9}$/.test(phone)) receptor = "0" + phone.slice(3);
         else if (/^989\d{9}$/.test(phone)) receptor = "0" + phone.slice(2);
         if (!/^09\d{9}$/.test(receptor) || !/^\d{4,10}$/.test(otp)) {
+          console.warn("KHALIJA_SMS_HOOK", "sms_event_invalid", {
+            phonePresent: Boolean(phone),
+            otpPresent: Boolean(otp),
+            phoneFormatValid: /^09\d{9}$/.test(receptor),
+            otpFormatValid: /^\d{4,10}$/.test(otp)
+          });
           return new Response("Invalid SMS event", { status: 400 });
         }
 
@@ -75,10 +107,15 @@ export default {
           })
         });
         if (!smsResponse.ok) {
+          console.error("KHALIJA_SMS_HOOK", "arianet_rejected", { status: smsResponse.status });
           return new Response("SMS provider rejected the request", { status: 502 });
         }
+        console.info("KHALIJA_SMS_HOOK", "sms_provider_accepted");
         return new Response(null, { status: 200 });
-      } catch {
+      } catch (error) {
+        console.error("KHALIJA_SMS_HOOK", "unexpected_error", {
+          name: error instanceof Error ? error.name : "UnknownError"
+        });
         return new Response("SMS hook failed", { status: 500 });
       }
     }
