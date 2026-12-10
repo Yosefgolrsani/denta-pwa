@@ -69,7 +69,7 @@ declare
   v_slot public.khalija_availability%rowtype;
   v_booking_id uuid;
   v_name text := trim(coalesce(p_customer_name, ''));
-  v_phone text := regexp_replace(coalesce(p_customer_phone, ''), '[[:space:]()-]', '', 'g');
+  v_phone text := regexp_replace(translate(coalesce(p_customer_phone, ''), '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩', '01234567890123456789'), '[^0-9+]', '', 'g');
   v_note text := nullif(trim(coalesce(p_customer_note, '')), '');
 begin
   if p_availability_id is null then
@@ -146,7 +146,7 @@ begin
     raise exception 'ابتدا وارد حساب مدیر شو.' using errcode = '28000';
   end if;
 
-  if p_new_status not in ('confirmed', 'cancelled') then
+  if p_new_status is null or p_new_status not in ('confirmed', 'cancelled') then
     raise exception 'وضعیت درخواستی معتبر نیست.' using errcode = '22023';
   end if;
 
