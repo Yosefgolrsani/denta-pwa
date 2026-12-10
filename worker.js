@@ -111,7 +111,7 @@ export default {
           return new Response("SMS provider rejected the request", { status: 502 });
         }
         console.info("KHALIJA_SMS_HOOK", "sms_provider_accepted");
-        return new Response(null, { status: 200 });
+        return Response.json({ ok: true }, { status: 200 });
       } catch (error) {
         console.error("KHALIJA_SMS_HOOK", "unexpected_error", {
           name: error instanceof Error ? error.name : "UnknownError"
