@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#172b4d"><meta name="robots" content="noindex,nofollow,noarchive">
-<title>ثبت کسب‌وکار | جاخالی دنتا</title>
+<title>ثبت کسب‌وکار | خالی‌جا</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -14,11 +14,11 @@
 <header class="top"><nav class="nav"><a class="brand" href="/khalija-preview.html"><span class="mark">خ</span><b>جاخالی دنتا</b></a><a class="back" href="/khalija-preview.html">← بازگشت به صفحه اصلی</a></nav></header>
 <section class="hero"><div class="hero-inner"><span class="eyebrow">ویژه صاحبان کسب‌وکار</span><h1>کسب‌وکارت را به جاخالی دنتا معرفی کن</h1><p>اطلاعات اولیه را وارد کن تا در نسخه اصلی، پروفایل کسب‌وکارت ساخته شود و بتوانی ظرفیت‌های خالی‌ات را به مشتریان معرفی کنی.</p></div></section>
 <main class="wrap"><form class="card" id="businessForm">
-<div class="notice">این صفحه فعلاً پیش‌نمایش فرم ثبت‌نام است. اطلاعاتی که وارد می‌کنی به سرور ارسال یا ذخیره نمی‌شود.</div>
+<div class="notice">برای ثبت کسب‌وکار، ابتدا با شماره موبایل تأییدشده وارد شو. کسب‌وکار پس از ثبت برای بررسی مدیر خالی‌جا ارسال می‌شود.</div>
 <div class="section-title">۱. مشخصات کسب‌وکار</div>
 <div class="grid">
 <div class="field"><label for="name">نام کسب‌وکار *</label><input id="name" required maxlength="100" placeholder="مثلاً سالن زیبایی ماه‌چهره"></div>
-<div class="field"><label for="category">زمینه فعالیت *</label><select id="category" required><option value="">انتخاب دسته‌بندی</option><option>زیبایی و آرایشگاه</option><option>ورزش و باشگاه</option><option>دندان‌پزشکی و درمان</option><option>آموزش و کلاس</option><option>عکاسی و تولید محتوا</option><option>اقامت و گردشگری</option><option>تالار و رویداد</option><option>خدمات خودرو</option><option>سایر خدمات</option></select></div>
+<div class="field"><label for="category">زمینه فعالیت *</label><select id="category" required><option value="">انتخاب دسته‌بندی</option><option value="beauty">زیبایی و آرایشگاه</option><option value="fitness">ورزش و باشگاه</option><option value="health-clinics">دندان‌پزشکی و کلینیک</option><option value="education">آموزش و کلاس</option><option value="photography">عکاسی و تولید محتوا</option><option value="travel">اقامت و گردشگری</option><option value="events">تالار و رویداد</option><option value="auto-services">خدمات خودرو</option><option value="other">سایر خدمات</option></select></div>
 <div class="field"><label for="province">استان *</label><select id="province" required><option value="">انتخاب استان</option><option>تهران</option><option>البرز</option><option>اصفهان</option><option>فارس</option><option>خراسان رضوی</option><option>سایر استان‌ها</option></select></div>
 <div class="field"><label for="city">شهر *</label><input id="city" required placeholder="مثلاً اندیشه"></div>
 <div class="field full"><label for="address">نشانی یا محدوده فعالیت</label><input id="address" placeholder="خیابان، محله یا نشانی تقریبی"></div>
@@ -26,7 +26,7 @@
 <div class="section-title">۲. راه ارتباطی</div>
 <div class="grid">
 <div class="field"><label for="owner">نام و نام خانوادگی مسئول *</label><input id="owner" required placeholder="نام مسئول کسب‌وکار"></div>
-<div class="field"><label for="phone">شماره موبایل *</label><input id="phone" type="tel" inputmode="tel" pattern="09[0-9]{9}" maxlength="11" required placeholder="09xxxxxxxxx"><span class="hint">شماره باید ۱۱ رقم و با ۰۹ شروع شود.</span></div>
+<div class="field"><label for="phone">شماره موبایل *</label><input id="phone" type="tel" readonly required placeholder="پس از ورود نمایش داده می‌شود"><span class="hint">این شماره از حساب تأییدشده شما دریافت می‌شود و قابل تغییر نیست.</span></div>
 </div>
 <div class="section-title">۳. معرفی کوتاه</div>
 <div class="grid">
@@ -35,11 +35,45 @@
 </div>
 <label class="checks"><input type="checkbox" id="agree" required><span>تأیید می‌کنم اطلاعات واردشده صحیح است و با قوانین و شرایط استفاده جاخالی دنتا موافقم.</span></label>
 <div class="actions"><button class="btn primary" type="submit">بررسی اطلاعات و ادامه</button><a class="btn secondary" href="/khalija-preview.html">انصراف</a></div>
-<p class="footnote">در نسخه نهایی، تأیید شماره موبایل، بررسی اطلاعات و تأیید کسب‌وکار توسط جاخالی دنتا به این فرایند اضافه می‌شود.</p>
+<p class="footnote">اطلاعات در پایگاه داده خالی‌جا ذخیره می‌شود. وضعیت اولیه کسب‌وکار «در انتظار بررسی» است و تا تأیید مدیرکل در جست‌وجوی عمومی نمایش داده نمی‌شود.</p>
 <div class="result" id="result" role="status" aria-live="polite"></div>
 </form></main>
 <footer><b>جاخالی دنتا</b> · هر ظرفیت خالی، یک فرصت تازه!</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-document.getElementById('businessForm').addEventListener('submit',function(e){e.preventDefault();if(!this.reportValidity())return;const result=document.getElementById('result');result.style.display='block';result.textContent='فرم از نظر ظاهری کامل است. این نسخه آزمایشی اطلاعات را ذخیره نمی‌کند؛ اتصال ثبت‌نام و تأیید شماره در مرحله فنی بعدی انجام می‌شود.';result.scrollIntoView({behavior:'smooth',block:'nearest'});});
+(async function(){
+ const $=id=>document.getElementById(id),form=$('businessForm'),result=$('result');
+ function show(text,type){result.style.display='block';result.style.background=type==='error'?'#faecea':'#edf7f1';result.style.color=type==='error'?'#9e4038':'#286347';result.textContent=text;result.scrollIntoView({behavior:'smooth',block:'nearest'});}
+ let sb,user;
+ try{
+  const cfgRes=await fetch('/api/config',{cache:'no-store'});if(!cfgRes.ok)throw new Error('تنظیمات اتصال دریافت نشد.');
+  const cfg=await cfgRes.json();if(!cfg.supabaseUrl||!cfg.supabaseKey)throw new Error('تنظیمات Supabase کامل نیست.');
+  sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey);
+  const sessionRes=await sb.auth.getSession();if(sessionRes.error)throw sessionRes.error;
+  const session=sessionRes.data.session;user=session&&session.user;
+  if(!user){show('برای ثبت کسب‌وکار ابتدا وارد حساب مدیر شو. در حال انتقال به صفحه ورود…','error');setTimeout(()=>location.href='/khalija-manager-login.html',1200);return;}
+  if(!user.phone||!user.phone_confirmed_at){show('شماره موبایل این حساب هنوز تأیید نشده است. ابتدا با پیامک وارد شو.','error');return;}
+  const localPhone=user.phone.startsWith('+98')?'0'+user.phone.slice(3):user.phone;
+  $('phone').value=localPhone;
+ }catch(err){show(err.message||'اتصال به سامانه برقرار نشد.','error');return;}
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();if(!form.reportValidity())return;
+  const btn=form.querySelector('button[type="submit"]');btn.disabled=true;btn.textContent='در حال ثبت اطلاعات…';
+  try{
+   const services=$('services').value.split(/[،,]/).map(x=>x.trim()).filter(Boolean).slice(0,20);
+   const slug='khalija-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+   const {data,error}=await sb.rpc('khalija_register_business',{
+    p_name:$('name').value.trim(),p_slug:slug,p_category_slug:$('category').value,
+    p_province:$('province').value,p_city:$('city').value.trim(),p_neighborhood:'',
+    p_address:$('address').value.trim()||null,p_owner_name:$('owner').value.trim(),
+    p_phone:user.phone,p_services:services,p_description:$('description').value.trim()||null
+   });
+   if(error)throw error;
+   show('ثبت کسب‌وکار با موفقیت انجام شد. درخواست شما برای بررسی مدیر خالی‌جا ارسال شد. شناسه پیگیری: '+data,'success');
+   form.reset();$('phone').value=localPhone;
+   btn.textContent='ثبت انجام شد';
+  }catch(err){show(err.message||'ثبت کسب‌وکار انجام نشد. دوباره تلاش کن.','error');btn.disabled=false;btn.textContent='بررسی اطلاعات و ادامه';}
+ });
+})();
 </script>
 </body></html>
