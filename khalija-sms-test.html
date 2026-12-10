@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#172b4d">
+<title>آزمایش ورود پیامکی | خالی‌جا</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:20px;display:grid;place-items:center;background:radial-gradient(circle at 15% 10%,#fbe5c7,transparent 35%),#f7f4ed;color:#24364e;font-family:Vazirmatn,Tahoma,sans-serif}.card{width:min(100%,440px);padding:26px;background:#fff;border:1px solid #e9e4da;border-radius:22px;box-shadow:0 18px 55px #172b4d12}.brand{font-weight:900;color:#172b4d;font-size:22px;margin-bottom:8px}.tag{font-size:11px;color:#987044;margin-bottom:22px}h1{font-size:20px;color:#172b4d;margin:0 0 7px}.desc{font-size:12px;color:#8490a0;line-height:2;margin:0 0 20px}label{display:block;font-size:12px;font-weight:700;margin:14px 0 7px}input{width:100%;padding:13px;border:1px solid #e9e4da;border-radius:12px;font:inherit;font-size:14px;direction:ltr;text-align:left}button{width:100%;border:0;border-radius:12px;padding:13px;margin-top:16px;background:linear-gradient(135deg,#ffd18e,#f2a34a);color:#392b1c;font:inherit;font-weight:900}button:disabled{opacity:.55}#verify{display:none}#msg{display:none;margin-top:14px;padding:12px;border-radius:11px;background:#f4f0e8;font-size:12px;line-height:1.9}#msg.ok{display:block;background:#eaf5ef;color:#28785e}#msg.err{display:block;background:#faecea;color:#9e4038}.foot{font-size:10px;color:#9aa3ae;margin-top:18px;line-height:1.9}
+</style></head>
+<body><main class="card">
+<div class="brand">خالی‌جا</div><div class="tag">K H A L I J A · آزمایش فنی خصوصی</div>
+<h1>آزمایش ورود با پیامک</h1><p class="desc">این صفحه فقط برای آزمایش ارسال و تأیید کد پیامکی است. سایت اصلی همچنان در حالت تعمیر باقی می‌ماند.</p>
+<form id="sendForm"><label for="phone">شماره موبایل ایران</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xxxxxxxxx" maxlength="13" required><button id="sendBtn">ارسال کد تأیید</button></form>
+<form id="verify" autocomplete="one-time-code"><label for="otp">کد ۶ رقمی پیامک‌شده</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------" required><button id="verifyBtn">تأیید کد</button></form>
+<div id="msg" role="status" aria-live="polite"></div><p class="foot">این صفحه داده کسب‌وکار یا اطلاعات کاربران را نمایش نمی‌دهد. کد تأیید را با هیچ‌کس به اشتراک نگذار.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=>{const $=id=>document.getElementById(id),sendForm=$('sendForm'),verifyForm=$('verify'),phoneInput=$('phone'),otpInput=$('otp'),msg=$('msg');let sb=null,phone='';
+function note(t,k){msg.textContent=t;msg.className=k;msg.style.display='block'}
+function normalize(v){let n=v.replace(/[\\s\\-()]/g,'');if(/^09\\d{9}$/.test(n))return '+98'+n.slice(1);if(/^\\+989\\d{9}$/.test(n))return n;if(/^989\\d{9}$/.test(n))return '+'+n;return ''}
+async function setup(){if(!window.supabase)throw Error('کتابخانه ورود بارگذاری نشد؛ اتصال اینترنت را بررسی کن.');const r=await fetch('/api/config',{cache:'no-store'});if(!r.ok)throw Error('تنظیمات اتصال دریافت نشد.');const c=await r.json();if(!c.supabaseUrl||!c.supabaseKey)throw Error('تنظیمات عمومی Supabase کامل نیست.');sb=window.supabase.createClient(c.supabaseUrl,c.supabaseKey)}
+sendForm.addEventListener('submit',async e=>{e.preventDefault();const btn=$('sendBtn');phone=normalize(phoneInput.value);if(!phone){note('شماره را به شکل 09123456789 وارد کن.','err');return}btn.disabled=true;btn.textContent='در حال ارسال…';try{if(!sb)await setup();const r=await sb.auth.signInWithOtp({phone,options:{shouldCreateUser:true}});if(r.error)throw r.error;sendForm.style.display='none';verifyForm.style.display='block';note('درخواست ارسال کد ثبت شد. پیامک را بررسی کن. اگر نرسید، فعلاً چند بار پشت سر هم درخواست نده.','ok')}catch(err){note(err.message||'ارسال کد انجام نشد.','err')}finally{btn.disabled=false;btn.textContent='ارسال کد تأیید'}});
+verifyForm.addEventListener('submit',async e=>{e.preventDefault();const btn=$('verifyBtn'),token=otpInput.value.trim();if(!/^\\d{6}$/.test(token)){note('کد باید ۶ رقم باشد.','err');return}btn.disabled=true;btn.textContent='در حال بررسی…';try{const r=await sb.auth.verifyOtp({phone,token,type:'sms'});if(r.error)throw r.error;note('شماره موبایل با موفقیت تأیید شد. آزمایش ورود موفق بود.','ok')}catch(err){note(err.message||'کد تأیید نشد.','err')}finally{btn.disabled=false;btn.textContent='تأیید کد'}});
+})();
+</script></body></html>
