@@ -3,6 +3,86 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname.endsWith("/") && url.pathname !== "/" ? url.pathname.slice(0, -1) : url.pathname;
 
+    // Supabase Send SMS Hook -> Arianet OTP. Phone auth stays inactive until hook secrets are configured and tested.
+    if (path === "/api/auth/send-sms") {
+      if (request.method !== "POST") {
+        return new Response("Method Not Allowed", { status: 405, headers: { "Allow": "POST" } });
+      }
+
+      try {
+        const hookSecret = env.SUPABASE_SEND_SMS_HOOK_SECRET || "";
+        const arianetToken = env.ARIANET_API_TOKEN || "";
+        if (!hookSecret.startsWith("v1,whsec_") || !arianetToken) {
+          return new Response("SMS hook is not configured", { status: 503 });
+        }
+
+        const rawBody = await request.text();
+        const webhookId = request.headers.get("webhook-id") || "";
+        const webhookTimestamp = request.headers.get("webhook-timestamp") || "";
+        const webhookSignature = request.headers.get("webhook-signature") || "";
+        const timestampNumber = Number(webhookTimestamp);
+        if (!webhookId || !webhookSignature || !Number.isFinite(timestampNumber) ||
+            Math.abs(Date.now() / 1000 - timestampNumber) > 300) {
+          return new Response("Invalid webhook", { status: 401 });
+        }
+
+        const secretBytes = Uint8Array.from(
+          atob(hookSecret.slice("v1,whsec_".length)),
+          (char) => char.charCodeAt(0)
+        );
+        const signingKey = await crypto.subtle.importKey(
+          "raw", secretBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+        );
+        const signedContent = new TextEncoder().encode(
+          webhookId + "." + webhookTimestamp + "." + rawBody
+        );
+        const signatureBytes = new Uint8Array(
+          await crypto.subtle.sign("HMAC", signingKey, signedContent)
+        );
+        let binarySignature = "";
+        for (const byte of signatureBytes) binarySignature += String.fromCharCode(byte);
+        const expectedSignature = btoa(binarySignature);
+        const signatures = webhookSignature.split(" ").map((part) => part.split(","));
+        const validSignature = signatures.some(([version, value]) => {
+          if (version !== "v1" || !value || value.length !== expectedSignature.length) return false;
+          let mismatch = 0;
+          for (let i = 0; i < value.length; i++) mismatch |= value.charCodeAt(i) ^ expectedSignature.charCodeAt(i);
+          return mismatch === 0;
+        });
+        if (!validSignature) return new Response("Invalid webhook signature", { status: 401 });
+
+        const event = JSON.parse(rawBody);
+        const phone = String(event?.user?.phone || "");
+        const otp = String(event?.sms?.otp || "");
+        let receptor = phone;
+        if (/^\\+989\\d{9}$/.test(phone)) receptor = "0" + phone.slice(3);
+        else if (/^989\\d{9}$/.test(phone)) receptor = "0" + phone.slice(2);
+        if (!/^09\\d{9}$/.test(receptor) || !/^\\d{4,10}$/.test(otp)) {
+          return new Response("Invalid SMS event", { status: 400 });
+        }
+
+        const smsResponse = await fetch("https://api.ariaservice.net/sms/v1/verify/lookup", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + arianetToken,
+            "Content-Type": "application/json",
+            "Idempotency-Key": webhookId
+          },
+          body: JSON.stringify({
+            receptor,
+            template: "KHALIJA_LOGIN_OTP",
+            tokens: { code: otp }
+          })
+        });
+        if (!smsResponse.ok) {
+          return new Response("SMS provider rejected the request", { status: 502 });
+        }
+        return new Response(null, { status: 200 });
+      } catch {
+        return new Response("SMS hook failed", { status: 500 });
+      }
+    }
+
     // پیش‌نمایش عمومیِ بدون ایندکس خالی‌جا؛ صفحه اصلی و حالت تعمیر را تغییر نمی‌دهد.
     if (path === "/khalija-preview.html") {
       const preview = await env.ASSETS.fetch(new Request(new URL("/khalija-preview.html", url), request));
