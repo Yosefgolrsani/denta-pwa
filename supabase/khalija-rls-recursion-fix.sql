@@ -34,7 +34,7 @@ $$;
 
 revoke all on function public.khalija_is_business_member(uuid) from public;
 revoke all on function public.khalija_is_business_owner(uuid) from public;
-grant execute on function public.khalija_is_business_member(uuid) to authenticated;
+grant execute on function public.khalija_is_business_member(uuid) to anon, authenticated;
 grant execute on function public.khalija_is_business_owner(uuid) to authenticated;
 
 -- Replace only the policies involved in the circular lookup.
