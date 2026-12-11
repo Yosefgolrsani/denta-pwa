@@ -1,4 +1,4 @@
-const CACHE = "denta-pwa-v11";
+const CACHE = "denta-pwa-v10";
 
 const FILES = [
   "./",
@@ -6,13 +6,7 @@ const FILES = [
   "./home.html",
   "./style.css",
   "./manifest.webmanifest",
-  "/file_0000000054008207a7910f46138db9a2.png?v=1",
-  "./khalija-customer.html",
-  "./khalija-manager-login.html",
-  "./khalija-business-register.html",
-  "./khalija-business-panel.html",
-  "./khalija-manifest.webmanifest",
-  "./khalija-icon.svg"
+  "/file_0000000054008207a7910f46138db9a2.png?v=1"
 ];
 
 self.addEventListener("install", event => {
@@ -47,7 +41,7 @@ self.addEventListener("fetch", event => {
   // صفحات HTML همیشه مستقیم از سرور دریافت شوند؛
   // پاسخ صفحات ناوبری در Cache Storage ذخیره نشود تا حلقه هدایت ایجاد نشود.
   if (request.mode === "navigate" || url.pathname === "/index.html") {
-    event.respondWith(fetch(request, { cache: "no-store" }).catch(() => caches.match(request).then(cached => cached || new Response("برای استفاده از این صفحه دوباره به اینترنت وصل شو.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } }))));
+    event.respondWith(fetch(request, { cache: "no-store" }));
     return;
   }
 
