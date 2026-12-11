@@ -19,7 +19,7 @@ update public.khalija_availability a
 set capacity_booked = coalesce(c.active_count,0),
     status = case
       when coalesce(c.active_count,0) >= a.capacity_total then 'booked'
-      when a.status = 'booked' and coalesce(c.active_count,0) < a.capacity_total then 'open'
+      when coalesce(c.active_count,0) > 0 and coalesce(c.active_count,0) < a.capacity_total then 'open'
       else a.status
     end
 from (select a2.id, coalesce(ac.active_count,0) as active_count
