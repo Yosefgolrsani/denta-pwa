@@ -113,7 +113,7 @@ async function init(){
 async function loadSlots(){
  showMessage('در حال دریافت ظرفیت‌های آزاد…');
  const now=new Date().toISOString();
- const result=await sb.from('khalija_availability').select('id,starts_at,ends_at,price_amount,note,business:khalija_businesses!inner(id,name,province,city,neighborhood,status,category:khalija_categories(name_fa,slug)),service:khalija_services!inner(id,title,duration_minutes,price_amount,price_unit,is_active)').eq('status','open').gt('starts_at',now).eq('business.status','approved').eq('service.is_active',true).order('starts_at',{ascending:true}).limit(150);
+ const result=await sb.from('khalija_availability').select('id,starts_at,ends_at,price_amount,note,capacity_remaining,capacity_total,business:khalija_businesses!inner(id,name,province,city,neighborhood,status,category:khalija_categories(name_fa,slug)),service:khalija_services!inner(id,title,duration_minutes,price_amount,price_unit,is_active)').eq('status','open').gt('starts_at',now).eq('business.status','approved').eq('service.is_active',true).order('starts_at',{ascending:true}).limit(150);
  if(result.error)throw result.error;
  allSlots=result.data||[];
  showMessage(allSlots.length?'ظرفیت‌های آزاد کسب‌وکارهای تأییدشده نمایش داده می‌شوند.':'هنوز ظرفیت آزاد عمومی ثبت نشده است. با تأیید کسب‌وکارها و انتشار ظرفیت‌ها، اینجا نمایش داده می‌شوند.');
