@@ -1,8 +1,8 @@
 /* Khalija privacy-conscious page analytics. Tracking starts only after visitor consent. */
 (function () {
   'use strict';
-  if (window.__dentaAnalyticsLoaded) return;
-  window.__dentaAnalyticsLoaded = true;
+  if (window.__khalijaAnalyticsLoaded) return;
+  window.__khalijaAnalyticsLoaded = true;
   if (/^\/(super-admin|index\.html)(\/|$)/.test(location.pathname)) return;
 
   const CONSENT_KEY = 'khalija_analytics_consent_v1';
@@ -51,7 +51,7 @@
       const client = window.supabase.createClient(config.supabaseUrl, config.supabaseKey, {
         auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
       });
-      await client.rpc('denta_track_page_view', {
+      await client.rpc('khalija_track_page_view', {
         p_visitor_id: visitorId,
         p_page_path: location.pathname.slice(0, 180),
         p_device_type: deviceType()
