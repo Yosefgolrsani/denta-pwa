@@ -37,21 +37,11 @@
 
 ### Service slots
 
-Within one D1 transactional batch:
-1. Conditionally increment `kh_availability.reserved_count` only when the slot is open, future-dated, and `reserved_count + requested_quantity <= capacity`.
-2. Verify exactly one row was updated.
-3. Insert the booking with a unique idempotency key.
-4. If any step fails, the transaction must roll back. Never report success based only on a browser-side availability check.
+The SQLite schema installs triggers that atomically validate capacity and maintain `reserved_count` whenever a booking is inserted, changed, or deleted. The Worker must still use an atomic D1 operation/batch, check the result, and handle the explicit `SERVICE_CAPACITY_UNAVAILABLE` error. Do not manually increment the counter in application code. Pending and confirmed bookings consume capacity; cancellation/rejection/expiry releases it exactly once by changing status. Never report success based only on a browser-side availability check.
 
 ### Lodging
 
-Within one D1 transactional batch, insert only if:
-- the unit and business are active/approved;
-- the requested dates are valid and check-out is after check-in;
-- guest and unit counts are within limits; and
-- no overlapping active booking exists for that unit, accounting for unexpired temporary holds.
-
-Overlap condition: existing `check_in < requested_check_out AND check_out > requested_check_in`. For units with quantity greater than one, implement inventory allocation explicitly (for example, per-unit inventory rows) rather than assuming a single row can safely represent multiple identical rooms.
+SQLite triggers check lodging inventory on insert and relevant updates, summing overlapping active reservations against the unit's declared quantity. Overlap condition: existing `check_in < requested_check_out AND check_out > requested_check_in`. Confirmed bookings consume inventory; pending bookings consume inventory only while their hold is unexpired. The Worker must validate dates and counts, use an atomic D1 write, and handle `LODGING_CAPACITY_UNAVAILABLE`.
 
 ### Cancellation and expiry
 
