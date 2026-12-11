@@ -160,3 +160,20 @@ jobs:
           assert "customer_name" not in staff_branch.split("const q=await sb.from('khalija_bookings')",1)[0]
           print("Staff booking privacy checks OK")
           PY
+
+      - name: Ensure Khalija RLS helpers use a locked search path
+        run: |
+          python - <<'PY'
+          import pathlib
+          sql = pathlib.Path("supabase/khalija-rls-recursion-fix.sql").read_text(encoding="utf-8").lower()
+          assert "set search_path = ''" in sql
+          assert "set search_path = public, auth" not in sql
+          for name in ("khalija_is_business_member", "khalija_is_business_owner"):
+              start = sql.index("create or replace function public." + name)
+              end = sql.index("$$;", start)
+              body = sql[start:end]
+              assert "security definer" in body
+              assert "public.khalija_business_members" in body or name.endswith("owner")
+              assert "auth.uid()" in body
+          print("RLS helper search_path checks OK")
+          PY
