@@ -355,7 +355,7 @@ begin
   if char_length(trim(coalesce(p_title,''))) not between 2 and 120
      or p_capacity_guests not between 1 and 30
      or p_inventory_total not between 1 and 500
-     or p_nightly_rate < 0 then
+     or p_nightly_rate is null or p_nightly_rate < 0 then
     raise exception 'اطلاعات اتاق معتبر نیست.' using errcode='22023';
   end if;
   insert into public.khalija_lodging_units(business_id,title,unit_type,description,capacity_guests,inventory_total,nightly_rate,amenities,is_active)
@@ -385,7 +385,7 @@ begin
   if auth.uid() is null then
     raise exception 'برای این عملیات باید وارد حساب مدیر شوی.' using errcode='42501';
   end if;
-  if p_status not in ('confirmed','cancelled') then
+  if p_status is null or p_status not in ('confirmed','cancelled') then
     raise exception 'وضعیت درخواستی معتبر نیست.' using errcode='22023';
   end if;
 
