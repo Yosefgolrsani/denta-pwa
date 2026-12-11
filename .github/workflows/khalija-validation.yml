@@ -1,0 +1,71 @@
+name: Khalija validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'khalija-*.html'
+      - 'khalija-*.svg'
+      - 'khalija-*.webmanifest'
+      - 'sw.js'
+      - 'worker.js'
+      - 'supabase/khalija-*.sql'
+      - '.github/workflows/khalija-validation.yml'
+  push:
+    branches: ['khalija/**']
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check inline JavaScript in Khalija pages
+        shell: bash
+        run: |
+          python - <<'PY'
+          import pathlib, re, subprocess, tempfile
+          pages = [
+              "khalija-admin.html",
+              "khalija-business-panel.html",
+              "khalija-business-register.html",
+              "khalija-customer.html",
+              "khalija-manager-login.html",
+              "khalija-preview.html",
+          ]
+          for page in pages:
+              source = pathlib.Path(page).read_text(encoding="utf-8")
+              for index, match in enumerate(re.finditer(r"<script\\b[^>]*>([\\s\\S]*?)</script>", source, re.I), 1):
+                  code = match.group(1).strip()
+                  if not code:
+                      continue
+                  with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as tmp:
+                      tmp.write(code)
+                      tmp.flush()
+                      subprocess.run(["node", "--check", tmp.name], check=True)
+              print(f"JavaScript OK: {page}")
+          PY
+      - name: Check worker JavaScript
+        run: |
+          node --check sw.js
+          node --input-type=module --check < worker.js
+      - name: Validate manifest and mascot SVG
+        run: |
+          python - <<'PY'
+          import json, xml.etree.ElementTree as ET
+          with open("khalija-manifest.webmanifest", encoding="utf-8") as f:
+              manifest=json.load(f)
+          assert manifest["start_url"] == "/khalija-customer.html"
+          assert any(icon["src"] == "/khalija-icon.svg" for icon in manifest["icons"])
+          ET.parse("khalija-icon.svg")
+          print("Manifest and SVG OK")
+          PY
+      - name: Ensure migrations do not disable RLS
+        run: |
+          if grep -RniE 'disable row level security|no force row level security' supabase/khalija-*-phase-*.sql supabase/khalija-admin-completion-*.sql; then
+            echo "RLS disable statement found"
+            exit 1
+          fi
+          echo "No RLS disable statements found"
