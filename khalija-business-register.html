@@ -45,6 +45,7 @@
  const $=id=>document.getElementById(id),form=$('businessForm'),result=$('result');
  function show(text,type){result.style.display='block';result.style.background=type==='error'?'#faecea':'#edf7f1';result.style.color=type==='error'?'#9e4038':'#286347';result.textContent=text;result.scrollIntoView({behavior:'smooth',block:'nearest'});}
  let sb,user,localPhone='';
+ const autoOptions=$('autoServiceOptions');$('category').addEventListener('change',()=>{const isAuto=$('category').value==='auto-services';autoOptions.style.display=isAuto?'flex':'none';});
  try{
   const cfgRes=await fetch('/api/khalija-config',{cache:'no-store'});if(!cfgRes.ok)throw new Error('تنظیمات اتصال دریافت نشد.');
   const cfg=await cfgRes.json();if(!cfg.supabaseUrl||!cfg.supabaseKey)throw new Error('تنظیمات Supabase کامل نیست.');
@@ -56,7 +57,6 @@
   localPhone=user.phone.startsWith('+98')?'0'+user.phone.slice(3):user.phone;
   $('phone').value=localPhone;
  }catch(err){show(err.message||'اتصال به سامانه برقرار نشد.','error');return;}
- const autoOptions=$('autoServiceOptions');$('category').addEventListener('change',()=>{const isAuto=$('category').value==='auto-services';autoOptions.style.display=isAuto?'flex':'none';});
   form.addEventListener('submit',async e=>{
   e.preventDefault();if(!form.reportValidity())return;
   const btn=form.querySelector('button[type="submit"]');btn.disabled=true;btn.textContent='در حال ثبت اطلاعات…';
