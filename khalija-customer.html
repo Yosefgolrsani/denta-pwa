@@ -173,7 +173,7 @@ function showBackendUnavailable(error){
  $('results').innerHTML='<div class="empty"><strong>نسخه آزمایشی</strong><br>نمایش و بررسی ظاهری صفحه و نقشه امکان‌پذیر است؛ جستجو و رزرو واقعی پس از راه‌اندازی اتصال مستقل خالی‌جا فعال می‌شود.</div>';
  $('stayMessage').textContent='جستجوی اقامتگاه در این نسخه آزمایشی غیرفعال است؛ اتصال مستقل خالی‌جا هنوز آماده نیست.';
  $('stayResults').innerHTML='<div class="empty">اطلاعات واقعی اقامتگاه‌ها پس از اتصال پایگاه داده نمایش داده می‌شود.</div>';
- $('serviceMapMessage').textContent='نقشه آماده بررسی ظاهری است؛ تا دریافت اطلاعات واقعی، نشانگری نمایش داده نمی‌شود.';
+ if(ensureServiceMap())$('serviceMapMessage').textContent='نقشه پایه آماده بررسی ظاهری است؛ تا دریافت اطلاعات واقعی، نشانگری نمایش داده نمی‌شود.';
  $('searchForm').querySelectorAll('input,select,button').forEach(el=>el.disabled=true);
  $('stayForm').querySelectorAll('input,button').forEach(el=>el.disabled=true);
  $('locateMe').disabled=true;
