@@ -43,6 +43,8 @@ button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 15px
 #bookingError{display:none;background:#faecea;color:var(--red);padding:10px;border-radius:10px;font-size:11px;margin:8px 0}
 footer{text-align:center;color:#9aa2ad;font-size:10px;padding:22px}
 @media(max-width:700px){.filters{grid-template-columns:1fr 1fr}.filters .wide{grid-column:1/-1}.filters button{width:100%}#results{grid-template-columns:1fr}.hero{padding:20px 17px}.hero h1{font-size:20px}}
+@import url("https://unpkg.com/leaflet@1.9.4/dist/leaflet.css");
+#stayMap{height:340px;border-radius:14px;z-index:1}.stay-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}.stay-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stay-result{border:1px solid var(--l);border-radius:12px;padding:12px;margin:8px 0;background:#fff}.stay-result h3{font-size:14px;margin:0;color:var(--n)}.stay-result small{color:var(--m)}.stay-result strong{color:var(--green)}@media(max-width:700px){.stay-grid{grid-template-columns:1fr}#stayMap{height:290px}}
 </style>
 </head>
 <body>
@@ -59,7 +61,7 @@ footer{text-align:center;color:#9aa2ad;font-size:10px;padding:22px}
 </form>
 <div id="message" role="status">در حال دریافت ظرفیت‌های آزاد…</div>
 </section>
-<section id="results" aria-live="polite"></section>
+<section class="card" id="staySearch"><h2 style="font-size:17px;color:var(--n);margin:0 0 5px">اقامتگاه و اتاق خالی در مقصد</h2><p class="muted">شهر مقصد و تاریخ سفر را وارد کن؛ فقط اتاق‌های دارای موجودی واقعی نمایش داده می‌شوند.</p><form id="stayForm" class="stay-controls"><div><label for="stayCity">شهر مقصد</label><input id="stayCity" required maxlength="60" placeholder="مثلاً مشهد یا رامسر"></div><div><label for="stayGuests">تعداد مهمان</label><input id="stayGuests" type="number" min="1" max="30" value="2" required></div><div><label for="stayIn">تاریخ ورود</label><input id="stayIn" type="date" required></div><div><label for="stayOut">تاریخ خروج</label><input id="stayOut" type="date" required></div><button class="gold" type="submit" style="grid-column:1/-1">جستجوی اتاق‌های خالی روی نقشه</button></form><div id="stayMessage" class="muted" role="status" style="margin:10px 0">برای شروع، شهر مقصد و تاریخ سفر را وارد کن.</div><div class="stay-grid"><div id="stayResults" aria-live="polite"><div class="empty">نتایج اقامتگاه‌ها اینجا نمایش داده می‌شود.</div></div><div><div id="stayMap" aria-label="نقشه اقامتگاه‌های دارای ظرفیت"></div><div class="muted" style="margin-top:5px">نشانگرها فقط برای اقامتگاه‌هایی نمایش داده می‌شوند که مدیر، مختصات واقعی آن‌ها را ثبت کرده باشد.</div></div></div></section><section id="results" aria-live="polite"></section>
 </main>
 <footer>خالی‌جا · هر ظرفیت خالی، یک فرصت تازه!</footer>
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -74,7 +76,7 @@ footer{text-align:center;color:#9aa2ad;font-size:10px;padding:22px}
 <div class="actions" style="margin-top:12px"><button class="gold" type="submit" id="submitBooking">ثبت درخواست رزرو</button><button class="secondary" type="button" id="cancelBooking">انصراف</button></div>
 </form>
 </div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -140,6 +142,12 @@ $('bookingForm').addEventListener('submit',async e=>{
   allSlots=allSlots.filter(s=>s.id!==selectedSlot.id);render();
  }catch(error){err.textContent=error.message||'ثبت رزرو انجام نشد. دوباره تلاش کن.';err.style.display='block';btn.disabled=false;btn.textContent='ثبت درخواست رزرو'}
 });
+
+function initStayDates(){const d=new Date();const local=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);const n=new Date(d.getTime()+86400000);const next=new Date(n.getTime()-n.getTimezoneOffset()*60000).toISOString().slice(0,10);$('stayIn').value=local;$('stayOut').value=next;$('stayIn').min=local;$('stayOut').min=next}
+let stayMap=null,stayLayer=null;
+function ensureStayMap(){if(!window.L){$('stayMap').innerHTML='<div class="empty">نقشه بارگذاری نشد؛ اتصال اینترنت را بررسی کن.</div>';return false}if(!stayMap){stayMap=L.map('stayMap').setView([32.4,53.7],5);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(stayMap);stayLayer=L.layerGroup().addTo(stayMap)}return true}
+$('stayForm').addEventListener('submit',async ev=>{ev.preventDefault();const msg=$('stayMessage'),box=$('stayResults'),btn=$('stayForm').querySelector('button[type=submit');btn.disabled=true;msg.textContent='در حال بررسی موجودی اتاق‌ها…';box.innerHTML='<div class="empty">در حال جستجو…</div>';try{const city=$('stayCity').value.trim(),ci=$('stayIn').value,co=$('stayOut').value,guests=Number($('stayGuests').value);if(!city)throw Error('شهر مقصد را وارد کن.');if(!ci||!co||co<=ci)throw Error('تاریخ خروج باید بعد از تاریخ ورود باشد.');if(!Number.isInteger(guests)||guests<1||guests>30)throw Error('تعداد مهمان معتبر نیست.');const r=await sb.rpc('khalija_search_lodging',{p_city:city,p_check_in:ci,p_check_out:co,p_guests:guests});if(r.error)throw r.error;const rows=r.data||[];if(!rows.length){box.innerHTML='<div class="empty">برای این شهر و بازه زمانی، اتاق دارای ظرفیت ثبت‌شده پیدا نشد.</div>';msg.textContent='نتیجه‌ای با موجودی واقعی پیدا نشد. شهر یا تاریخ دیگری را امتحان کن.';if(ensureStayMap())stayLayer.clearLayers();return}box.innerHTML=rows.map(x=>'<article class="stay-result"><h3>'+esc(x.business_name)+' · '+esc(x.unit_title)+'</h3><small>'+esc([x.province,x.city,x.neighborhood].filter(Boolean).join(' · '))+'</small><div class="muted">'+esc(x.unit_type||'اقامتگاه')+' · ظرفیت هر واحد '+esc(x.capacity_guests)+' نفر · موجودی '+esc(x.inventory_remaining)+' واحد</div><div class="muted">'+esc(x.description||'')+'</div><strong>'+Number(x.nightly_rate).toLocaleString('fa-IR')+' تومان / هر شب</strong>'+(x.address?'<div class="muted">'+esc(x.address)+'</div>':'')+'</article>').join('');msg.textContent=rows.length.toLocaleString('fa-IR')+' گزینه دارای ظرفیت در '+city+' پیدا شد. درخواست رزرو آنلاین در مرحله بعد تکمیل می‌شود.';if(ensureStayMap()){stayLayer.clearLayers();const bounds=[];rows.forEach(x=>{if(Number.isFinite(Number(x.location_lat))&&Number.isFinite(Number(x.location_lng))&&x.location_lat!==null&&x.location_lng!==null){const p=[Number(x.location_lat),Number(x.location_lng)];bounds.push(p);L.marker(p).bindPopup('<strong>'+esc(x.business_name)+'</strong><br>'+esc(x.unit_title)+'<br>'+Number(x.nightly_rate).toLocaleString('fa-IR')+' تومان / شب').addTo(stayLayer)}});if(bounds.length)stayMap.fitBounds(bounds,{padding:[20,20],maxZoom:13});else stayMap.setView([32.4,53.7],5)}}catch(err){msg.textContent='جستجوی اقامتگاه انجام نشد: '+(err.message||'خطای نامشخص');box.innerHTML='<div class="empty">امکان دریافت اطلاعات وجود ندارد.</div>'}finally{btn.disabled=false}});
+initStayDates();
 init().catch(error=>{showMessage('خطا در دریافت اطلاعات: '+(error.message||'خطای نامشخص'));$('results').innerHTML='<div class="empty">امکان بارگذاری ظرفیت‌ها وجود ندارد. کمی بعد دوباره تلاش کن.</div>'});
 })();
 </script>
