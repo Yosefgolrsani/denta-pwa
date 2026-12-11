@@ -314,6 +314,26 @@ export default {
       return Response.json({ ok: true, app: "Khalija Denta", status: "running" });
     }
 
+    // Khalija uses dedicated credentials only; never fall back to the shared Denta Supabase project.
+    if (path === "/api/khalija-config") {
+      const supabaseKey = env.KHALIJA_SUPABASE_PUBLISHABLE_KEY || env.KHALIJA_SUPABASE_ANON_KEY;
+      if (!env.KHALIJA_SUPABASE_URL || !supabaseKey) {
+        return new Response(JSON.stringify({ error: "Khalija backend is not configured yet." }), {
+          status: 503,
+          headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+        });
+      }
+      return Response.json({
+        supabaseUrl: env.KHALIJA_SUPABASE_URL,
+        supabaseKey
+      }, {
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store"
+        }
+      });
+    }
+
     if (path === "/api/config") {
       const supabaseKey = env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY;
       return Response.json({
