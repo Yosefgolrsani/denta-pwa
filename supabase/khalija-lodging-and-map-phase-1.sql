@@ -162,15 +162,26 @@ as $$
   from public.khalija_lodging_units u
   join public.khalija_businesses b on b.id = u.business_id
   cross join lateral (
-    select coalesce(sum(lb.quantity), 0)::integer as reserved
-    from public.khalija_lodging_bookings lb
-    where lb.unit_id = u.id
-      and lb.check_in < p_check_out
-      and lb.check_out > p_check_in
-      and (
-        lb.status = 'confirmed'
-        or (lb.status = 'pending' and lb.hold_expires_at > now())
-      )
+    -- Use the peak occupied inventory on any single night, not the sum
+    -- of every booking that overlaps the whole stay.
+    select coalesce(max(daily.reserved), 0)::integer as reserved
+    from (
+      select nights.stay_date, coalesce(sum(lb.quantity), 0)::integer as reserved
+      from generate_series(
+        p_check_in::timestamp,
+        (p_check_out - 1)::timestamp,
+        interval '1 day'
+      ) as nights(stay_date)
+      left join public.khalija_lodging_bookings lb
+        on lb.unit_id = u.id
+       and lb.check_in <= nights.stay_date::date
+       and lb.check_out > nights.stay_date::date
+       and (
+         lb.status = 'confirmed'
+         or (lb.status = 'pending' and lb.hold_expires_at > now())
+       )
+      group by nights.stay_date
+    ) daily
   ) occupied
   where b.status = 'approved'
     and u.is_active = true
@@ -178,7 +189,7 @@ as $$
     and p_check_in >= current_date
     and p_check_out > p_check_in
     and p_guests between 1 and 500
-    and u.capacity_guests >= p_guests
+    and u.capacity_guests * (u.inventory_total - occupied.reserved) >= p_guests
     and u.inventory_total > occupied.reserved
   order by u.nightly_rate asc, b.name asc;
 $$;
@@ -244,15 +255,25 @@ begin
     raise exception 'ظرفیت تعداد مهمانان از تعداد اتاق انتخابی بیشتر است.' using errcode='22023';
   end if;
 
-  select coalesce(sum(lb.quantity),0)::integer into v_reserved
-  from public.khalija_lodging_bookings lb
-  where lb.unit_id = v_unit.id
-    and lb.check_in < p_check_out
-    and lb.check_out > p_check_in
-    and (
-      lb.status = 'confirmed'
-      or (lb.status = 'pending' and lb.hold_expires_at > now())
-    );
+  -- The busiest individual night determines whether this stay fits.
+  select coalesce(max(daily.reserved),0)::integer into v_reserved
+  from (
+    select nights.stay_date, coalesce(sum(lb.quantity),0)::integer as reserved
+    from generate_series(
+      p_check_in::timestamp,
+      (p_check_out - 1)::timestamp,
+      interval '1 day'
+    ) as nights(stay_date)
+    left join public.khalija_lodging_bookings lb
+      on lb.unit_id = v_unit.id
+     and lb.check_in <= nights.stay_date::date
+     and lb.check_out > nights.stay_date::date
+     and (
+       lb.status = 'confirmed'
+       or (lb.status = 'pending' and lb.hold_expires_at > now())
+     )
+    group by nights.stay_date
+  ) daily;
 
   if v_reserved + p_quantity > v_unit.inventory_total then
     raise exception 'برای تمام شب‌های انتخاب‌شده ظرفیت کافی باقی نمانده است.' using errcode='55000';
@@ -396,16 +417,26 @@ begin
     where id=v_booking.unit_id
     for update;
 
-    select coalesce(sum(lb.quantity),0)::integer into v_reserved
-    from public.khalija_lodging_bookings lb
-    where lb.unit_id=v_booking.unit_id
-      and lb.id<>v_booking.id
-      and lb.check_in < v_booking.check_out
-      and lb.check_out > v_booking.check_in
-      and (
-        lb.status='confirmed'
-        or (lb.status='pending' and lb.hold_expires_at > now())
-      );
+    -- Recheck peak occupied inventory night by night before confirmation.
+    select coalesce(max(daily.reserved),0)::integer into v_reserved
+    from (
+      select nights.stay_date, coalesce(sum(lb.quantity),0)::integer as reserved
+      from generate_series(
+        v_booking.check_in::timestamp,
+        (v_booking.check_out - 1)::timestamp,
+        interval '1 day'
+      ) as nights(stay_date)
+      left join public.khalija_lodging_bookings lb
+        on lb.unit_id=v_booking.unit_id
+       and lb.id<>v_booking.id
+       and lb.check_in <= nights.stay_date::date
+       and lb.check_out > nights.stay_date::date
+       and (
+         lb.status='confirmed'
+         or (lb.status='pending' and lb.hold_expires_at > now())
+       )
+      group by nights.stay_date
+    ) daily;
 
     if v_reserved + v_booking.quantity > v_unit.inventory_total then
       raise exception 'موجودی این واحد دیگر برای تأیید کافی نیست.' using errcode='55000';
