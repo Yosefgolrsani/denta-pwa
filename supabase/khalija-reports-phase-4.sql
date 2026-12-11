@@ -17,6 +17,25 @@ create table if not exists public.khalija_reports (
 );
 create index if not exists khalija_reports_status_created_idx
   on public.khalija_reports(status,created_at desc);
+
+create or replace function public.khalija_admin_dashboard_summary()
+returns jsonb
+language plpgsql stable security definer set search_path = ''
+as $
+begin
+  if not public.khalija_is_admin() then raise exception 'اجازه دسترسی ندارید'; end if;
+  return jsonb_build_object(
+    'business_total',(select count(*) from public.khalija_businesses),
+    'booking_total',(select count(*) from public.khalija_bookings),
+    'booking_pending',(select count(*) from public.khalija_bookings where status='pending'),
+    'capacity_open',(select count(*) from public.khalija_availability where status='open' and starts_at>now()),
+    'reports_pending',(select count(*) from public.khalija_reports where status='pending')
+  );
+end;
+$;
+revoke all on function public.khalija_admin_dashboard_summary() from public,anon;
+grant execute on function public.khalija_admin_dashboard_summary() to authenticated;
+
 alter table public.khalija_reports enable row level security;
 revoke all on public.khalija_reports from anon,authenticated;
 grant select,insert,update on public.khalija_reports to postgres,service_role;
