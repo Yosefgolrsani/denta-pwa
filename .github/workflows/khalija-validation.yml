@@ -33,6 +33,7 @@ jobs:
               "khalija-business-register.html",
               "khalija-customer.html",
               "khalija-manager-login.html",
+              "khalija-sms-test.html",
               "khalija-preview.html",
           ]
           for page in pages:
@@ -62,6 +63,29 @@ jobs:
           ET.parse("khalija-icon.svg")
           print("Manifest and SVG OK")
           PY
+      - name: Keep Khalija isolated from shared Denta database
+        run: |
+          python - <<'PY'
+          import pathlib
+          pages = [
+              "khalija-admin.html",
+              "khalija-business-panel.html",
+              "khalija-business-register.html",
+              "khalija-customer.html",
+              "khalija-manager-login.html",
+              "khalija-sms-test.html",
+          ]
+          for page in pages:
+              source = pathlib.Path(page).read_text(encoding="utf-8")
+              assert "/api/khalija-config" in source, f"{page} must use Khalija-only config"
+              assert "/api/config" not in source, f"{page} must not use shared Denta config"
+          worker = pathlib.Path("worker.js").read_text(encoding="utf-8")
+          assert 'path === "/api/khalija-config"' in worker
+          assert "KHALIJA_SUPABASE_URL" in worker
+          assert "KHALIJA_SUPABASE_PUBLISHABLE_KEY" in worker
+          print("Khalija backend isolation OK")
+          PY
+
       - name: Ensure migrations do not disable RLS
         run: |
           if grep -RniE 'disable row level security|no force row level security' supabase/khalija-*.sql; then
