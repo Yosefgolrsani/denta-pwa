@@ -108,3 +108,20 @@ jobs:
               parse_sql(path.read_text(encoding="utf-8"))
               print(f"SQL syntax OK: {path}")
           PY
+
+      - name: Ensure Khalija PWA never caches private pages or API data
+        run: |
+          python - <<'PY'
+          import pathlib
+          sw = pathlib.Path("khalija-sw.js").read_text(encoding="utf-8")
+          assert 'const CACHE_NAME = "khalija-public-static-v2"' in sw
+          assert '"/khalija-admin.html"' not in sw
+          assert '"/khalija-business-panel.html"' not in sw
+          assert '"/khalija-customer.html"' not in sw
+          assert '"/khalija-manager-login.html"' not in sw
+          assert 'request.mode === "navigate"' in sw
+          assert 'fetch(request, { cache: "no-store" })' in sw
+          assert 'PUBLIC_STATIC_SET.has(url.pathname)' in sw
+          assert 'url.pathname.startsWith("/khalija-")' not in sw
+          print("PWA private-page and API cache isolation OK")
+          PY
