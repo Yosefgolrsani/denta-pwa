@@ -171,6 +171,6 @@ init().catch(error=>{showMessage('خطا در دریافت اطلاعات: '+(er
 let khalijaInstallPrompt=null;
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();khalijaInstallPrompt=event;const b=document.getElementById('installApp');if(b)b.style.display='inline-block'});
 document.getElementById('installApp')?.addEventListener('click',async()=>{if(!khalijaInstallPrompt){alert('اگر گزینه نصب نمایش داده نمی‌شود، از منوی مرورگر گزینه «افزودن به صفحه اصلی» را انتخاب کن.');return}khalijaInstallPrompt.prompt();await khalijaInstallPrompt.userChoice;khalijaInstallPrompt=null;document.getElementById('installApp').style.display='none'});
-// Service worker registration is intentionally deferred: /sw.js belongs to the Denta app and has origin-wide scope.
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/khalija-sw.js',{scope:'/khalija-'}).catch(()=>{}))}
 </script>
 </body></html>
