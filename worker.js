@@ -21,10 +21,43 @@ export default {
           return new Response("SMS hook is not configured", { status: 503 });
         }
 
-        const rawBody = await request.text();
+        const contentType = request.headers.get("content-type") || "";
+        const contentLength = Number(request.headers.get("content-length") || "0");
+        if (!contentType.toLowerCase().includes("application/json")) {
+          return new Response("Unsupported Media Type", { status: 415 });
+        }
+        if (Number.isFinite(contentLength) && contentLength > 32768) {
+          return new Response("Request body too large", { status: 413 });
+        }
+        if (!request.body) {
+          return new Response("Empty request body", { status: 400 });
+        }
+        const reader = request.body.getReader();
+        const chunks = [];
+        let totalBytes = 0;
+        while (true) {
+          const part = await reader.read();
+          if (part.done) break;
+          totalBytes += part.value.byteLength;
+          if (totalBytes > 32768) {
+            await reader.cancel();
+            return new Response("Request body too large", { status: 413 });
+          }
+          chunks.push(part.value);
+        }
+        const bodyBytes = new Uint8Array(totalBytes);
+        let bodyOffset = 0;
+        for (const chunk of chunks) {
+          bodyBytes.set(chunk, bodyOffset);
+          bodyOffset += chunk.byteLength;
+        }
+        const rawBody = new TextDecoder("utf-8", { fatal: true }).decode(bodyBytes);
         const webhookId = request.headers.get("webhook-id") || "";
         const webhookTimestamp = request.headers.get("webhook-timestamp") || "";
         const webhookSignature = request.headers.get("webhook-signature") || "";
+        if (webhookId.length > 200 || webhookSignature.length > 4096) {
+          return new Response("Invalid webhook headers", { status: 400 });
+        }
         const timestampNumber = Number(webhookTimestamp);
         if (!webhookId || !webhookSignature || !Number.isFinite(timestampNumber) ||
             Math.abs(Date.now() / 1000 - timestampNumber) > 300) {
