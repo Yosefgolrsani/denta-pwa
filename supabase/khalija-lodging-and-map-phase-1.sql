@@ -236,7 +236,7 @@ begin
   if char_length(trim(coalesce(p_guest_name,''))) < 2 or char_length(trim(p_guest_name)) > 100 then
     raise exception 'نام مسافر باید بین ۲ تا ۱۰۰ نویسه باشد.' using errcode='22023';
   end if;
-  if v_phone !~ '^(09[0-9]{9}|\+989[0-9]{9}|989[0-9]{9})$' then
+  if v_phone !~ '^(09[0-9]{9}|[+]989[0-9]{9}|989[0-9]{9})$' then
     raise exception 'شماره موبایل معتبر ایران را وارد کن.' using errcode='22023';
   end if;
   if char_length(coalesce(p_guest_note,'')) > 1000 then
