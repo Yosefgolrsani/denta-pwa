@@ -21,7 +21,7 @@ create index if not exists khalija_reports_status_created_idx
 create or replace function public.khalija_admin_dashboard_summary()
 returns jsonb
 language plpgsql stable security definer set search_path = ''
-as $
+as $summary$
 begin
   if not public.khalija_is_admin() then raise exception 'اجازه دسترسی ندارید'; end if;
   return jsonb_build_object(
@@ -32,7 +32,7 @@ begin
     'reports_pending',(select count(*) from public.khalija_reports where status='pending')
   );
 end;
-$;
+$summary$;
 revoke all on function public.khalija_admin_dashboard_summary() from public,anon;
 grant execute on function public.khalija_admin_dashboard_summary() to authenticated;
 
