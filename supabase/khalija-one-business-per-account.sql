@@ -18,7 +18,7 @@ CREATE OR REPLACE FUNCTION public.khalija_register_business(
 RETURNS uuid
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, auth, pg_temp
+SET search_path = ''
 AS $$
 DECLARE
   v_user_id uuid := auth.uid();
