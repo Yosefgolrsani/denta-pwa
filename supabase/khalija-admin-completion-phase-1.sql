@@ -72,6 +72,8 @@ returns table (
   starts_at timestamptz,
   ends_at timestamptz,
   price_amount bigint,
+  capacity_total integer,
+  capacity_remaining integer,
   availability_status text,
   note text,
   created_at timestamptz
@@ -87,7 +89,7 @@ begin
   end if;
   return query
     select a.id, a.business_id, b.name, s.title, a.starts_at, a.ends_at,
-           a.price_amount, a.status, a.note, a.created_at
+           a.price_amount, a.capacity_total, a.capacity_remaining, a.status, a.note, a.created_at
     from public.khalija_availability a
     join public.khalija_businesses b on b.id = a.business_id
     left join public.khalija_services s on s.id = a.service_id
