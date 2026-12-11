@@ -282,3 +282,63 @@ grant execute on function public.khalija_create_lodging_booking(uuid,date,date,i
 alter table public.khalija_businesses enable row level security;
 alter table public.khalija_lodging_units enable row level security;
 alter table public.khalija_lodging_bookings enable row level security;
+
+
+-- Owner/manager-only write APIs: no direct public table writes are granted.
+create or replace function public.khalija_owner_set_location(
+  p_business_id uuid, p_lat double precision, p_lng double precision
+) returns boolean
+language plpgsql security definer
+set search_path = public, auth, pg_temp
+as $$
+begin
+  if auth.uid() is null or not (
+    exists(select 1 from public.khalija_businesses b where b.id=p_business_id and b.owner_user_id=auth.uid())
+    or exists(select 1 from public.khalija_business_members m where m.business_id=p_business_id and m.user_id=auth.uid() and m.role='manager')
+  ) then
+    raise exception 'اجازه تغییر موقعیت این کسب‌وکار را ندارید.' using errcode='42501';
+  end if;
+  if (p_lat is null) <> (p_lng is null)
+     or (p_lat is not null and (p_lat not between -90 and 90 or p_lng not between -180 and 180)) then
+    raise exception 'مختصات واردشده معتبر نیست.' using errcode='22023';
+  end if;
+  update public.khalija_businesses set location_lat=p_lat, location_lng=p_lng where id=p_business_id;
+  return found;
+end;
+$$;
+revoke all on function public.khalija_owner_set_location(uuid,double precision,double precision) from public;
+grant execute on function public.khalija_owner_set_location(uuid,double precision,double precision) to authenticated;
+
+create or replace function public.khalija_owner_save_lodging_unit(
+  p_business_id uuid, p_title text, p_unit_type text, p_description text,
+  p_capacity_guests integer, p_inventory_total integer, p_nightly_rate bigint,
+  p_amenities text[]
+) returns uuid
+language plpgsql security definer
+set search_path = public, auth, pg_temp
+as $$
+declare v_id uuid;
+begin
+  if auth.uid() is null or not (
+    exists(select 1 from public.khalija_businesses b where b.id=p_business_id and b.owner_user_id=auth.uid())
+    or exists(select 1 from public.khalija_business_members m where m.business_id=p_business_id and m.user_id=auth.uid() and m.role='manager')
+  ) then
+    raise exception 'اجازه ثبت اتاق برای این کسب‌وکار را ندارید.' using errcode='42501';
+  end if;
+  if not exists(select 1 from public.khalija_businesses b where b.id=p_business_id and b.status='approved') then
+    raise exception 'ابتدا باید کسب‌وکار تأیید شود.' using errcode='55000';
+  end if;
+  if char_length(trim(coalesce(p_title,''))) not between 2 and 120
+     or p_capacity_guests not between 1 and 30
+     or p_inventory_total not between 1 and 500
+     or p_nightly_rate < 0 then
+    raise exception 'اطلاعات اتاق معتبر نیست.' using errcode='22023';
+  end if;
+  insert into public.khalija_lodging_units(business_id,title,unit_type,description,capacity_guests,inventory_total,nightly_rate,amenities,is_active)
+  values(p_business_id,trim(p_title),coalesce(nullif(trim(p_unit_type),''),'room'),nullif(trim(coalesce(p_description,'')),''),p_capacity_guests,p_inventory_total,p_nightly_rate,coalesce(p_amenities,'{}'),true)
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+revoke all on function public.khalija_owner_save_lodging_unit(uuid,text,text,text,integer,integer,bigint,text[]) from public;
+grant execute on function public.khalija_owner_save_lodging_unit(uuid,text,text,text,integer,integer,bigint,text[]) to authenticated;
