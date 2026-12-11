@@ -106,7 +106,7 @@ declare
 begin
   if p_availability_id is null then raise exception 'ظرفیت انتخاب‌شده معتبر نیست.' using errcode='22023'; end if;
   if char_length(v_name)<2 or char_length(v_name)>100 then raise exception 'نام باید بین ۲ تا ۱۰۰ نویسه باشد.' using errcode='22023'; end if;
-  if v_phone !~ '^(09[0-9]{9}|\+989[0-9]{9}|989[0-9]{9})$' then raise exception 'شماره موبایل معتبر ایران را وارد کن.' using errcode='22023'; end if;
+  if v_phone !~ '^(09[0-9]{9}|[+]989[0-9]{9}|989[0-9]{9})$' then raise exception 'شماره موبایل معتبر ایران را وارد کن.' using errcode='22023'; end if;
   if char_length(coalesce(v_note,''))>500 then raise exception 'توضیحات حداکثر ۵۰۰ نویسه باشد.' using errcode='22023'; end if;
 
   select * into v_slot from public.khalija_availability a
