@@ -64,7 +64,7 @@ jobs:
           PY
       - name: Ensure migrations do not disable RLS
         run: |
-          if grep -RniE 'disable row level security|no force row level security' supabase/khalija-*-phase-*.sql supabase/khalija-admin-completion-*.sql; then
+          if grep -RniE 'disable row level security|no force row level security' supabase/khalija-*.sql; then
             echo "RLS disable statement found"
             exit 1
           fi
@@ -76,8 +76,7 @@ jobs:
           python - <<'PY'
           import pathlib
           from pglast import parse_sql
-          files = sorted(pathlib.Path("supabase").glob("khalija-*-phase-*.sql"))
-          files += sorted(pathlib.Path("supabase").glob("khalija-admin-completion-*.sql"))
+          files = sorted(pathlib.Path("supabase").glob("khalija-*.sql"))
           for path in sorted(set(files)):
               parse_sql(path.read_text(encoding="utf-8"))
               print(f"SQL syntax OK: {path}")
