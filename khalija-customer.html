@@ -108,7 +108,7 @@ function updateStayEstimate(){if(!selectedStay)return;const ci=new Date($('stayB
 function closeBooking(){$('modal').style.display='none';selectedSlot=null;selectedStay=null}
 async function init(){
  if(!window.supabase)throw Error('کتابخانه اتصال بارگذاری نشد؛ اتصال اینترنت را بررسی کن.');
- const response=await fetch('/api/config',{cache:'no-store'});if(!response.ok)throw Error('تنظیمات اتصال دریافت نشد.');
+ const response=await fetch('/api/khalija-config',{cache:'no-store'});if(!response.ok)throw Error('تنظیمات اتصال دریافت نشد.');
  const cfg=await response.json();if(!cfg.supabaseUrl||!cfg.supabaseKey)throw Error('تنظیمات پایگاه داده کامل نیست.');
  sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
  const cats=await sb.from('khalija_categories').select('name_fa,slug').eq('is_active',true).order('sort_order');
@@ -171,6 +171,6 @@ init().catch(error=>{showMessage('خطا در دریافت اطلاعات: '+(er
 let khalijaInstallPrompt=null;
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();khalijaInstallPrompt=event;const b=document.getElementById('installApp');if(b)b.style.display='inline-block'});
 document.getElementById('installApp')?.addEventListener('click',async()=>{if(!khalijaInstallPrompt){alert('اگر گزینه نصب نمایش داده نمی‌شود، از منوی مرورگر گزینه «افزودن به صفحه اصلی» را انتخاب کن.');return}khalijaInstallPrompt.prompt();await khalijaInstallPrompt.userChoice;khalijaInstallPrompt=null;document.getElementById('installApp').style.display='none'});
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
+// Service worker registration is intentionally deferred: /sw.js belongs to the Denta app and has origin-wide scope.
 </script>
 </body></html>
