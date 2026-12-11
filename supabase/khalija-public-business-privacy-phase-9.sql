@@ -6,6 +6,8 @@
 -- Table-level SELECT would expose owner_user_id on every approved public business row.
 -- Replace it with an explicit allowlist of columns required by public search and manager UI.
 revoke select on table public.khalija_businesses from public, anon, authenticated;
+revoke select (owner_user_id, phone, address, owner_name)
+  on table public.khalija_businesses from public, anon, authenticated;
 
 grant select (
   id,
