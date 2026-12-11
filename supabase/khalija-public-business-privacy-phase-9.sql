@@ -49,7 +49,7 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $khalija_profile$
   select
     b.id,
     b.name,
@@ -70,7 +70,7 @@ as $
     and (b.owner_user_id = (select auth.uid()) or m.id is not null)
   order by (b.owner_user_id = (select auth.uid())) desc, b.created_at desc
   limit 1;
-$;
+$khalija_profile$;
 
 revoke all on function public.khalija_manager_get_business_profile() from public, anon;
 grant execute on function public.khalija_manager_get_business_profile() to authenticated;
