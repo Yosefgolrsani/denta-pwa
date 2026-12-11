@@ -5,7 +5,7 @@
   "dir": "rtl",
   "id": "/khalija-customer.html",
   "start_url": "/khalija-customer.html",
-  "scope": "/",
+  "scope": "/khalija-",
   "display": "standalone",
   "background_color": "#f7f4ed",
   "theme_color": "#172b4d",
