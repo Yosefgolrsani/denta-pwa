@@ -1,4 +1,4 @@
--- Khalija: enforce one business registration per authenticated account.
+-- Khalija: enforce one business per account and prevent reusing a verified phone across owners.
 -- Existing business rows are preserved; this migration does not delete or reject them.
 -- RLS remains enabled. New registrations must go through the SECURITY DEFINER RPC.
 
@@ -55,6 +55,23 @@ BEGIN
 
   IF p_phone IS DISTINCT FROM v_auth_phone THEN
     RAISE EXCEPTION 'شماره ثبت‌شده با شماره تأییدشده حساب یکسان نیست.' USING ERRCODE = '22023';
+  END IF;
+
+  -- Serialize by verified phone as well as account, then prevent reusing a phone
+  -- already attached to another Khalija business owner.
+  PERFORM pg_advisory_xact_lock(
+    hashtextextended(regexp_replace(v_auth_phone, '[^0-9]', '', 'g'), 1)
+  );
+
+  IF EXISTS (
+    SELECT 1
+    FROM public.khalija_businesses b
+    WHERE regexp_replace(COALESCE(b.phone, ''), '[^0-9]', '', 'g')
+          = regexp_replace(v_auth_phone, '[^0-9]', '', 'g')
+      AND b.owner_user_id <> v_user_id
+  ) THEN
+    RAISE EXCEPTION 'این شماره موبایل قبلاً برای کسب‌وکار دیگری ثبت شده است.'
+      USING ERRCODE = '23505';
   END IF;
 
   IF NULLIF(trim(p_name), '') IS NULL
