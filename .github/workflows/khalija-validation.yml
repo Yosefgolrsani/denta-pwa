@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'khalija-*.html'
+      - 'khalija-*.js'
       - 'khalija-*.svg'
       - 'khalija-*.webmanifest'
       - 'sw.js'
@@ -51,6 +52,7 @@ jobs:
       - name: Check worker JavaScript
         run: |
           node --check sw.js
+          node --check khalija-sw.js
           node --input-type=module --check < worker.js
       - name: Validate manifest and mascot SVG
         run: |
