@@ -158,19 +158,20 @@ as $$
     u.id, b.id, b.name, b.province, b.city, b.neighborhood, b.address,
     b.location_lat, b.location_lng, u.title, u.unit_type, u.description,
     u.capacity_guests, u.nightly_rate, u.amenities,
-    greatest(0, u.inventory_total - coalesce((
-      select sum(lb.quantity)::integer
-      from public.khalija_lodging_bookings lb
-      where lb.unit_id = u.id
-        and lb.check_in < p_check_out
-        and lb.check_out > p_check_in
-        and (
-          lb.status = 'confirmed'
-          or (lb.status = 'pending' and lb.hold_expires_at > now())
-        )
-    ), 0)) as inventory_remaining
+    greatest(0, u.inventory_total - coalesce(occupied.reserved, 0))::integer
   from public.khalija_lodging_units u
   join public.khalija_businesses b on b.id = u.business_id
+  cross join lateral (
+    select coalesce(sum(lb.quantity), 0)::integer as reserved
+    from public.khalija_lodging_bookings lb
+    where lb.unit_id = u.id
+      and lb.check_in < p_check_out
+      and lb.check_out > p_check_in
+      and (
+        lb.status = 'confirmed'
+        or (lb.status = 'pending' and lb.hold_expires_at > now())
+      )
+  ) occupied
   where b.status = 'approved'
     and u.is_active = true
     and lower(b.city) = lower(trim(p_city))
@@ -178,17 +179,7 @@ as $$
     and p_check_out > p_check_in
     and p_guests between 1 and 500
     and u.capacity_guests >= p_guests
-  having u.inventory_total - coalesce((
-      select sum(lb.quantity)::integer
-      from public.khalija_lodging_bookings lb
-      where lb.unit_id = u.id
-        and lb.check_in < p_check_out
-        and lb.check_out > p_check_in
-        and (
-          lb.status = 'confirmed'
-          or (lb.status = 'pending' and lb.hold_expires_at > now())
-        )
-    ), 0) > 0
+    and u.inventory_total > occupied.reserved
   order by u.nightly_rate asc, b.name asc;
 $$;
 
