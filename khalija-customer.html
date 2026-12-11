@@ -94,7 +94,7 @@ function render(){
  });
  $('results').innerHTML=found.length?found.map((s,i)=>{
   const b=s.business||{},sv=s.service||{};
-  return '<article class="slot"><span class="chip">'+esc(b.category?.name_fa||'خدمات')+'</span><h2>'+esc(b.name||'کسب‌وکار')+'</h2><div class="muted">'+esc([b.province,b.city,b.neighborhood].filter(Boolean).join(' · '))+'</div><div class="muted">خدمت: '+esc(sv.title||'خدمت')+'</div><div class="time">'+esc(faDate(s.starts_at))+'</div><div class="muted">تا '+esc(faDate(s.ends_at))+'</div><div class="price">'+esc(priceText(s))+'</div>'+(s.note?'<div class="note">'+esc(s.note)+'</div>':'')+'<button class="primary" type="button" data-slot="'+i+'">درخواست این ظرفیت</button></article>';
+  return '<article class="slot"><span class="chip">'+esc(b.category?.name_fa||'خدمات')+'</span><h2>'+esc(b.name||'کسب‌وکار')+'</h2><div class="muted">'+esc([b.province,b.city,b.neighborhood].filter(Boolean).join(' · '))+'</div><div class="muted">خدمت: '+esc(sv.title||'خدمت')+'</div><div class="time">'+esc(faDate(s.starts_at))+'</div><div class="muted">تا '+esc(faDate(s.ends_at))+'</div><div class="price">'+esc(priceText(s))+'</div><div class="muted">ظرفیت باقی‌مانده: '+esc(s.capacity_remaining??1)+' نفر</div>'+(s.note?'<div class="note">'+esc(s.note)+'</div>':'')+'<button class="primary" type="button" data-slot="'+i+'">درخواست این ظرفیت</button></article>';
  }).join(''):'<div class="empty">در حال حاضر ظرفیت آزاد و قابل رزرو مطابق جستجوی شما پیدا نشد.</div>';
  [...$('results').querySelectorAll('[data-slot]')].forEach(btn=>btn.addEventListener('click',()=>openBooking(found[Number(btn.dataset.slot)])));
 }
