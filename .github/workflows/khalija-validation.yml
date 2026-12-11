@@ -161,6 +161,20 @@ jobs:
           print("Staff booking privacy checks OK")
           PY
 
+      - name: Ensure lodging security definer functions use locked search paths
+        run: |
+          python - <<'PY'
+          import pathlib, re
+          sql = pathlib.Path("supabase/khalija-lodging-and-map-phase-1.sql").read_text(encoding="utf-8").lower()
+          functions = re.findall(r"create or replace function public\\.[\\s\\S]*?\\$\\$;", sql)
+          secured = [body for body in functions if "security definer" in body]
+          assert len(secured) >= 4, f"Expected lodging security definer functions, found {len(secured)}"
+          for body in secured:
+              assert "set search_path = ''" in body, "A lodging security definer function has an unlocked search_path"
+              assert "set search_path = public" not in body, "Unsafe public search_path found"
+          print("Lodging security definer search_path checks OK")
+          PY
+
       - name: Ensure Khalija RLS helpers use a locked search path
         run: |
           python - <<'PY'
