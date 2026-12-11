@@ -131,7 +131,7 @@ export default {
       return new Response(preview.body, { status: preview.status, statusText: preview.statusText, headers });
     }
 
-    // فرم ثبت کسب‌وکار خالی‌جا؛ فقط پیش‌نمایش است و هنوز به سامانه ثبت‌نام متصل نیست.
+    // فرم ثبت کسب‌وکار خالی‌جا؛ ثبت واقعی از RPC امن khalija_register_business انجام می‌شود.
     if (path === "/khalija-business-register.html") {
       const page = await env.ASSETS.fetch(new Request(new URL("/khalija-business-register.html", url), request));
       const headers = new Headers(page.headers);
