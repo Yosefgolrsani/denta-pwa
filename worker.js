@@ -208,17 +208,6 @@ export default {
       return new Response(page.body, { status: page.status, statusText: page.statusText, headers });
     }
 
-    // حالت تعمیر موقت: صفحات سایت نمایش داده نمی‌شوند؛ API و فایل‌های ثابت برای حفظ سرویس باقی می‌مانند.
-    if (!path.startsWith("/api/") && path !== "/api" && path !== "/maintenance.html" && !/\.(?:svg|png|jpe?g|webp|gif|ico|css|js|woff2?|ttf|webmanifest)$/i.test(path)) {
-      const maintenance = await env.ASSETS.fetch(new Request(new URL("/maintenance.html", url), request));
-      const headers = new Headers(maintenance.headers);
-      headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
-      headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
-      headers.delete("Content-Length");
-      headers.delete("ETag");
-      return new Response(maintenance.body, { status: 503, statusText: "Service Unavailable", headers });
-    }
-
     const withPreviewAnalytics = async (response) => {
       if (!response || !response.headers.get("content-type")?.includes("text/html")) return response;
       const html = await response.text();
@@ -263,11 +252,14 @@ export default {
       return new Response(updated, { status: response.status, statusText: response.statusText, headers });
     };
 
-    // صفحه اصلی عمومی دنتا
+    // صفحه اصلی عمومی خالی‌جا؛ جستجو و درخواست رزرو بدون ورود مشتری.
     if (path === "/") {
-      const page = await env.ASSETS.fetch(new Request(new URL("/home.html", url), request));
+      const page = await env.ASSETS.fetch(new Request(new URL("/khalija-customer.html", url), request));
       const headers = new Headers(page.headers);
       headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+      headers.delete("X-Robots-Tag");
+      headers.delete("Content-Length");
+      headers.delete("ETag");
       return withAnalytics(new Response(page.body, { status: page.status, statusText: page.statusText, headers }), path);
     }
 
