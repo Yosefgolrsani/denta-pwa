@@ -152,7 +152,7 @@ returns table (
 language sql
 stable
 security definer
-set search_path = public, pg_temp
+set search_path = ''
 as $$
   select
     u.id, b.id, b.name, b.province, b.city, b.neighborhood, b.address,
@@ -215,7 +215,7 @@ create or replace function public.khalija_create_lodging_booking(
 returns uuid
 language plpgsql
 security definer
-set search_path = public, auth, pg_temp
+set search_path = ''
 as $$
 declare
   v_unit public.khalija_lodging_units%rowtype;
@@ -313,7 +313,7 @@ create or replace function public.khalija_owner_set_location(
   p_business_id uuid, p_lat double precision, p_lng double precision
 ) returns boolean
 language plpgsql security definer
-set search_path = public, auth, pg_temp
+set search_path = ''
 as $$
 begin
   if auth.uid() is null or not (
@@ -339,7 +339,7 @@ create or replace function public.khalija_owner_save_lodging_unit(
   p_amenities text[]
 ) returns uuid
 language plpgsql security definer
-set search_path = public, auth, pg_temp
+set search_path = ''
 as $$
 declare v_id uuid;
 begin
@@ -375,7 +375,7 @@ create or replace function public.khalija_owner_update_lodging_booking(
 ) returns boolean
 language plpgsql
 security definer
-set search_path = public, auth, pg_temp
+set search_path = ''
 as $$
 declare
   v_booking public.khalija_lodging_bookings%rowtype;
