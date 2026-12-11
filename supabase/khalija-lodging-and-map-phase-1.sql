@@ -169,7 +169,7 @@ as $$
       select nights.stay_date, coalesce(sum(lb.quantity), 0)::integer as reserved
       from generate_series(
         p_check_in::timestamp,
-        (p_check_out - 1)::timestamp,
+        least(p_check_out - 1, p_check_in + 89)::timestamp,
         interval '1 day'
       ) as nights(stay_date)
       left join public.khalija_lodging_bookings lb
@@ -188,6 +188,9 @@ as $$
     and lower(b.city) = lower(trim(p_city))
     and p_check_in >= current_date
     and p_check_out > p_check_in
+    and p_check_out <= p_check_in + 90
+    and p_check_in is not null
+    and p_check_out is not null
     and p_guests between 1 and 500
     and u.capacity_guests * (u.inventory_total - occupied.reserved) >= p_guests
     and u.inventory_total > occupied.reserved
@@ -223,8 +226,8 @@ declare
   v_booking_id uuid;
   v_phone text := regexp_replace(translate(coalesce(p_guest_phone,''),'۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩','01234567890123456789'),'[^0-9+]','','g');
 begin
-  if p_check_in is null or p_check_out is null or p_check_in < current_date or p_check_out <= p_check_in then
-    raise exception 'تاریخ ورود و خروج معتبر نیست.' using errcode='22023';
+  if p_check_in is null or p_check_out is null or p_check_in < current_date or p_check_out <= p_check_in or p_check_out > p_check_in + 90 then
+    raise exception 'تاریخ ورود و خروج معتبر نیست؛ حداکثر مدت اقامت ۹۰ شب است.' using errcode='22023';
   end if;
   if p_quantity is null or p_quantity < 1 or p_quantity > 50
      or p_guest_count is null or p_guest_count < 1 or p_guest_count > 500 then
