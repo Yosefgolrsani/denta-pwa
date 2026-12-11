@@ -59,6 +59,7 @@ jobs:
           with open("khalija-manifest.webmanifest", encoding="utf-8") as f:
               manifest=json.load(f)
           assert manifest["start_url"] == "/khalija-customer.html"
+          assert manifest["scope"] == "/khalija-"
           assert any(icon["src"] == "/khalija-icon.svg" for icon in manifest["icons"])
           ET.parse("khalija-icon.svg")
           print("Manifest and SVG OK")
