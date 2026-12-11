@@ -226,3 +226,129 @@ CREATE TABLE IF NOT EXISTS kh_admin_audit_logs (
 );
 CREATE INDEX IF NOT EXISTS kh_admin_audit_logs_created_idx ON kh_admin_audit_logs(created_at);
 CREATE INDEX IF NOT EXISTS kh_admin_audit_logs_actor_idx ON kh_admin_audit_logs(actor_user_id, created_at);
+
+
+-- Capacity is maintained by SQLite triggers, not by trusting browser counters.
+-- Pending and confirmed service bookings consume capacity. Leaving those states releases it.
+CREATE TRIGGER IF NOT EXISTS kh_service_booking_capacity_before_insert
+BEFORE INSERT ON kh_service_bookings
+WHEN NEW.status IN ('pending','confirmed')
+BEGIN
+  SELECT CASE WHEN NOT EXISTS (
+    SELECT 1
+    FROM kh_availability a
+    JOIN kh_services s ON s.id = a.service_id
+    JOIN kh_businesses b ON b.id = a.business_id
+    WHERE a.id = NEW.availability_id
+      AND a.business_id = NEW.business_id
+      AND a.status = 'open'
+      AND a.starts_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
+      AND s.is_active = 1
+      AND b.status = 'approved'
+      AND a.reserved_count + NEW.quantity <= a.capacity
+  ) THEN RAISE(ABORT, 'SERVICE_CAPACITY_UNAVAILABLE') END;
+END;
+
+CREATE TRIGGER IF NOT EXISTS kh_service_booking_capacity_after_insert
+AFTER INSERT ON kh_service_bookings
+WHEN NEW.status IN ('pending','confirmed')
+BEGIN
+  UPDATE kh_availability
+  SET reserved_count = reserved_count + NEW.quantity
+  WHERE id = NEW.availability_id;
+END;
+
+CREATE TRIGGER IF NOT EXISTS kh_service_booking_capacity_before_update
+BEFORE UPDATE OF status, quantity ON kh_service_bookings
+WHEN NEW.status IN ('pending','confirmed')
+BEGIN
+  SELECT CASE WHEN NOT EXISTS (
+    SELECT 1 FROM kh_availability a
+    JOIN kh_services s ON s.id = a.service_id
+    JOIN kh_businesses b ON b.id = a.business_id
+    WHERE a.id = NEW.availability_id
+      AND a.business_id = NEW.business_id
+      AND a.status = 'open'
+      AND s.is_active = 1
+      AND b.status = 'approved'
+      AND a.reserved_count
+          - CASE WHEN OLD.status IN ('pending','confirmed') THEN OLD.quantity ELSE 0 END
+          + NEW.quantity <= a.capacity
+  ) THEN RAISE(ABORT, 'SERVICE_CAPACITY_UNAVAILABLE') END;
+END;
+
+CREATE TRIGGER IF NOT EXISTS kh_service_booking_capacity_after_update
+AFTER UPDATE OF status, quantity ON kh_service_bookings
+BEGIN
+  UPDATE kh_availability
+  SET reserved_count = reserved_count
+    - CASE WHEN OLD.status IN ('pending','confirmed') THEN OLD.quantity ELSE 0 END
+    + CASE WHEN NEW.status IN ('pending','confirmed') THEN NEW.quantity ELSE 0 END
+  WHERE id = NEW.availability_id;
+END;
+
+CREATE TRIGGER IF NOT EXISTS kh_service_booking_capacity_after_delete
+AFTER DELETE ON kh_service_bookings
+WHEN OLD.status IN ('pending','confirmed')
+BEGIN
+  UPDATE kh_availability
+  SET reserved_count = reserved_count - OLD.quantity
+  WHERE id = OLD.availability_id;
+END;
+
+-- Lodging capacity is checked against overlapping stays. A pending booking consumes
+-- inventory only while its temporary hold is valid; a confirmed booking always consumes it.
+CREATE TRIGGER IF NOT EXISTS kh_lodging_booking_capacity_before_insert
+BEFORE INSERT ON kh_lodging_bookings
+WHEN NEW.status IN ('pending','confirmed')
+BEGIN
+  SELECT CASE WHEN NOT EXISTS (
+    SELECT 1 FROM kh_lodging_units u
+    JOIN kh_businesses b ON b.id = u.business_id
+    WHERE u.id = NEW.unit_id
+      AND u.business_id = NEW.business_id
+      AND u.is_active = 1
+      AND b.status = 'approved'
+      AND (
+        SELECT COALESCE(SUM(x.units_count), 0)
+        FROM kh_lodging_bookings x
+        WHERE x.unit_id = NEW.unit_id
+          AND x.id <> NEW.id
+          AND x.check_in < NEW.check_out
+          AND x.check_out > NEW.check_in
+          AND (
+            x.status = 'confirmed'
+            OR (x.status = 'pending' AND x.hold_expires_at IS NOT NULL
+                AND x.hold_expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+          )
+      ) + NEW.units_count <= u.quantity
+  ) THEN RAISE(ABORT, 'LODGING_CAPACITY_UNAVAILABLE') END;
+END;
+
+CREATE TRIGGER IF NOT EXISTS kh_lodging_booking_capacity_before_update
+BEFORE UPDATE OF unit_id, business_id, check_in, check_out, units_count, status, hold_expires_at
+ON kh_lodging_bookings
+WHEN NEW.status IN ('pending','confirmed')
+BEGIN
+  SELECT CASE WHEN NOT EXISTS (
+    SELECT 1 FROM kh_lodging_units u
+    JOIN kh_businesses b ON b.id = u.business_id
+    WHERE u.id = NEW.unit_id
+      AND u.business_id = NEW.business_id
+      AND u.is_active = 1
+      AND b.status = 'approved'
+      AND (
+        SELECT COALESCE(SUM(x.units_count), 0)
+        FROM kh_lodging_bookings x
+        WHERE x.unit_id = NEW.unit_id
+          AND x.id <> NEW.id
+          AND x.check_in < NEW.check_out
+          AND x.check_out > NEW.check_in
+          AND (
+            x.status = 'confirmed'
+            OR (x.status = 'pending' AND x.hold_expires_at IS NOT NULL
+                AND x.hold_expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+          )
+      ) + NEW.units_count <= u.quantity
+  ) THEN RAISE(ABORT, 'LODGING_CAPACITY_UNAVAILABLE') END;
+END;
