@@ -252,9 +252,9 @@ export default {
       return new Response(updated, { status: response.status, statusText: response.statusText, headers });
     };
 
-    // صفحه اصلی عمومی خالی‌جا؛ جستجو و درخواست رزرو بدون ورود مشتری.
+    // صفحه اصلی خالی‌جا تا زمان رفع ایرادها در حالت تعمیر باقی می‌ماند.
     if (path === "/") {
-      const page = await env.ASSETS.fetch(new Request(new URL("/khalija-customer.html", url), request));
+      const page = await env.ASSETS.fetch(new Request(new URL("/khalija-maintenance.html", url), request));
       const headers = new Headers(page.headers);
       headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
       headers.delete("X-Robots-Tag");
