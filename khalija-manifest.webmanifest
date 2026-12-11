@@ -7,8 +7,8 @@
   "start_url": "/khalija-customer.html",
   "scope": "/khalija-",
   "display": "standalone",
-  "background_color": "#f7f4ed",
-  "theme_color": "#172b4d",
+  "background_color": "#F1E8FF",
+  "theme_color": "#6427A8",
   "description": "پیدا کردن زمان‌ها و ظرفیت‌های آزاد کسب‌وکارهای تأییدشده.",
   "icons": [
     {
