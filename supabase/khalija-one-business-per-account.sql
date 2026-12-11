@@ -39,6 +39,10 @@ BEGIN
     SELECT 1
     FROM public.khalija_businesses b
     WHERE b.owner_user_id = v_user_id
+  ) OR EXISTS (
+    SELECT 1
+    FROM public.khalija_business_members m
+    WHERE m.user_id = v_user_id AND m.role = 'manager'
   ) THEN
     RAISE EXCEPTION 'این حساب قبلاً یک کسب‌وکار ثبت کرده است. هر حساب فقط مجاز به ثبت یک کسب‌وکار است.'
       USING ERRCODE = '23505';
