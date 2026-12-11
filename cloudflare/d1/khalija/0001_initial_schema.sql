@@ -1,0 +1,228 @@
+-- KHALIJA ONLY: Cloudflare D1 / SQLite schema.
+-- This file is a design artifact only. It has NOT been executed against any database.
+-- Do not apply to Supabase/PostgreSQL. Apply only to a dedicated Khalija D1 database
+-- after explicit owner approval, quota review, backup/rollback plan, and security review.
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS kh_users (
+  id TEXT PRIMARY KEY,
+  phone TEXT,
+  email TEXT,
+  password_hash TEXT,
+  display_name TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','blocked','deleted')),
+  phone_verified_at TEXT,
+  email_verified_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  CHECK (phone IS NULL OR length(phone) BETWEEN 10 AND 16),
+  CHECK (email IS NULL OR length(email) <= 254)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS kh_users_phone_uq ON kh_users(phone) WHERE phone IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS kh_users_email_uq ON kh_users(lower(email)) WHERE email IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS kh_sessions (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES kh_users(id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  expires_at TEXT NOT NULL,
+  revoked_at TEXT,
+  last_seen_at TEXT
+);
+CREATE INDEX IF NOT EXISTS kh_sessions_user_expiry_idx ON kh_sessions(user_id, expires_at);
+
+CREATE TABLE IF NOT EXISTS kh_otp_challenges (
+  id TEXT PRIMARY KEY,
+  phone TEXT NOT NULL,
+  purpose TEXT NOT NULL CHECK (purpose IN ('login','register','verify_phone','reset_password')),
+  code_hash TEXT NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts BETWEEN 0 AND 10),
+  max_attempts INTEGER NOT NULL DEFAULT 5 CHECK (max_attempts BETWEEN 1 AND 10),
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  expires_at TEXT NOT NULL,
+  consumed_at TEXT,
+  request_ip_hash TEXT
+);
+CREATE INDEX IF NOT EXISTS kh_otp_phone_created_idx ON kh_otp_challenges(phone, created_at);
+
+CREATE TABLE IF NOT EXISTS kh_categories (
+  id TEXT PRIMARY KEY,
+  parent_id TEXT REFERENCES kh_categories(id),
+  slug TEXT NOT NULL UNIQUE,
+  title_fa TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('service','lodging','auto_service','other')),
+  is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0,1)),
+  sort_order INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS kh_businesses (
+  id TEXT PRIMARY KEY,
+  owner_user_id TEXT NOT NULL REFERENCES kh_users(id),
+  category_id TEXT REFERENCES kh_categories(id),
+  title TEXT NOT NULL,
+  slug TEXT UNIQUE,
+  description TEXT NOT NULL DEFAULT '',
+  phone_public TEXT,
+  province TEXT NOT NULL DEFAULT '',
+  city TEXT NOT NULL DEFAULT '',
+  address TEXT NOT NULL DEFAULT '',
+  latitude REAL,
+  longitude REAL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('draft','pending','approved','rejected','suspended')),
+  verification_status TEXT NOT NULL DEFAULT 'not_submitted' CHECK (verification_status IN ('not_submitted','pending','verified','rejected','expired')),
+  license_type TEXT,
+  license_number TEXT,
+  license_document_key TEXT,
+  reviewed_by TEXT REFERENCES kh_users(id),
+  reviewed_at TEXT,
+  review_note TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  CHECK ((latitude IS NULL AND longitude IS NULL) OR
+         (latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180))
+);
+CREATE INDEX IF NOT EXISTS kh_businesses_owner_idx ON kh_businesses(owner_user_id);
+CREATE INDEX IF NOT EXISTS kh_businesses_public_search_idx ON kh_businesses(status, province, city, category_id);
+CREATE INDEX IF NOT EXISTS kh_businesses_geo_idx ON kh_businesses(latitude, longitude);
+
+CREATE TABLE IF NOT EXISTS kh_business_members (
+  business_id TEXT NOT NULL REFERENCES kh_businesses(id) ON DELETE CASCADE,
+  user_id TEXT NOT NULL REFERENCES kh_users(id) ON DELETE CASCADE,
+  role TEXT NOT NULL CHECK (role IN ('manager','staff')),
+  permissions_json TEXT NOT NULL DEFAULT '{}',
+  invited_by TEXT REFERENCES kh_users(id),
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  PRIMARY KEY (business_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS kh_business_members_user_idx ON kh_business_members(user_id);
+
+CREATE TABLE IF NOT EXISTS kh_services (
+  id TEXT PRIMARY KEY,
+  business_id TEXT NOT NULL REFERENCES kh_businesses(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  duration_minutes INTEGER NOT NULL CHECK (duration_minutes BETWEEN 5 AND 1440),
+  price_toman INTEGER CHECK (price_toman IS NULL OR price_toman >= 0),
+  is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0,1)),
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS kh_services_business_active_idx ON kh_services(business_id, is_active);
+
+CREATE TABLE IF NOT EXISTS kh_availability (
+  id TEXT PRIMARY KEY,
+  business_id TEXT NOT NULL REFERENCES kh_businesses(id) ON DELETE CASCADE,
+  service_id TEXT NOT NULL REFERENCES kh_services(id) ON DELETE CASCADE,
+  starts_at TEXT NOT NULL,
+  ends_at TEXT NOT NULL,
+  capacity INTEGER NOT NULL DEFAULT 1 CHECK (capacity BETWEEN 1 AND 1000),
+  reserved_count INTEGER NOT NULL DEFAULT 0 CHECK (reserved_count >= 0 AND reserved_count <= capacity),
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','closed','cancelled')),
+  created_by TEXT NOT NULL REFERENCES kh_users(id),
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  CHECK (ends_at > starts_at)
+);
+CREATE INDEX IF NOT EXISTS kh_availability_search_idx ON kh_availability(status, starts_at, business_id, service_id);
+
+CREATE TABLE IF NOT EXISTS kh_service_bookings (
+  id TEXT PRIMARY KEY,
+  booking_code TEXT NOT NULL UNIQUE,
+  availability_id TEXT NOT NULL REFERENCES kh_availability(id),
+  business_id TEXT NOT NULL REFERENCES kh_businesses(id),
+  customer_user_id TEXT REFERENCES kh_users(id),
+  customer_name TEXT NOT NULL,
+  customer_phone TEXT NOT NULL,
+  quantity INTEGER NOT NULL DEFAULT 1 CHECK (quantity BETWEEN 1 AND 100),
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','confirmed','cancelled','completed','rejected','expired')),
+  idempotency_key TEXT,
+  customer_note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  UNIQUE(customer_user_id, idempotency_key)
+);
+CREATE INDEX IF NOT EXISTS kh_service_bookings_customer_idx ON kh_service_bookings(customer_user_id, created_at);
+CREATE INDEX IF NOT EXISTS kh_service_bookings_business_idx ON kh_service_bookings(business_id, status, created_at);
+CREATE INDEX IF NOT EXISTS kh_service_bookings_slot_idx ON kh_service_bookings(availability_id, status);
+
+CREATE TABLE IF NOT EXISTS kh_lodging_units (
+  id TEXT PRIMARY KEY,
+  business_id TEXT NOT NULL REFERENCES kh_businesses(id) ON DELETE CASCADE,
+  title TEXT NOT NULL,
+  unit_type TEXT NOT NULL DEFAULT 'room',
+  capacity_guests INTEGER NOT NULL DEFAULT 1 CHECK (capacity_guests BETWEEN 1 AND 100),
+  quantity INTEGER NOT NULL DEFAULT 1 CHECK (quantity BETWEEN 1 AND 1000),
+  price_per_night_toman INTEGER CHECK (price_per_night_toman IS NULL OR price_per_night_toman >= 0),
+  province TEXT NOT NULL DEFAULT '',
+  city TEXT NOT NULL DEFAULT '',
+  address TEXT NOT NULL DEFAULT '',
+  latitude REAL,
+  longitude REAL,
+  is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0,1)),
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  CHECK ((latitude IS NULL AND longitude IS NULL) OR
+         (latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180))
+);
+CREATE INDEX IF NOT EXISTS kh_lodging_units_search_idx ON kh_lodging_units(is_active, province, city, business_id);
+
+CREATE TABLE IF NOT EXISTS kh_lodging_bookings (
+  id TEXT PRIMARY KEY,
+  booking_code TEXT NOT NULL UNIQUE,
+  unit_id TEXT NOT NULL REFERENCES kh_lodging_units(id),
+  business_id TEXT NOT NULL REFERENCES kh_businesses(id),
+  customer_user_id TEXT REFERENCES kh_users(id),
+  customer_name TEXT NOT NULL,
+  customer_phone TEXT NOT NULL,
+  check_in TEXT NOT NULL,
+  check_out TEXT NOT NULL,
+  guests INTEGER NOT NULL CHECK (guests BETWEEN 1 AND 100),
+  units_count INTEGER NOT NULL DEFAULT 1 CHECK (units_count BETWEEN 1 AND 100),
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','confirmed','cancelled','rejected','expired','completed')),
+  hold_expires_at TEXT,
+  idempotency_key TEXT,
+  customer_note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  CHECK (check_out > check_in),
+  UNIQUE(customer_user_id, idempotency_key)
+);
+CREATE INDEX IF NOT EXISTS kh_lodging_bookings_dates_idx ON kh_lodging_bookings(unit_id, check_in, check_out, status);
+CREATE INDEX IF NOT EXISTS kh_lodging_bookings_customer_idx ON kh_lodging_bookings(customer_user_id, created_at);
+CREATE INDEX IF NOT EXISTS kh_lodging_bookings_business_idx ON kh_lodging_bookings(business_id, status, created_at);
+
+CREATE TABLE IF NOT EXISTS kh_reports (
+  id TEXT PRIMARY KEY,
+  reporter_user_id TEXT REFERENCES kh_users(id),
+  business_id TEXT REFERENCES kh_businesses(id),
+  service_booking_id TEXT REFERENCES kh_service_bookings(id),
+  lodging_booking_id TEXT REFERENCES kh_lodging_bookings(id),
+  category TEXT NOT NULL CHECK (category IN ('complaint','fraud','safety','license','content','other')),
+  description TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','under_review','resolved','rejected')),
+  assigned_to TEXT REFERENCES kh_users(id),
+  resolution_note TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  resolved_at TEXT,
+  CHECK (service_booking_id IS NULL OR lodging_booking_id IS NULL)
+);
+CREATE INDEX IF NOT EXISTS kh_reports_queue_idx ON kh_reports(status, created_at);
+
+CREATE TABLE IF NOT EXISTS kh_admins (
+  user_id TEXT PRIMARY KEY REFERENCES kh_users(id) ON DELETE CASCADE,
+  role TEXT NOT NULL CHECK (role IN ('super_admin','moderator','support')),
+  is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0,1)),
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+
+CREATE TABLE IF NOT EXISTS kh_admin_audit_logs (
+  id TEXT PRIMARY KEY,
+  actor_user_id TEXT REFERENCES kh_users(id),
+  action TEXT NOT NULL,
+  target_type TEXT NOT NULL,
+  target_id TEXT,
+  reason TEXT,
+  metadata_json TEXT NOT NULL DEFAULT '{}',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS kh_admin_audit_logs_created_idx ON kh_admin_audit_logs(created_at);
+CREATE INDEX IF NOT EXISTS kh_admin_audit_logs_actor_idx ON kh_admin_audit_logs(actor_user_id, created_at);
