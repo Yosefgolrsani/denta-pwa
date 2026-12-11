@@ -342,3 +342,83 @@ end;
 $$;
 revoke all on function public.khalija_owner_save_lodging_unit(uuid,text,text,text,integer,integer,bigint,text[]) from public;
 grant execute on function public.khalija_owner_save_lodging_unit(uuid,text,text,text,integer,integer,bigint,text[]) to authenticated;
+
+-- Business owner/manager can confirm or cancel only their own lodging requests.
+-- Confirmation is rejected after the 15-minute inventory hold has expired.
+create or replace function public.khalija_owner_update_lodging_booking(
+  p_booking_id uuid,
+  p_status text
+) returns boolean
+language plpgsql
+security definer
+set search_path = public, auth, pg_temp
+as $$
+declare
+  v_booking public.khalija_lodging_bookings%rowtype;
+  v_unit public.khalija_lodging_units%rowtype;
+  v_reserved integer;
+begin
+  if auth.uid() is null then
+    raise exception 'برای این عملیات باید وارد حساب مدیر شوی.' using errcode='42501';
+  end if;
+  if p_status not in ('confirmed','cancelled') then
+    raise exception 'وضعیت درخواستی معتبر نیست.' using errcode='22023';
+  end if;
+
+  select * into v_booking
+  from public.khalija_lodging_bookings
+  where id = p_booking_id
+  for update;
+  if not found then
+    raise exception 'درخواست رزرو پیدا نشد.' using errcode='P0002';
+  end if;
+
+  if not (
+    exists(select 1 from public.khalija_businesses b
+      where b.id=v_booking.business_id and b.owner_user_id=auth.uid())
+    or exists(select 1 from public.khalija_business_members m
+      where m.business_id=v_booking.business_id and m.user_id=auth.uid() and m.role='manager')
+  ) then
+    raise exception 'اجازه مدیریت این رزرو را ندارید.' using errcode='42501';
+  end if;
+
+  if v_booking.status <> 'pending' then
+    raise exception 'فقط درخواست‌های در انتظار را می‌توان تغییر داد.' using errcode='55000';
+  end if;
+
+  if p_status = 'confirmed' then
+    if v_booking.hold_expires_at is null or v_booking.hold_expires_at <= now() then
+      raise exception 'مهلت نگهداری ظرفیت تمام شده؛ این رزرو دیگر قابل تأیید نیست.' using errcode='55000';
+    end if;
+
+    select * into v_unit
+    from public.khalija_lodging_units
+    where id=v_booking.unit_id
+    for update;
+
+    select coalesce(sum(lb.quantity),0)::integer into v_reserved
+    from public.khalija_lodging_bookings lb
+    where lb.unit_id=v_booking.unit_id
+      and lb.id<>v_booking.id
+      and lb.check_in < v_booking.check_out
+      and lb.check_out > v_booking.check_in
+      and (
+        lb.status='confirmed'
+        or (lb.status='pending' and lb.hold_expires_at > now())
+      );
+
+    if v_reserved + v_booking.quantity > v_unit.inventory_total then
+      raise exception 'موجودی این واحد دیگر برای تأیید کافی نیست.' using errcode='55000';
+    end if;
+  end if;
+
+  update public.khalija_lodging_bookings
+  set status=p_status, updated_at=now()
+  where id=p_booking_id;
+
+  return true;
+end;
+$$;
+
+revoke all on function public.khalija_owner_update_lodging_booking(uuid,text) from public;
+grant execute on function public.khalija_owner_update_lodging_booking(uuid,text) to authenticated;
