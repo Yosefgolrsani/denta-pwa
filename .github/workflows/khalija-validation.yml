@@ -69,3 +69,16 @@ jobs:
             exit 1
           fi
           echo "No RLS disable statements found"
+
+      - name: Parse Khalija SQL migrations
+        run: |
+          python -m pip install --quiet pglast
+          python - <<'PY'
+          import pathlib
+          from pglast import parse_sql
+          files = sorted(pathlib.Path("supabase").glob("khalija-*-phase-*.sql"))
+          files += sorted(pathlib.Path("supabase").glob("khalija-admin-completion-*.sql"))
+          for path in sorted(set(files)):
+              parse_sql(path.read_text(encoding="utf-8"))
+              print(f"SQL syntax OK: {path}")
+          PY
