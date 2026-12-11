@@ -46,7 +46,7 @@
  function show(text,type){result.style.display='block';result.style.background=type==='error'?'#faecea':'#edf7f1';result.style.color=type==='error'?'#9e4038':'#286347';result.textContent=text;result.scrollIntoView({behavior:'smooth',block:'nearest'});}
  let sb,user,localPhone='';
  try{
-  const cfgRes=await fetch('/api/config',{cache:'no-store'});if(!cfgRes.ok)throw new Error('تنظیمات اتصال دریافت نشد.');
+  const cfgRes=await fetch('/api/khalija-config',{cache:'no-store'});if(!cfgRes.ok)throw new Error('تنظیمات اتصال دریافت نشد.');
   const cfg=await cfgRes.json();if(!cfg.supabaseUrl||!cfg.supabaseKey)throw new Error('تنظیمات Supabase کامل نیست.');
   sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey);
   const sessionRes=await sb.auth.getSession();if(sessionRes.error)throw sessionRes.error;
