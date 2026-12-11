@@ -141,3 +141,22 @@ jobs:
           assert 'webhookSignature.length > 4096' in sms
           print("SMS webhook bounded-input checks OK")
           PY
+
+      - name: Ensure staff cannot read customer personal booking data
+        run: |
+          python - <<'PY'
+          import pathlib
+          migration = pathlib.Path("supabase/khalija-staff-privacy-phase-8.sql").read_text(encoding="utf-8")
+          panel = pathlib.Path("khalija-business-panel.html").read_text(encoding="utf-8")
+          assert "m.role = 'manager'" in migration
+          assert "m.role = 'staff'" in migration
+          assert "khalija_staff_list_booking_schedule" in migration
+          for private_column in ("customer_name", "customer_phone", "customer_note"):
+              assert private_column not in migration, f"Staff RPC must not expose {private_column}"
+          staff_branch = panel[panel.index("async function loadBookings()"):panel.index("$('slotPrev')")]
+          assert "if(isStaff)" in staff_branch
+          assert "khalija_staff_list_booking_schedule" in staff_branch
+          assert "customer_phone" not in staff_branch.split("const q=await sb.from('khalija_bookings')",1)[0]
+          assert "customer_name" not in staff_branch.split("const q=await sb.from('khalija_bookings')",1)[0]
+          print("Staff booking privacy checks OK")
+          PY
