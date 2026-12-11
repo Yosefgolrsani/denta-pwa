@@ -125,3 +125,19 @@ jobs:
           assert 'url.pathname.startsWith("/khalija-")' not in sw
           print("PWA private-page and API cache isolation OK")
           PY
+
+      - name: Ensure SMS webhook has bounded input
+        run: |
+          python - <<'PY'
+          import pathlib
+          worker = pathlib.Path("worker.js").read_text(encoding="utf-8")
+          start = worker.index('if (path === "/api/auth/send-sms")')
+          end = worker.index('// پیش‌نمایش عمومیِ بدون ایندکس خالی‌جا', start)
+          sms = worker[start:end]
+          assert 'application/json' in sms
+          assert 'contentLength > 32768' in sms
+          assert 'totalBytes > 32768' in sms
+          assert 'webhookId.length > 200' in sms
+          assert 'webhookSignature.length > 4096' in sms
+          print("SMS webhook bounded-input checks OK")
+          PY
