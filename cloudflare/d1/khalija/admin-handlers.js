@@ -126,8 +126,8 @@ export function createKhalijaAdminHandlers({
     });
   }
 
-  async function adminDashboard() {
-    const auth = await authorize(arguments[0].request);
+  async function adminDashboard(context) {
+    const auth = await authorize(context.request);
     if (auth.response) return auth.response;
     return json({ ok: true, role: auth.admin.role, summary: await dashboard() });
   }
