@@ -12,6 +12,8 @@ on:
       - 'worker.js'
       - 'supabase/khalija-*.sql'
       - 'cloudflare/d1/khalija/**'
+      - 'public-khalija/**'
+      - 'wrangler.khalija.jsonc'
       - 'docs/khalija-d1-*.md'
       - '.github/workflows/khalija-validation.yml'
   push:
@@ -71,6 +73,9 @@ jobs:
           assert config["d1_databases"][0]["binding"] == "KHALIJA_DB"
           assert config["d1_databases"][0]["database_name"] == "khalija-db"
           assert config["d1_databases"][0]["database_id"] == "7a517a38-1de1-45d0-bd5b-72ae72c47f8e"
+          assert config["assets"]["directory"] == "./public-khalija"
+          assert config["assets"]["binding"] == "ASSETS"
+          assert "/api/khalija/*" in config["assets"]["run_worker_first"]
           assert not config["d1_databases"][0]["database_id"].startswith("REPLACE_ONLY_AFTER_APPROVED")
           assert 'env.KHALIJA_DB' in worker
           assert 'from "./d1/khalija/auth-api.js"' in worker
@@ -84,12 +89,12 @@ jobs:
         run: |
           python - <<'PY'
           import json, xml.etree.ElementTree as ET
-          with open("khalija-manifest.webmanifest", encoding="utf-8") as f:
+          with open("public-khalija/khalija-manifest.webmanifest", encoding="utf-8") as f:
               manifest=json.load(f)
-          assert manifest["start_url"] == "/khalija-customer.html"
-          assert manifest["scope"] == "/khalija-"
+          assert manifest["start_url"] == "/"
+          assert manifest["scope"] == "/"
           assert any(icon["src"] == "/khalija-icon.svg" for icon in manifest["icons"])
-          ET.parse("khalija-icon.svg")
+          ET.parse("public-khalija/khalija-icon.svg")
           print("Manifest and SVG OK")
           PY
       - name: Keep Khalija isolated from shared Denta database
