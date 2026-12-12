@@ -202,6 +202,9 @@ jobs:
           print("D1 SQLite schema, booking capacity, lodging overlap, and invitation uniqueness tests OK")
           PY
 
+      - name: Test one-time super-admin bootstrap and fail-closed rollback
+        run: python cloudflare/d1/khalija/bootstrap.test.py
+
       - name: Ensure Khalija PWA never caches private pages or API data
         run: |
           python - <<'PY'
