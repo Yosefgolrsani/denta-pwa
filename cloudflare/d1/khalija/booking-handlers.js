@@ -18,8 +18,8 @@ const iranPhone = value => {
   if (/^\+989\d{9}$/.test(p)) return p;
   return null;
 };
-// Date-only values from HTML date inputs represent calendar-day boundaries in UTC.
- // Keep timestamp support for API clients that send an explicit timezone.
+// Service reservations are instants; lodging reservations are Iranian calendar days.
+ // Keep these parsers separate so timezone conversion cannot shift a hotel night.
 export function normalizeBookingDate(value) {
   if (typeof value !== "string") return null;
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
@@ -32,7 +32,21 @@ export function normalizeBookingDate(value) {
   const ms = Date.parse(value);
   return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
 }
-const validDate = normalizeBookingDate;
+export function normalizeLodgingDate(value) {
+  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return null;
+  const day = new Date(value + "T00:00:00.000Z");
+  return Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === value
+    ? value
+    : null;
+}
+
+function iranCalendarDate(date) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Tehran", year: "numeric", month: "2-digit", day: "2-digit"
+  }).formatToParts(date);
+  const part = type => parts.find(item => item.type === type)?.value || "";
+  return part("year") + "-" + part("month") + "-" + part("day");
+}
 // Explicit state machine: pending reservations must never jump directly to completed.
 export function isAllowedBookingTransition(current, next) {
   return (current === "pending" && ["confirmed", "cancelled", "rejected"].includes(next)) ||
@@ -147,14 +161,14 @@ export function createKhalijaBookingHandlers({ db, cryptoImpl = globalThis.crypt
     const unitId = clean(body?.unitId, 80);
     const customerName = clean(body?.customerName, 100);
     const customerPhone = iranPhone(body?.customerPhone);
-    const checkIn = validDate(body?.checkIn);
-    const checkOut = validDate(body?.checkOut);
+    const checkIn = normalizeLodgingDate(body?.checkIn);
+    const checkOut = normalizeLodgingDate(body?.checkOut);
     const guests = Number(body?.guests);
     const unitsCount = body?.unitsCount === undefined ? 1 : Number(body.unitsCount);
     const note = clean(body?.customerNote, 500);
     if (!unitId || customerName.length < 2 || !customerPhone || !checkIn || !checkOut ||
-        Date.parse(checkIn) < Date.parse(clock().toISOString().slice(0,10) + "T00:00:00.000Z") ||
-        Date.parse(checkOut) <= Date.parse(checkIn) || !Number.isInteger(guests) || guests < 1 ||
+        checkIn < iranCalendarDate(clock()) ||
+        checkOut <= checkIn || !Number.isInteger(guests) || guests < 1 ||
         guests > 100 || !Number.isInteger(unitsCount) || unitsCount < 1 || unitsCount > 20) {
       return json({ error: "invalid_lodging_booking_details" }, 400);
     }
