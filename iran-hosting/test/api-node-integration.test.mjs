@@ -26,7 +26,7 @@ test("real Khalija API serves seeded categories through Node HTTP and SQLite ada
     const health = await fetch(base + "/api/khalija/health");
     assert.equal(health.status, 200);
     assert.deepEqual(await health.json(), {
-      ok: true, service: "khalija-api", state: "skeleton_only"
+      ok: true, service: "khalija-api", state: "database_reachable"
     });
     const categories = await fetch(base + "/api/khalija/categories");
     assert.equal(categories.status, 200);
