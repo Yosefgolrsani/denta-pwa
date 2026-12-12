@@ -9,8 +9,8 @@ Status: DESIGN ONLY. Do not execute until a dedicated Khalija D1 database exists
 - No automatic promotion on registration or OTP login.
 - Only an already-existing, active Khalija account with a verified phone may be promoted.
 - Bootstrap is one-time: it succeeds only while the Khalija admin table is empty.
-- The operation is performed manually by an authorized operator in the dedicated Khalija D1 console, never in the shared Denta Supabase project or Denta Worker.
-- Record an audit event and verify the resulting role before enabling admin operations.
+- The operation is performed by an authorized operator using a reviewed, one-shot D1 batch against the dedicated Khalija D1 only, never the shared Denta Supabase project or Denta Worker.
+- The admin row and audit event are committed atomically.
 
 ## Preconditions
 
@@ -20,53 +20,84 @@ Status: DESIGN ONLY. Do not execute until a dedicated Khalija D1 database exists
 4. Create the intended first administrator's Khalija account through the normal registration/login flow.
 5. Verify the intended account has `status = 'active'` and a non-null `phone_verified_at`. Confirm identity out-of-band with the project owner. Do not rely only on a phone string supplied in a chat.
 6. Confirm `kh_admins` contains zero rows. If any row exists, stop; use the normal audited admin-management flow instead.
-7. Take note of the operator, date, D1 database ID, and approval record in the project change log. Never paste credentials or OTPs into the log.
+7. Record the operator, date, D1 database ID, and approval reference in the project change log. Never paste credentials or OTPs into the log.
 
-## One-time SQL template (D1 / SQLite only)
+## D1 transaction requirement
 
-Replace the two clearly marked placeholders in the Cloudflare D1 console with values independently verified by the operator. Do not commit the substituted values to Git.
+Cloudflare D1 rejects SQL transaction-control statements such as `BEGIN`, `COMMIT`, and `SAVEPOINT`. The supported atomic multi-statement operation is the D1 binding's `db.batch([...])`; D1 executes the statements in order in one SQLite transaction and rolls the entire batch back if a statement fails. Do not paste a `BEGIN/COMMIT` block into the D1 console or execute the two writes separately. See the official [D1 SQL statements documentation](https://developers.cloudflare.com/d1/sql-api/sql-statements/) and [D1 database binding documentation](https://developers.cloudflare.com/d1/worker-api/d1-database/).
 
-```sql
-BEGIN IMMEDIATE;
+## Reviewed one-time batch template (JavaScript / D1 binding)
 
-INSERT INTO kh_admins (user_id, role, is_active, created_at)
-SELECT u.id, 'super_admin', 1, strftime('%Y-%m-%dT%H:%M:%fZ','now')
-FROM kh_users AS u
-WHERE u.phone = '<VERIFIED_KHALIJA_ACCOUNT_PHONE>'
-  AND u.status = 'active'
-  AND u.phone_verified_at IS NOT NULL
-  AND NOT EXISTS (SELECT 1 FROM kh_admins);
+This is a template for a controlled one-shot operator script, not a public API route. The operator must supply the verified phone and approval reason at execution time through a secure local prompt or protected operator environment; never commit them to Git or put them in source code. The script must use the dedicated D1 binding and must not import or call the Denta Worker, Supabase, or SMS integrations.
 
--- The operator must verify that exactly one row was inserted.
-SELECT changes() AS inserted_admin_rows;
+```js
+// Run only after all preconditions and explicit owner approval.
+// db MUST be the verified dedicated Khalija D1 binding (KHALIJA_DB).
+// verifiedPhone and approvalReason are supplied securely at runtime.
+if (!db || typeof db.batch !== "function") {
+  throw new Error("Dedicated Khalija D1 binding is required");
+}
+if (!/^\\+989\\d{9}$/.test(verifiedPhone)) {
+  throw new Error("Verified Iranian mobile number is required");
+}
+if (typeof approvalReason !== "string" ||
+    approvalReason.trim().length < 10 ||
+    approvalReason.trim().length > 500) {
+  throw new Error("Approval reference and reason are required");
+}
 
--- Only if inserted_admin_rows is exactly 1, record the bootstrap event:
-INSERT INTO kh_admin_audit_logs
-  (id, actor_user_id, action, target_type, target_id, reason, metadata_json, created_at)
-SELECT
-  lower(hex(randomblob(16))),
-  a.user_id,
-  'initial_super_admin_bootstrap',
-  'admin',
-  a.user_id,
-  '<APPROVAL_REFERENCE_AND_OPERATOR_REASON>',
-  '{"method":"manual_d1_console","one_time":true}',
-  strftime('%Y-%m-%dT%H:%M:%fZ','now')
-FROM kh_admins AS a
-WHERE a.role = 'super_admin'
-  AND a.is_active = 1
-  AND a.user_id = (
-    SELECT id FROM kh_users
-    WHERE phone = '<VERIFIED_KHALIJA_ACCOUNT_PHONE>'
-      AND status = 'active'
-      AND phone_verified_at IS NOT NULL
-  )
-  AND (SELECT COUNT(*) FROM kh_admins) = 1;
+// Preflight: operator must independently verify this reports zero.
+const preflight = await db.prepare(
+  "SELECT COUNT(*) AS total FROM kh_admins"
+).first();
+if (Number(preflight?.total ?? -1) !== 0) {
+  throw new Error("Bootstrap stopped: kh_admins is not empty");
+}
 
-COMMIT;
+const now = new Date().toISOString();
+const adminInsert = db.prepare(`
+  INSERT INTO kh_admins (user_id, role, is_active, created_at)
+  SELECT u.id, 'super_admin', 1, ?
+  FROM kh_users AS u
+  WHERE u.phone = ?
+    AND u.status = 'active'
+    AND u.phone_verified_at IS NOT NULL
+    AND NOT EXISTS (SELECT 1 FROM kh_admins)
+`).bind(now, verifiedPhone);
+
+const auditInsert = db.prepare(`
+  INSERT INTO kh_admin_audit_logs
+    (id, actor_user_id, action, target_type, target_id, reason, metadata_json, created_at)
+  SELECT lower(hex(randomblob(16))), a.user_id,
+    'initial_super_admin_bootstrap', 'admin', a.user_id, ?,
+    '{"method":"one_time_d1_batch","one_time":true}', ?
+  FROM kh_admins AS a
+  JOIN kh_users AS u ON u.id = a.user_id
+  WHERE a.role = 'super_admin'
+    AND a.is_active = 1
+    AND u.phone = ?
+    AND u.status = 'active'
+    AND u.phone_verified_at IS NOT NULL
+    AND (SELECT COUNT(*) FROM kh_admins) = 1
+    AND NOT EXISTS (
+      SELECT 1 FROM kh_admin_audit_logs
+      WHERE action = 'initial_super_admin_bootstrap'
+    )
+`).bind(approvalReason.trim(), now, verifiedPhone);
+
+// D1 batch is the atomic boundary: both writes commit, or neither does.
+const results = await db.batch([adminInsert, auditInsert]);
+const insertedAdmin = Number(results?.[0]?.meta?.changes ?? 0);
+const insertedAudit = Number(results?.[1]?.meta?.changes ?? 0);
+if (insertedAdmin !== 1 || insertedAudit !== 1) {
+  // Do not retry blindly. Inspect the database read-only first.
+  throw new Error(
+    `Bootstrap did not complete as expected (admin=${insertedAdmin}, audit=${insertedAudit}). Stop and investigate.`
+  );
+}
 ```
 
-Important: Execute the insertion and audit as a controlled single transaction using a D1-compatible transaction workflow. If the console does not support explicit transactions, do not paste this block; use a reviewed D1 batch with the same conditional guards and verify each statement's affected-row count. Do not rerun blindly after an uncertain result.
+Important: the preflight SELECT is a safety check for the operator, not the concurrency control. The guarded INSERT and the audit INSERT execute together in `db.batch()`. If the target account is missing/unverified, an admin already exists, or the audit row cannot be written, the affected-row checks fail; do not retry until read-only inspection establishes the exact state.
 
 ## Post-checks
 
@@ -87,6 +118,6 @@ Confirm exactly one active super-admin and exactly one matching audit record. Te
 
 ## Stop conditions
 
-Stop without changes if the D1 identity/binding is uncertain, the intended account is not verified and active, any admin row already exists, the transaction semantics are unclear, or owner approval has not been explicitly given.
+Stop without changes if the D1 identity/binding is uncertain, the intended account is not verified and active, any admin row already exists, batch result counts are not exactly one each, or owner approval has not been explicitly given.
 
 This runbook is not a migration and has not been executed. It does not create a database, bind a Worker, send SMS, change Denta, merge PR #9, or deploy production.
