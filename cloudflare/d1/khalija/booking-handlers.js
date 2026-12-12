@@ -62,6 +62,22 @@ export function createKhalijaBookingHandlers({ db, cryptoImpl = globalThis.crypt
     return { session, member };
   }
 
+  async function applyPublicBookingLimit(request, phone) {
+    const ip = request.headers.get("cf-connecting-ip") || "unknown";
+    const ipHash = await sha256Hex("ip:" + ip, cryptoImpl);
+    const phoneHash = await sha256Hex("phone:" + phone, cryptoImpl);
+    const now = clock().toISOString();
+    const inserted = await db.prepare(
+      "INSERT INTO kh_public_booking_attempts (id, ip_hash, phone_hash, created_at) " +
+      "SELECT ?, ?, ?, ? WHERE " +
+      "(SELECT COUNT(*) FROM kh_public_booking_attempts WHERE ip_hash = ? AND created_at > ?) < 10 " +
+      "AND (SELECT COUNT(*) FROM kh_public_booking_attempts WHERE phone_hash = ? AND created_at > ?) < 3"
+    ).bind(cryptoImpl.randomUUID(), ipHash, phoneHash, now,
+      ipHash, new Date(clock().getTime() - 3600000).toISOString(),
+      phoneHash, new Date(clock().getTime() - 3600000).toISOString()).run();
+    return (inserted?.meta?.changes ?? inserted?.changes ?? 0) === 1;
+  }
+
   async function createServiceBooking({ request, body }) {
     if (!ready()) return json({ error: "booking_unavailable" }, 503);
     const availabilityId = clean(body?.availabilityId, 80);
@@ -73,6 +89,7 @@ export function createKhalijaBookingHandlers({ db, cryptoImpl = globalThis.crypt
         !Number.isInteger(quantity) || quantity < 1 || quantity > 10) {
       return json({ error: "invalid_booking_details" }, 400);
     }
+    if (!await applyPublicBookingLimit(request, customerPhone)) return json({ error: "booking_rate_limited" }, 429);
     const slot = await db.prepare(
       "SELECT a.id, a.business_id, a.starts_at, a.ends_at, a.status, a.capacity, a.reserved_count, " +
       "s.title AS service_title, b.title AS business_title " +
@@ -123,6 +140,7 @@ export function createKhalijaBookingHandlers({ db, cryptoImpl = globalThis.crypt
         guests > 100 || !Number.isInteger(unitsCount) || unitsCount < 1 || unitsCount > 20) {
       return json({ error: "invalid_lodging_booking_details" }, 400);
     }
+    if (!await applyPublicBookingLimit(request, customerPhone)) return json({ error: "booking_rate_limited" }, 429);
     const unit = await db.prepare(
       "SELECT u.id, u.business_id, u.title, u.capacity_guests, u.quantity, b.title AS business_title " +
       "FROM kh_lodging_units u JOIN kh_businesses b ON b.id = u.business_id " +
