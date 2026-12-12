@@ -18,7 +18,7 @@ const iranPhone = value => {
   if (/^\+989\d{9}$/.test(p)) return p;
   return null;
 };
-// Service reservations are instants; lodging reservations are Iranian calendar days.
+// Service reservations are instants; lodging uses Tehran-local Gregorian calendar days.
  // Keep these parsers separate so timezone conversion cannot shift a hotel night.
 export function normalizeBookingDate(value) {
   if (typeof value !== "string") return null;
@@ -40,7 +40,7 @@ export function normalizeLodgingDate(value) {
     : null;
 }
 
-function iranCalendarDate(date) {
+export function iranCalendarDate(date) {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Tehran", year: "numeric", month: "2-digit", day: "2-digit"
   }).formatToParts(date);
