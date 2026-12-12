@@ -1,0 +1,103 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, resolve } from "node:path";
+import Database from "better-sqlite3";
+import { createD1SqliteAdapter } from "../src/d1-sqlite-adapter.js";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const schemaPath = resolve(here, "../../cloudflare/d1/khalija/0001_initial_schema.sql");
+const schema = readFileSync(schemaPath, "utf8");
+
+function seeded() {
+  const raw = new Database(":memory:");
+  raw.exec(schema);
+  const db = createD1SqliteAdapter(raw);
+  raw.prepare("INSERT INTO kh_users (id, display_name) VALUES (?, ?)").run("owner-1", "مالک آزمایشی");
+  raw.prepare(
+    "INSERT INTO kh_businesses (id, owner_user_id, category_id, title, status) VALUES (?, ?, ?, ?, 'approved')"
+  ).run("business-1", "owner-1", "cat-beauty", "کسب‌وکار آزمایشی");
+  raw.prepare(
+    "INSERT INTO kh_services (id, business_id, title, duration_minutes) VALUES (?, ?, ?, ?)"
+  ).run("service-1", "business-1", "خدمت آزمایشی", 30);
+  raw.prepare(
+    "INSERT INTO kh_availability (id, business_id, service_id, starts_at, ends_at, capacity, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)"
+  ).run("slot-1", "business-1", "service-1", "2099-01-01T10:00:00.000Z",
+    "2099-01-01T10:30:00.000Z", 1, "owner-1");
+  raw.prepare(
+    "INSERT INTO kh_lodging_units (id, business_id, title, quantity) VALUES (?, ?, ?, ?)"
+  ).run("unit-1", "business-1", "اتاق آزمایشی", 1);
+  return { raw, db };
+}
+
+test("actual Khalija schema migrates and exposes its seeded active categories", async () => {
+  const { raw, db } = seeded();
+  try {
+    const categories = await db.prepare(
+      "SELECT slug FROM kh_categories WHERE is_active = 1 ORDER BY sort_order"
+    ).all();
+    assert.equal(categories.results.length, 9);
+    assert.ok(categories.results.some(row => row.slug === "beauty"));
+    assert.ok(categories.results.some(row => row.slug === "travel"));
+    assert.equal(raw.pragma("foreign_keys", { simple: true }), 1);
+  } finally { raw.close(); }
+});
+
+test("actual service-capacity trigger rejects the second booking for the last place", async () => {
+  const { raw, db } = seeded();
+  const insert = id => db.prepare(
+    "INSERT INTO kh_service_bookings (id, booking_code, availability_id, business_id, customer_name, customer_phone, quantity) " +
+    "VALUES (?, ?, 'slot-1', 'business-1', ?, ?, 1)"
+  ).bind(id, "CODE-" + id, "مشتری آزمایشی", "09120000000");
+  try {
+    const first = await insert("booking-1").run();
+    assert.equal(first.meta.changes, 1);
+    assert.equal((await db.prepare("SELECT reserved_count FROM kh_availability WHERE id = 'slot-1'").first()).reserved_count, 1);
+    await assert.rejects(() => insert("booking-2").run(), /SERVICE_CAPACITY_UNAVAILABLE/);
+    assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM kh_service_bookings").first()).n, 1);
+  } finally { raw.close(); }
+});
+
+test("actual service cancellation restores capacity once", async () => {
+  const { raw, db } = seeded();
+  try {
+    await db.prepare(
+      "INSERT INTO kh_service_bookings (id, booking_code, availability_id, business_id, customer_name, customer_phone, quantity) " +
+      "VALUES ('booking-1', 'CODE-1', 'slot-1', 'business-1', 'مشتری', '09120000000', 1)"
+    ).run();
+    await db.prepare("UPDATE kh_service_bookings SET status = 'cancelled' WHERE id = 'booking-1'").run();
+    assert.equal((await db.prepare("SELECT reserved_count FROM kh_availability WHERE id = 'slot-1'").first()).reserved_count, 0);
+    await db.prepare("UPDATE kh_service_bookings SET status = 'cancelled' WHERE id = 'booking-1'").run();
+    assert.equal((await db.prepare("SELECT reserved_count FROM kh_availability WHERE id = 'slot-1'").first()).reserved_count, 0);
+  } finally { raw.close(); }
+});
+
+test("actual lodging overlap trigger prevents booking beyond unit quantity", async () => {
+  const { raw, db } = seeded();
+  try {
+    const insert = (id, checkIn, checkOut) => db.prepare(
+      "INSERT INTO kh_lodging_bookings (id, booking_code, unit_id, business_id, customer_name, customer_phone, check_in, check_out, guests, units_count, hold_expires_at) " +
+      "VALUES (?, ?, 'unit-1', 'business-1', 'مهمان آزمایشی', '09120000000', ?, ?, 1, 1, '2099-12-31T23:59:59.000Z')"
+    ).bind(id, "ROOM-" + id, checkIn, checkOut);
+    await insert("stay-1", "2099-05-01", "2099-05-04").run();
+    await assert.rejects(() => insert("stay-2", "2099-05-03", "2099-05-05").run(),
+      /LODGING_CAPACITY_UNAVAILABLE/);
+    await insert("stay-3", "2099-05-04", "2099-05-06").run();
+    assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM kh_lodging_bookings").first()).n, 2);
+  } finally { raw.close(); }
+});
+
+test("actual lodging trigger rejects confirmation after the temporary hold expired", async () => {
+  const { raw, db } = seeded();
+  try {
+    await db.prepare(
+      "INSERT INTO kh_lodging_bookings (id, booking_code, unit_id, business_id, customer_name, customer_phone, check_in, check_out, guests, units_count, hold_expires_at) " +
+      "VALUES ('stay-expired', 'ROOM-EXPIRED', 'unit-1', 'business-1', 'مهمان', '09120000000', '2099-06-01', '2099-06-02', 1, 1, '2000-01-01T00:00:00.000Z')"
+    ).run();
+    await assert.rejects(() => db.prepare(
+      "UPDATE kh_lodging_bookings SET status = 'confirmed' WHERE id = 'stay-expired'"
+    ).run(), /LODGING_HOLD_EXPIRED/);
+    assert.equal((await db.prepare("SELECT status FROM kh_lodging_bookings WHERE id = 'stay-expired'").first()).status, "pending");
+  } finally { raw.close(); }
+});
