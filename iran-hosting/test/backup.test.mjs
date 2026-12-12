@@ -116,7 +116,7 @@ test("retains only the newest matching Khalija backups and leaves unrelated file
 });
 
 test("refuses invalid retention counts and never deletes a protected matching database path", async () => {
-  const { writeFile } = await import("node:fs/promises");
+  const { writeFile, access } = await import("node:fs/promises");
   const directory = await mkdtemp(join(tmpdir(), "khalija-retention-"));
   const protectedFile = join(directory, "khalija-backup-20261201T010000Z.sqlite");
   try {
