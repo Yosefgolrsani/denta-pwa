@@ -5,59 +5,45 @@ Status: preparation only. This document does not authorize applying SQL, deployi
 ## Current boundary
 - Customer page: `khalija-customer.html`
 - Dedicated API router: `cloudflare/d1/khalija/api.js`
-- Handler composition: `cloudflare/d1/khalija/auth-api.js`
 - Dedicated Worker entrypoint: `cloudflare/khalija-worker.js`
 - D1 schema: `cloudflare/d1/khalija/0001_initial_schema.sql`
-- D1 database: `khalija-db` (created, schema not applied)
+- Dedicated D1 database: `khalija-db` (created; schema not applied)
 - No live D1 runtime has been tested. CI/SQLite tests are simulations.
 
-## Confirmed page dependencies that must be removed before D1 cutover
-The customer page currently:
-- Loads `/api/khalija-config`, creates a Supabase client, and reads categories from `khalija_categories`.
-- Reads availability with a Supabase join over `khalija_availability`, `khalija_businesses`, and `khalija_services`.
-- Creates service and lodging bookings through Supabase RPCs.
-- Searches lodging and creates booking reports through Supabase RPCs.
-- Loads the Supabase JS CDN library.
+## Verified customer-page state
+- The customer page imports the D1 API client and response adapters.
+- `configuredOrigin` is deliberately empty. Initialization fails closed until the dedicated Worker is deployed and its exact origin is configured.
+- The customer page still contains legacy Supabase RPC calls for service booking, lodging booking, and customer reports. These paths must be removed before D1 cutover; do not activate the page by merely filling in the API origin.
+- The page must not fall back to the Denta Worker, shared Supabase project, or any Denta/Arianet credential.
 
-Do not simply replace the URL: the current UI data contract differs from the D1 API contract.
+## Existing tested response adapters
+The following adapter functions and tests already exist in `customer-adapters.js`:
+- Categories: D1 `title_fa` maps to the UI's `name_fa`.
+- Service search: flat D1 rows map to the nested business/service view model, including real coordinates and Toman prices.
+- Lodging search: D1 inventory, nightly price, address, and coordinates map to the UI model. No business description is fabricated.
+- Malformed rows are discarded.
 
-## Response-shape mapping required
+The D1 service search response includes `availability_id`, business/service identifiers and titles, province/city/address, coordinates, category, price, times, and remaining capacity.
 
-### Categories
-D1: `{ items: [{ id, parent_id, slug, title_fa, kind }] }`
-UI currently expects category fields `name_fa` and `slug`.
-Adapter should map `title_fa → name_fa`.
-
-### Service search
-D1: `{ items: [{ availability_id, business_id, business_title, province, city, address, latitude, longitude, category, category_title, service_id, service_title, duration_minutes, price_toman, starts_at, ends_at, capacity_remaining }] }`
-UI currently expects:
-- top-level `id`, `starts_at`, `ends_at`, `capacity_remaining`
-- `business: { id, name, province, city, location_lat, location_lng, category: { slug, name_fa } }`
-- `service: { id, title, duration_minutes, price_amount }`
-Adapter must construct this nested shape, mapping `availability_id → id`, `business_title → business.name`, `latitude/longitude → location_lat/location_lng`, `category_title → category.name_fa`, `service_title → service.title`, and `price_toman → service.price_amount`.
-The current D1 query does not return a public note field; do not fabricate one.
-
-### Lodging search
-D1: `{ items: [{ unit_id, business_id, business_title, unit_title, unit_type, capacity_guests, price_per_night_toman, province, city, address, latitude, longitude, units_remaining }] }`
-UI currently expects `business_name`, `nightly_rate`, `location_lat`, `location_lng`, and `inventory_remaining`.
-Adapter should map these fields. D1 query must also return a safe business description if the UI continues displaying it; otherwise remove that UI field. The current UI asks for a city and date range; the D1 API also supports province and guest count.
+The D1 lodging search response includes unit/business identifiers and titles, unit type, guest capacity, nightly price, location, and `units_remaining`.
 
 ## Booking and reporting blockers
-- Service booking route is `POST /api/khalija/bookings/service`; payload fields: `availabilityId`, `customerName`, `customerPhone`, optional `customerNote`, optional `quantity`.
-- Lodging booking route is `POST /api/khalija/bookings/lodging`; payload fields: `unitId`, `customerName`, `customerPhone`, `checkIn`, `checkOut`, `guests`, optional `unitsCount`, optional `customerNote`.
-- Current lodging date inputs submit `YYYY-MM-DD`, but booking handler's `validDate` currently accepts only ISO timestamps with a time and timezone. Align the contract safely before enabling lodging booking.
-- Booking handlers allow guest bookings (no session required), with hashed IP/phone rate limiting and capacity triggers. The UI must show a pending request, not a confirmed reservation.
-- Reports handler currently requires an authenticated session and verifies booking ownership by `customer_user_id`. Guest-created bookings have a null `customer_user_id`, so the current anonymous customer report UI cannot use this endpoint.
-- UI report reason values such as `service_issue`, `price_issue`, `stay_issue`, and `no_show` do not match D1 report categories (`complaint`, `fraud`, `safety`, `license`, `content`, `other`). Design a secure guest-report verification mechanism or require sign-in and update the UI; do not weaken ownership checks.
-- The page must not show a success message until the D1 API returns a successful response.
+- D1 service booking route: `POST /api/khalija/bookings/service`; fields: `availabilityId`, `customerName`, `customerPhone`, optional `customerNote`, optional `quantity`.
+- D1 lodging booking route: `POST /api/khalija/bookings/lodging`; fields: `unitId`, `customerName`, `customerPhone`, `checkIn`, `checkOut`, `guests`, optional `unitsCount`, optional `customerNote`.
+- Lodging date parsing has been updated: `normalizeLodgingDate` accepts valid Gregorian `YYYY-MM-DD` calendar dates, rejects invalid dates, and preserves date-only semantics. The earlier audit note claiming that the handler only accepted timestamps is obsolete.
+- Lodging booking uses Tehran's calendar date for the minimum check-in date and creates a 15-minute pending hold. The database trigger checks overlapping confirmed stays and still-active pending holds against unit inventory.
+- Service and lodging public bookings are guest-capable, rate-limited using one-way IP/phone hashes, and must be displayed as pending requests until the business confirms them.
+- Reports still require an authenticated session and verify ownership through `customer_user_id`. Guest-created bookings have no customer user ID, so the current anonymous report UI cannot call this endpoint safely.
+- The legacy UI report reasons do not match D1 report categories. Implement a deliberate, verified guest-report flow or require sign-in; do not weaken ownership or CSRF checks.
+- Legacy Supabase booking/report calls must be removed and replaced with the D1 routes before showing any success state.
 
 ## Safe implementation sequence
-1. Add tested response adapters for categories, service search, and lodging search.
-2. Add a single explicit API base configuration for the dedicated Worker; do not use relative paths that could hit the Denta Worker accidentally.
-3. Replace Supabase reads only after adapters and tests pass; remove the Supabase CDN dependency only when no remaining code uses it.
-4. Align guest booking date/payload handling and verify the capacity/hold behavior.
-5. Decide and implement a secure reporting flow for guest bookings; keep rate limiting and ownership verification.
-6. Test API route wiring, response contracts, empty/error states, and map coordinates using local mocks.
+1. Keep the existing tested response adapters and add end-to-end contract tests for the customer page.
+2. Keep the API origin unset until the isolated Worker is deployed and the exact customer origin/CORS policy is verified.
+3. Remove all legacy Supabase reads, RPC calls, and CDN dependencies from the customer page; use only the explicit dedicated D1 API client.
+4. Implement service and lodging booking submissions against D1, with pending-state messaging and server-returned booking codes.
+5. Decide and implement secure customer report verification without weakening ownership, authentication, or CSRF.
+6. Verify lodging search overlap and remaining inventory, service map coordinates, empty/error states, and route behavior with local mocks.
 7. Only after code review, separately request approval before applying schema to the dedicated D1 or deploying the isolated Worker.
 
 ## Explicitly not done
