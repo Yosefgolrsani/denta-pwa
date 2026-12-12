@@ -270,7 +270,7 @@ export function createKhalijaBookingHandlers({ db, cryptoImpl = globalThis.crypt
     service_booking_create: createServiceBooking,
     lodging_booking_create: createLodgingBooking,
     business_collection_get_bookings: getBusinessBookings,
-    business_collection_get_lodging-bookings: getBusinessLodgingBookings,
+    "business_collection_get_lodging-bookings": getBusinessLodgingBookings,
     booking_status_update: updateBookingStatus
   };
 }
