@@ -13,6 +13,7 @@ def fresh_db():
       INSERT INTO kh_users (id, phone, status, phone_verified_at)
       VALUES ('user-1', '+989120000000', 'active', '2026-12-12T00:00:00Z')
     """)
+    db.commit()
     return db
 
 def run_bootstrap(db, phone="+989120000000"):
@@ -80,6 +81,7 @@ assert db.execute("SELECT COUNT(*) FROM kh_admin_audit_logs").fetchone()[0] == 0
 # Existing administrator: the one-time operation cannot add another admin or audit row.
 db = fresh_db()
 db.execute("INSERT INTO kh_admins (user_id, role) VALUES ('user-1', 'super_admin')")
+db.commit()
 assert not run_bootstrap(db)
 assert db.execute("SELECT COUNT(*) FROM kh_admins").fetchone()[0] == 1
 assert db.execute("SELECT COUNT(*) FROM kh_admin_audit_logs").fetchone()[0] == 0
@@ -90,6 +92,7 @@ db.execute("""
   INSERT INTO kh_admin_audit_logs (id, action, target_type)
   VALUES ('prior-event', 'initial_super_admin_bootstrap', 'admin')
 """)
+db.commit()
 assert not run_bootstrap(db)
 assert db.execute("SELECT COUNT(*) FROM kh_admins").fetchone()[0] == 0
 assert db.execute("SELECT COUNT(*) FROM kh_admin_audit_logs").fetchone()[0] == 1
