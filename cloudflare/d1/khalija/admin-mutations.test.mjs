@@ -214,7 +214,7 @@ test("super admin changes role with an atomic audit record and last-admin guard"
   assert.equal((await response.json()).targetType, "admin");
   assert.equal(db.batchStatements.length, 2);
   assert.match(db.batchStatements[0].sql, /UPDATE kh_admins SET role = \?, is_active = \?/);
-  assert.match(db.batchStatements[0].sql, /COUNT\(\*\).*role = 'super_admin'.*is_active = 1/s);
+  assert.ok(db.batchStatements[0].sql.includes("SELECT COUNT(*) FROM kh_admins") && db.batchStatements[0].sql.includes("role = 'super_admin' AND is_active = 1"));
   assert.match(db.batchStatements[1].sql, /INSERT INTO kh_admin_audit_logs/);
   assert.match(db.batchStatements[1].sql, /WHERE changes\(\) = 1/);
 });
