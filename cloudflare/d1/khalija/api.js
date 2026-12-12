@@ -7,28 +7,32 @@ const JSON_HEADERS = {
   "x-content-type-options": "nosniff"
 };
 
+// Each route has a stable handler ID. Dynamic path values are passed as params;
+// handlers should still validate every value and authorize every private operation.
 const ROUTES = [
-  ["GET", /^\/api\/khalija\/health$/],
-  ["GET", /^\/api\/khalija\/categories$/],
-  ["GET", /^\/api\/khalija\/search\/services$/],
-  ["GET", /^\/api\/khalija\/search\/lodging$/],
-  ["POST", /^\/api\/khalija\/auth\/otp\/request$/],
-  ["POST", /^\/api\/khalija\/auth\/otp\/verify$/],
-  ["POST", /^\/api\/khalija\/auth\/login$/],
-  ["POST", /^\/api\/khalija\/auth\/logout$/],
-  ["GET", /^\/api\/khalija\/auth\/me$/],
-  ["POST", /^\/api\/khalija\/businesses$/],
-  ["GET", /^\/api\/khalija\/businesses\/[A-Za-z0-9_-]+$/],
-  ["PATCH", /^\/api\/khalija\/businesses\/[A-Za-z0-9_-]+$/],
-  ["GET", /^\/api\/khalija\/businesses\/[A-Za-z0-9_-]+\/(services|availability|lodging-units|bookings|members)$/],
-  ["POST", /^\/api\/khalija\/businesses\/[A-Za-z0-9_-]+\/(services|availability|lodging-units|members)$/],
-  ["PATCH", /^\/api\/khalija\/businesses\/[A-Za-z0-9_-]+\/(services|availability|lodging-units|members)\/[A-Za-z0-9_-]+$/],
-  ["PATCH", /^\/api\/khalija\/businesses\/[A-Za-z0-9_-]+\/location$/],
-  ["POST", /^\/api\/khalija\/bookings\/(service|lodging)$/],
-  ["PATCH", /^\/api\/khalija\/bookings\/[A-Za-z0-9_-]+\/status$/],
-  ["POST", /^\/api\/khalija\/reports$/],
-  ["GET", /^\/api\/khalija\/admin\/(dashboard|businesses|bookings|availability|members|reports|audit-logs)$/],
-  ["PATCH", /^\/api\/khalija\/admin\/(businesses|bookings|members|reports)\/[A-Za-z0-9_-]+\/(review|status|role)$/]
+  { id: "health", method: "GET", pattern: /^\/api\/khalija\/health$/ },
+  { id: "categories", method: "GET", pattern: /^\/api\/khalija\/categories$/ },
+  { id: "search_services", method: "GET", pattern: /^\/api\/khalija\/search\/services$/ },
+  { id: "search_lodging", method: "GET", pattern: /^\/api\/khalija\/search\/lodging$/ },
+  { id: "auth_otp_request", method: "POST", pattern: /^\/api\/khalija\/auth\/otp\/request$/ },
+  { id: "auth_otp_verify", method: "POST", pattern: /^\/api\/khalija\/auth\/otp\/verify$/ },
+  { id: "auth_login", method: "POST", pattern: /^\/api\/khalija\/auth\/login$/ },
+  { id: "auth_logout", method: "POST", pattern: /^\/api\/khalija\/auth\/logout$/ },
+  { id: "auth_me", method: "GET", pattern: /^\/api\/khalija\/auth\/me$/ },
+  { id: "business_create", method: "POST", pattern: /^\/api\/khalija\/businesses$/ },
+  { id: "business_get", method: "GET", pattern: /^\/api\/khalija\/businesses\/([A-Za-z0-9_-]+)$/ },
+  { id: "business_update", method: "PATCH", pattern: /^\/api\/khalija\/businesses\/([A-Za-z0-9_-]+)$/ },
+  { id: "business_collection_get", method: "GET", pattern: /^\/api\/khalija\/businesses\/([A-Za-z0-9_-]+)\/(services|availability|lodging-units|bookings|members)$/ },
+  { id: "business_collection_create", method: "POST", pattern: /^\/api\/khalija\/businesses\/([A-Za-z0-9_-]+)\/(services|availability|lodging-units|members)$/ },
+  { id: "business_item_update", method: "PATCH", pattern: /^\/api\/khalija\/businesses\/([A-Za-z0-9_-]+)\/(services|availability|lodging-units|members)\/([A-Za-z0-9_-]+)$/ },
+  { id: "business_location_update", method: "PATCH", pattern: /^\/api\/khalija\/businesses\/([A-Za-z0-9_-]+)\/location$/ },
+  { id: "service_booking_create", method: "POST", pattern: /^\/api\/khalija\/bookings\/service$/ },
+  { id: "lodging_booking_create", method: "POST", pattern: /^\/api\/khalija\/bookings\/lodging$/ },
+  { id: "booking_status_update", method: "PATCH", pattern: /^\/api\/khalija\/bookings\/([A-Za-z0-9_-]+)\/status$/ },
+  { id: "report_create", method: "POST", pattern: /^\/api\/khalija\/reports$/ },
+  { id: "admin_dashboard", method: "GET", pattern: /^\/api\/khalija\/admin\/dashboard$/ },
+  { id: "admin_collection", method: "GET", pattern: /^\/api\/khalija\/admin\/(businesses|bookings|availability|members|reports|audit-logs)$/ },
+  { id: "admin_item_update", method: "PATCH", pattern: /^\/api\/khalija\/admin\/(businesses|bookings|members|reports)\/([A-Za-z0-9_-]+)\/(review|status|role)$/ }
 ];
 
 function json(data, status = 200, headers = {}) {
@@ -42,8 +46,8 @@ async function readJsonBody(request) {
   const type = (request.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
   if (type !== "application/json") return { error: json({ error: "unsupported_media_type" }, 415) };
 
-  const length = Number(request.headers.get("content-length") || "0");
-  if (Number.isFinite(length) && length > MAX_BODY_BYTES) {
+  const rawLength = request.headers.get("content-length");
+  if (rawLength !== null && (!/^\d+$/.test(rawLength) || Number(rawLength) > MAX_BODY_BYTES)) {
     return { error: json({ error: "payload_too_large" }, 413) };
   }
 
@@ -82,21 +86,23 @@ export function createKhalijaApi({ db = null, handlers = {}, maxBodyBytes = MAX_
 
   return async function handleKhalijaApi(request, env = {}) {
     const url = new URL(request.url);
-    const path = url.pathname.replace(/\/$/, "") || "/";
+    const path = url.pathname.replace(/\/+$/, "") || "/";
     if (!path.startsWith("/api/khalija/")) return json({ error: "not_found" }, 404);
 
     const method = request.method.toUpperCase();
-    const route = ROUTES.find(([allowedMethod, pattern]) => allowedMethod === method && pattern.test(path));
-    if (!route) {
-      const pathExists = ROUTES.some(([, pattern]) => pattern.test(path));
-      return json({ error: pathExists ? "method_not_allowed" : "not_found" },
-        pathExists ? 405 : 404,
-        pathExists ? { allow: ROUTES.filter(([, pattern]) => pattern.test(path)).map(([m]) => m).filter((m, i, a) => a.indexOf(m) === i).join(", ") } : {});
+    const matched = ROUTES.map(route => ({ route, match: path.match(route.pattern) }))
+      .find(entry => entry.match);
+    if (!matched) return json({ error: "not_found" }, 404);
+    const { route, match } = matched;
+    if (route.method !== method) {
+      return json({ error: "method_not_allowed" }, 405, { allow: route.method });
     }
 
     if (method !== "GET") {
+      // Browser write requests must carry the exact same-origin Origin header.
+      // Authentication and CSRF-token validation remain mandatory in real handlers.
       const origin = request.headers.get("origin");
-      if (origin && origin !== url.origin) return json({ error: "origin_not_allowed" }, 403);
+      if (!origin || origin !== url.origin) return json({ error: "origin_not_allowed" }, 403);
     }
 
     let body;
@@ -109,7 +115,8 @@ export function createKhalijaApi({ db = null, handlers = {}, maxBodyBytes = MAX_
       }
     }
 
-    const handler = handlers[method + " " + path] || handlers[method + " " + route[1].source];
+    const params = match.slice(1);
+    const handler = handlers[method + " " + path] || handlers[route.id];
     if (!handler) {
       if (path === "/api/khalija/health" && method === "GET") {
         return json({ ok: true, service: "khalija-api", state: "skeleton_only" });
@@ -120,7 +127,7 @@ export function createKhalijaApi({ db = null, handlers = {}, maxBodyBytes = MAX_
     try {
       // The router never discovers or falls back to another database. A handler
       // receives only the explicitly injected Khalija DB (which may be null).
-      const result = await handler({ request, url, path, method, body, db, env });
+      const result = await handler({ request, url, path, method, body, params, db, env });
       if (result instanceof Response) return result;
       return json(result ?? { ok: true });
     } catch {
