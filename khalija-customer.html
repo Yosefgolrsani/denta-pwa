@@ -80,7 +80,7 @@ footer{text-align:center;color:#9aa2ad;font-size:10px;padding:22px}
 <script>
 (function(){
 const $=id=>document.getElementById(id);
-let sb,allSlots=[],selectedSlot=null,selectedStay=null,stayRows=[],allStayRows=[],serviceMap=null,serviceLayer=null,lodgingLayer=null,routeLayer=null,userMarker=null,userLocation=null,nearbyMode=false,radiusKm=10,serviceMarkerIndex=new Map(),stayMarkerIndex=new Map();
+let apiGet=null,apiPaths=null,adaptItems=null,adaptCategory=null,adaptServiceSearchItem=null,adaptLodgingSearchItem=null,apiOrigin='',allSlots=[],selectedSlot=null,selectedStay=null,stayRows=[],allStayRows=[],serviceMap=null,serviceLayer=null,lodgingLayer=null,routeLayer=null,userMarker=null,userLocation=null,nearbyMode=false,radiusKm=10,serviceMarkerIndex=new Map(),stayMarkerIndex=new Map();
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const faDate=v=>new Intl.DateTimeFormat('fa-IR',{dateStyle:'full',timeStyle:'short'}).format(new Date(v));
 const digits=s=>String(s||'').replace(/[۰-۹٠-٩]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)>=0?'۰۱۲۳۴۵۶۷۸۹'.indexOf(d):'0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]);
@@ -108,22 +108,36 @@ function openStayBooking(row){selectedSlot=null;selectedStay=row;$('bookingForm'
 function updateStayEstimate(){if(!selectedStay)return;const ci=new Date($('stayBookingIn').value+'T00:00:00'),co=new Date($('stayBookingOut').value+'T00:00:00'),qty=Number($('stayBookingQty').value),guests=Number($('stayBookingGuests').value),nights=Math.round((co-ci)/86400000);const valid=Number.isFinite(nights)&&nights>0&&nights<=90&&Number.isInteger(qty)&&qty>0&&Number.isInteger(guests)&&guests>0&&guests<=Number(selectedStay.capacity_guests)*qty;$('stayBookingEstimate').textContent=valid?'مبلغ برآوردی '+(Number(selectedStay.nightly_rate)*nights*qty).toLocaleString('fa-IR')+' تومان · '+nights.toLocaleString('fa-IR')+' شب':'تاریخ یا تعداد اتاق و مهمان را بررسی کن.';$('stayBookingOut').min=$('stayBookingIn').value}
 function closeBooking(){$('modal').style.display='none';selectedSlot=null;selectedStay=null}
 async function init(){
- // Fail closed until the dedicated Khalija D1 Worker is deployed and the
- // customer page has been migrated to its documented API contract.
- // Never load /api/khalija-config or connect this page to the legacy Denta/Supabase project.
- throw Error('تنظیمات اتصال D1 خالی‌جا هنوز تنظیم نشده است؛ صفحه مشتری تا آماده‌شدن Worker مستقل غیرفعال است.');
+ // Public search is prepared for the independent D1 API only.
+ // Keep this blank until the isolated Worker is deployed and its CORS origin is configured.
+ const configuredOrigin='';
+ const [api,adapters]=await Promise.all([
+  import('./cloudflare/d1/khalija/customer-api.js'),
+  import('./cloudflare/d1/khalija/customer-adapters.js')
+ ]);
+ apiGet=api.khalijaGetJson;apiPaths=api.KHALIJA_API_PATHS;
+ adaptItems=adapters.adaptItems;adaptCategory=adapters.adaptCategory;
+ adaptServiceSearchItem=adapters.adaptServiceSearchItem;
+ adaptLodgingSearchItem=adapters.adaptLodgingSearchItem;
+ if(!configuredOrigin)throw Error('آدرس Worker مستقل خالی‌جا هنوز پس از راه‌اندازی تنظیم نشده است.');
+ apiOrigin=configuredOrigin;
+ const categoryData=await apiGet(fetch,apiOrigin,apiPaths.categories,{},location.origin);
+ const categories=adaptItems(categoryData.items,adaptCategory);
+ $('category').innerHTML='<option value="">همه دسته‌ها</option>'+categories.map(x=>'<option value="'+esc(x.slug)+'">'+esc(x.name_fa)+'</option>').join('');
+ await loadSlots();
+ $('searchForm').querySelectorAll('input,select,button').forEach(el=>el.disabled=false);
+ $('stayForm').querySelectorAll('input,button').forEach(el=>el.disabled=false);
 }
 async function loadSlots(){
  showMessage('در حال دریافت ظرفیت‌های آزاد…');
- const now=new Date().toISOString();
- const result=await sb.from('khalija_availability').select('id,starts_at,ends_at,price_amount,note,capacity_remaining,capacity_total,business:khalija_businesses!inner(id,name,province,city,neighborhood,status,location_lat,location_lng,category:khalija_categories(name_fa,slug)),service:khalija_services!inner(id,title,duration_minutes,price_amount,price_unit,is_active)').eq('status','open').gt('starts_at',now).eq('business.status','approved').eq('service.is_active',true).order('starts_at',{ascending:true}).limit(150);
- if(result.error)throw result.error;
- allSlots=result.data||[];
- showMessage(allSlots.length?'ظرفیت‌های آزاد کسب‌وکارهای تأییدشده نمایش داده می‌شوند.':'هنوز ظرفیت آزاد عمومی ثبت نشده است. با تأیید کسب‌وکارها و انتشار ظرفیت‌ها، اینجا نمایش داده می‌شوند.');
+ const params={q:$('q').value.trim(),province:$('province').value.trim(),city:$('city').value.trim(),category:$('category').value};
+ const result=await apiGet(fetch,apiOrigin,apiPaths.services,params,location.origin);
+ allSlots=adaptItems(result.items,adaptServiceSearchItem);
+ showMessage(allSlots.length?'ظرفیت‌های آزاد کسب‌وکارهای تأییدشده نمایش داده می‌شوند.':'هنوز ظرفیت آزاد عمومی مطابق جستجو ثبت نشده است.');
  render();
 }
-$('searchForm').addEventListener('submit',e=>{e.preventDefault();render()});
-$('category').addEventListener('change',render);
+$('searchForm').addEventListener('submit',e=>{e.preventDefault();loadSlots().catch(error=>showMessage('جستجو انجام نشد: '+(error.message||'خطای ارتباط')))});
+$('category').addEventListener('change',()=>loadSlots().catch(error=>showMessage('جستجو انجام نشد: '+(error.message||'خطای ارتباط'))));
 $('closeModal').addEventListener('click',closeBooking);$('cancelBooking').addEventListener('click',closeBooking);
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeBooking()});
 $('bookingForm').addEventListener('submit',async e=>{
@@ -165,7 +179,7 @@ $('radiusSelect').addEventListener('change',()=>{radiusKm=Number($('radiusSelect
 $('clearNearby').addEventListener('click',()=>{nearbyMode=false;render();renderStayRows();$('serviceMapMessage').textContent='فیلتر فاصله غیرفعال شد؛ نتایج شهر و دسته‌بندی نمایش داده می‌شوند.';});
 $('stayBookingIn').addEventListener('change',updateStayEstimate);$('stayBookingOut').addEventListener('change',updateStayEstimate);$('stayBookingQty').addEventListener('input',updateStayEstimate);$('stayBookingGuests').addEventListener('input',updateStayEstimate);
 function ensureStayMap(){if(!ensureServiceMap())return false;stayMap=serviceMap;stayLayer=lodgingLayer;return true}
-$('stayForm').addEventListener('submit',async ev=>{ev.preventDefault();const msg=$('stayMessage'),box=$('stayResults'),btn=$('stayForm').querySelector('button[type=submit]');btn.disabled=true;msg.textContent='در حال بررسی موجودی اتاق‌ها…';box.innerHTML='<div class="empty">در حال جستجو…</div>';allStayRows=[];stayRows=[];if(ensureStayMap()){stayLayer.clearLayers();refreshCombinedMapView()}try{const city=$('stayCity').value.trim(),ci=$('stayIn').value,co=$('stayOut').value,guests=Number($('stayGuests').value);if(!city)throw Error('شهر مقصد را وارد کن.');if(!ci||!co||co<=ci)throw Error('تاریخ خروج باید بعد از تاریخ ورود باشد.');const nights=Math.round((new Date(co+'T00:00:00')-new Date(ci+'T00:00:00'))/86400000);if(nights>90)throw Error('حداکثر مدت اقامت ۹۰ شب است.');if(!Number.isInteger(guests)||guests<1||guests>30)throw Error('تعداد مهمان معتبر نیست.');const r=await sb.rpc('khalija_search_lodging',{p_city:city,p_check_in:ci,p_check_out:co,p_guests:guests});if(r.error)throw r.error;const rows=r.data||[];if(!rows.length){allStayRows=[];stayRows=[];box.innerHTML='<div class="empty">برای این شهر و بازه زمانی، اتاق دارای ظرفیت ثبت‌شده پیدا نشد.</div>';msg.textContent='نتیجه‌ای با موجودی واقعی پیدا نشد. شهر یا تاریخ دیگری را امتحان کن.';if(ensureStayMap()){stayLayer.clearLayers();refreshCombinedMapView()}return}allStayRows=rows;renderStayRows();msg.textContent=rows.length.toLocaleString('fa-IR')+' گزینه دارای ظرفیت در '+city+' پیدا شد. جستجوی اقامتگاه بر اساس شهر مقصد است؛ فیلتر GPS خدمات مستقل است.';if(ensureStayMap()){stayLayer.clearLayers();const bounds=[];stayRows.forEach(x=>{if(Number.isFinite(Number(x.location_lat))&&Number.isFinite(Number(x.location_lng))&&x.location_lat!==null&&x.location_lng!==null){const p=[Number(x.location_lat),Number(x.location_lng)];bounds.push(p);L.marker(p).bindPopup('<strong>'+esc(x.business_name)+'</strong><br>'+esc(x.unit_title)+'<br>'+Number(x.nightly_rate).toLocaleString('fa-IR')+' تومان / شب').addTo(stayLayer)}});refreshCombinedMapView()}}catch(err){allStayRows=[];stayRows=[];if(ensureStayMap()){stayLayer.clearLayers();refreshCombinedMapView()}msg.textContent='جستجوی اقامتگاه انجام نشد: '+(err.message||'خطای نامشخص');box.innerHTML='<div class="empty">امکان دریافت اطلاعات وجود ندارد.</div>'}finally{btn.disabled=false}});
+$('stayForm').addEventListener('submit',async ev=>{ev.preventDefault();const msg=$('stayMessage'),box=$('stayResults'),btn=$('stayForm').querySelector('button[type=submit]');btn.disabled=true;msg.textContent='در حال بررسی موجودی اتاق‌ها…';box.innerHTML='<div class="empty">در حال جستجو…</div>';allStayRows=[];stayRows=[];if(ensureStayMap()){stayLayer.clearLayers();refreshCombinedMapView()}try{const city=$('stayCity').value.trim(),ci=$('stayIn').value,co=$('stayOut').value,guests=Number($('stayGuests').value);if(!city)throw Error('شهر مقصد را وارد کن.');if(!ci||!co||co<=ci)throw Error('تاریخ خروج باید بعد از تاریخ ورود باشد.');const nights=Math.round((new Date(co+'T00:00:00')-new Date(ci+'T00:00:00'))/86400000);if(nights>90)throw Error('حداکثر مدت اقامت ۹۰ شب است.');if(!Number.isInteger(guests)||guests<1||guests>30)throw Error('تعداد مهمان معتبر نیست.');const r=await apiGet(fetch,apiOrigin,apiPaths.lodging,{city,check_in:ci,check_out:co,guests},location.origin);const rows=adaptItems(r.items,adaptLodgingSearchItem);if(!rows.length){allStayRows=[];stayRows=[];box.innerHTML='<div class="empty">برای این شهر و بازه زمانی، اتاق دارای ظرفیت ثبت‌شده پیدا نشد.</div>';msg.textContent='نتیجه‌ای با موجودی واقعی پیدا نشد. شهر یا تاریخ دیگری را امتحان کن.';if(ensureStayMap()){stayLayer.clearLayers();refreshCombinedMapView()}return}allStayRows=rows;renderStayRows();msg.textContent=rows.length.toLocaleString('fa-IR')+' گزینه دارای ظرفیت در '+city+' پیدا شد. جستجوی اقامتگاه بر اساس شهر مقصد است؛ فیلتر GPS خدمات مستقل است.';if(ensureStayMap()){stayLayer.clearLayers();const bounds=[];stayRows.forEach(x=>{if(Number.isFinite(Number(x.location_lat))&&Number.isFinite(Number(x.location_lng))&&x.location_lat!==null&&x.location_lng!==null){const p=[Number(x.location_lat),Number(x.location_lng)];bounds.push(p);L.marker(p).bindPopup('<strong>'+esc(x.business_name)+'</strong><br>'+esc(x.unit_title)+'<br>'+Number(x.nightly_rate).toLocaleString('fa-IR')+' تومان / شب').addTo(stayLayer)}});refreshCombinedMapView()}}catch(err){allStayRows=[];stayRows=[];if(ensureStayMap()){stayLayer.clearLayers();refreshCombinedMapView()}msg.textContent='جستجوی اقامتگاه انجام نشد: '+(err.message||'خطای نامشخص');box.innerHTML='<div class="empty">امکان دریافت اطلاعات وجود ندارد.</div>'}finally{btn.disabled=false}});
 function showBackendUnavailable(error){
  const reason=error&&error.message?error.message:'اتصال برقرار نشد';
  const friendly=reason.includes('تنظیمات اتصال')||reason.includes('تنظیمات پایگاه داده')||reason.includes('503')
