@@ -52,7 +52,7 @@ export default {
         }
       });
     }
-    if (origin && request.method !== "GET") {
+    if (origin && origin !== url.origin && request.method !== "GET") {
       return withCors(json({ error: "cross_origin_method_not_allowed" }, 405), origin);
     }
 
