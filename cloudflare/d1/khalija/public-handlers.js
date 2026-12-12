@@ -53,13 +53,14 @@ export function createKhalijaPublicHandlers({ db, cryptoImpl = globalThis.crypto
     if (city) { where.push("b.city = ?"); args.push(city); }
     if (category) { where.push("(c.slug = ? OR c.id = ?)"); args.push(category, category); }
     if (q) {
-      where.push("(b.title LIKE ? OR b.description LIKE ? OR s.title LIKE ? OR s.description LIKE ?)");
+      where.push("(b.title LIKE ? ESCAPE '\\' OR b.description LIKE ? ESCAPE '\\' OR s.title LIKE ? ESCAPE '\\' OR s.description LIKE ? ESCAPE '\\')");
       const like = "%" + q.replace(/[\\%_]/g, "\\$&") + "%";
       args.push(like, like, like, like);
     }
     const start = from && validDate(from);
     const end = to && validDate(to);
     if (from && !start || to && !end) return json({ error: "invalid_date_filter" }, 400);
+    if (start && end && end < start) return json({ error: "invalid_date_range" }, 400);
     if (start) { where.push("substr(a.starts_at,1,10) >= ?"); args.push(start); }
     if (end) { where.push("substr(a.starts_at,1,10) <= ?"); args.push(end); }
     const sql = "SELECT a.id AS availability_id, b.id AS business_id, b.title AS business_title, " +
@@ -95,7 +96,7 @@ export function createKhalijaPublicHandlers({ db, cryptoImpl = globalThis.crypto
     if (province) { where.push("u.province = ?"); args.push(province); }
     if (city) { where.push("u.city = ?"); args.push(city); }
     if (q) {
-      where.push("(b.title LIKE ? OR u.title LIKE ? OR b.description LIKE ?)");
+      where.push("(b.title LIKE ? ESCAPE '\\' OR u.title LIKE ? ESCAPE '\\' OR b.description LIKE ? ESCAPE '\\')");
       const like = "%" + q.replace(/[\\%_]/g, "\\$&") + "%";
       args.push(like, like, like);
     }
