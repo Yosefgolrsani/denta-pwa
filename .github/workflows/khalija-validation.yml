@@ -11,6 +11,8 @@ on:
       - 'sw.js'
       - 'worker.js'
       - 'supabase/khalija-*.sql'
+      - 'cloudflare/d1/khalija/**'
+      - 'docs/khalija-d1-*.md'
       - '.github/workflows/khalija-validation.yml'
   push:
     branches: ['khalija/**']
@@ -39,7 +41,7 @@ jobs:
           ]
           for page in pages:
               source = pathlib.Path(page).read_text(encoding="utf-8")
-              for index, match in enumerate(re.finditer(r"<script\b[^>]*>([\s\S]*?)</script>", source, re.I), 1):
+              for index, match in enumerate(re.finditer(r"<script\\b[^>]*>([\\s\\S]*?)</script>", source, re.I), 1):
                   code = match.group(1).strip()
                   if not code:
                       continue
@@ -54,7 +56,7 @@ jobs:
           node --check sw.js
           node --check khalija-sw.js
           node --input-type=module --check < worker.js
-      - name: Test isolated Khalija API and authentication primitives
+      - name: Test isolated Khalija API and authentication
         run: node --test cloudflare/d1/khalija/*.test.mjs
       - name: Validate manifest and mascot SVG
         run: |
@@ -183,13 +185,13 @@ jobs:
           import pathlib
           worker = pathlib.Path("worker.js").read_text(encoding="utf-8")
           start = worker.index('if (path === "/api/auth/send-sms")')
-          end = worker.index('// پیش‌نمایش عمومیِ بدون ایندکس خالی‌جا', start)
+          end = worker.index("// پیش‌نمایش عمومیِ بدون ایندکس خالی‌جا", start)
           sms = worker[start:end]
-          assert 'application/json' in sms
-          assert 'contentLength > 32768' in sms
-          assert 'totalBytes > 32768' in sms
-          assert 'webhookId.length > 200' in sms
-          assert 'webhookSignature.length > 4096' in sms
+          assert "application/json" in sms
+          assert "contentLength > 32768" in sms
+          assert "totalBytes > 32768" in sms
+          assert "webhookId.length > 200" in sms
+          assert "webhookSignature.length > 4096" in sms
           print("SMS webhook bounded-input checks OK")
           PY
 
