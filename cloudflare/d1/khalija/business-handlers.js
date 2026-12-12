@@ -58,7 +58,7 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
     const profile = await db.prepare(
       "SELECT b.id, b.title, b.description, b.phone_public, b.province, b.city, b.address, " +
       "b.latitude, b.longitude, b.status, b.verification_status, u.display_name AS owner_name, " +
-      "u.phone, c.slug AS category_slug " +
+      "c.slug AS category_slug " +
       "FROM kh_businesses b JOIN kh_users u ON u.id = b.owner_user_id " +
       "LEFT JOIN kh_categories c ON c.id = b.category_id WHERE b.id = ? LIMIT 1"
     ).bind(businessId).first();
