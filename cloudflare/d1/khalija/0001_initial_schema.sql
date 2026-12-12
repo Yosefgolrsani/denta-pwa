@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS kh_sessions (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES kh_users(id) ON DELETE CASCADE,
   token_hash TEXT NOT NULL UNIQUE,
+  csrf_token_hash TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   expires_at TEXT NOT NULL,
   revoked_at TEXT,
