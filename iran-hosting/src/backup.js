@@ -2,7 +2,7 @@
 import { mkdir, readdir, lstat, unlink } from "node:fs/promises";
 import { dirname, resolve, join } from "node:path";
 
-const BACKUP_NAME = /^khalija-backup-\\d{8}T\\d{6}Z\\.sqlite$/;
+const BACKUP_NAME = /^khalija-backup-\d{8}T\d{6}Z\.sqlite$/;
 
 export async function createVerifiedBackup(database, destination, DatabaseConstructor) {
   if (!database || typeof database.backup !== "function" || typeof database.name !== "string") {
@@ -94,7 +94,7 @@ export async function createAndRotateKhalijaBackup(database, backupDirectory, Da
     throw new RangeError("keepLast must be a positive safe integer.");
   }
 
-  const stamp = now.toISOString().replace(/[-:]/g, "").replace(/\\.\\d{3}Z$/, "Z");
+  const stamp = now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
   const destination = join(resolve(backupDirectory), `khalija-backup-${stamp}.sqlite`);
   const backup = await createVerifiedBackup(database, destination, DatabaseConstructor);
   const retention = await pruneKhalijaBackups(backupDirectory, {
