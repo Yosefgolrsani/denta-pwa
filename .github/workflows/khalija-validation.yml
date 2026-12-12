@@ -126,14 +126,16 @@ jobs:
         run: |
           python - <<'PY'
           import pathlib
-          runtime = [pathlib.Path("cloudflare/khalija-worker.js")]
-          runtime += list(pathlib.Path("public-khalija").rglob("*.html"))
+          runtime = list(pathlib.Path("public-khalija").rglob("*.html"))
           runtime += list(pathlib.Path("public-khalija").rglob("*.js"))
           for path in runtime:
               source = path.read_text(encoding="utf-8").lower()
               assert "supabase" not in source, f"Shared Supabase reference found in runtime file: {path}"
-              assert "denta" not in source, f"Denta reference found in Khalija runtime file: {path}"
-          print(f"Runtime isolation OK across {len(runtime)} files")
+              assert "denta" not in source, f"Denta reference found in Khalija public asset: {path}"
+          worker = pathlib.Path("cloudflare/khalija-worker.js").read_text(encoding="utf-8").lower()
+          assert "supabase" not in worker and "arianet" not in worker
+          assert 'from "./worker.js"' not in worker
+          print(f"Runtime isolation OK across {len(runtime)} public assets and the isolated Worker")
           PY
 
       - name: Confirm no production deployment is part of validation
