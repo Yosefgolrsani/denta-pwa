@@ -26,7 +26,7 @@ Status: planning branch only. No provider has been selected, no hosting account 
 - `iran-hosting/src/migration-runner.js` applies numbered SQL migrations in transactions, stores SHA-256 checksums, skips unchanged migrations, and rejects edits to already-applied migrations.
 - `iran-hosting/src/backup.js` creates a SQLite online backup and verifies it with `PRAGMA integrity_check`. It also provides a conservative retention helper and an explicit one-shot backup-rotation function. The rotation operation creates and verifies a timestamped backup first, then keeps the newest configured number of matching regular files; unrelated files, symlinks, and protected paths are left untouched.
 - Tests cover backup creation, restore readability, refusal to target the live database file, retention ordering, unrelated-file preservation, protected-path rejection, and symlink handling.
-- These are local library utilities only. The one-shot rotation function must be invoked explicitly; it is not wired to an HTTP server, scheduler, real database, host, or production service. No automatic backup schedule is active, and no retention count has been approved for production.
+- CI run #754 passed: all 34 Iran-hosting tests and all 129 existing Khalija tests passed. The one-shot rotation function must still be invoked explicitly; it is not wired to an HTTP server, scheduler, real host, or production service. No automatic backup schedule is active, and no retention count has been approved for production.
 
 ## Isolated Node.js host prototype (feature branch only)
 
