@@ -1,7 +1,7 @@
 // Explicit opt-in local/server bootstrap for Khalija only.
 // Requires Node 22+, a dedicated database path, and explicit migration approval.
 import { mkdir, readFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { dirname, isAbsolute, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 import { applyMigrations } from "./migration-runner.js";
@@ -15,7 +15,8 @@ const databasePath = process.env.KHALIJA_DATABASE_PATH;
 const port = Number(process.env.PORT || 8788);
 const host = process.env.HOST || "127.0.0.1";
 
-if (!databasePath || !resolve(databasePath)) {
+if (typeof databasePath !== "string" || !isAbsolute(databasePath) ||
+    !resolve(databasePath).toLowerCase().includes("khalija")) {
   throw new Error("Set KHALIJA_DATABASE_PATH to a dedicated Khalija SQLite file.");
 }
 if (process.env.KHALIJA_ALLOW_MIGRATIONS !== "1") {
