@@ -16,7 +16,7 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
   const ready = () => Boolean(db && typeof db.prepare === "function" &&
     typeof db.batch === "function" && cryptoImpl?.subtle);
 
-  async function authorizeManager(request, businessId, requireCsrf = true) {
+  async function authorizeManager(request, businessId, requireCsrf = true, allowStaff = false) {
     if (!ready()) return { error: json({ error: "database_unavailable" }, 503) };
     const token = readSessionCookie(request);
     if (!token) return { error: json({ error: "authentication_required" }, 401) };
@@ -39,7 +39,7 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
       "LEFT JOIN kh_business_members m ON m.business_id = b.id AND m.user_id = ? " +
       "WHERE b.id = ? LIMIT 1"
     ).bind(session.user_id, businessId).first();
-    if (!membership || (membership.owner_user_id !== session.user_id && membership.role !== "manager")) {
+    if (!membership || (membership.owner_user_id !== session.user_id && membership.role !== "manager" && !(allowStaff && membership.role === "staff"))) {
       return { error: json({ error: "business_access_denied" }, 403) };
     }
     return { session, business: membership };
@@ -51,9 +51,24 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
     return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
   };
 
+  async function getBusinessProfile({ request, params }) {
+    const [businessId] = params;
+    const auth = await authorizeManager(request, businessId, false, true);
+    if (auth.error) return auth.error;
+    const profile = await db.prepare(
+      "SELECT b.id, b.title, b.description, b.phone_public, b.province, b.city, b.address, " +
+      "b.latitude, b.longitude, b.status, b.verification_status, u.display_name AS owner_name, " +
+      "u.phone, c.slug AS category_slug " +
+      "FROM kh_businesses b JOIN kh_users u ON u.id = b.owner_user_id " +
+      "LEFT JOIN kh_categories c ON c.id = b.category_id WHERE b.id = ? LIMIT 1"
+    ).bind(businessId).first();
+    if (!profile) return json({ error: "business_not_found" }, 404);
+    return json({ business: { ...profile, memberRole: auth.business.role || "owner" } });
+  }
+
   async function getBusinessCollection({ request, params }) {
     const [businessId, collection] = params;
-    const auth = await authorizeManager(request, businessId, false);
+    const auth = await authorizeManager(request, businessId, false, true);
     if (auth.error) return auth.error;
     if (collection === "services") {
       const result = await db.prepare(
@@ -239,6 +254,7 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
 
   return {
     business_create: createBusiness,
+    business_get: getBusinessProfile,
     business_collection_get: getBusinessCollection,
     business_collection_create: async context => context.params[1] === "services"
       ? createService(context) : createAvailability(context),
