@@ -76,7 +76,7 @@ footer{text-align:center;color:#9aa2ad;font-size:10px;padding:22px}
 <div class="actions" style="margin-top:12px"><button class="gold" type="submit" id="submitBooking">ثبت درخواست رزرو</button><button class="secondary" type="button" id="cancelBooking">انصراف</button></div>
 </form>
 </div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
@@ -108,14 +108,10 @@ function openStayBooking(row){selectedSlot=null;selectedStay=row;$('bookingForm'
 function updateStayEstimate(){if(!selectedStay)return;const ci=new Date($('stayBookingIn').value+'T00:00:00'),co=new Date($('stayBookingOut').value+'T00:00:00'),qty=Number($('stayBookingQty').value),guests=Number($('stayBookingGuests').value),nights=Math.round((co-ci)/86400000);const valid=Number.isFinite(nights)&&nights>0&&nights<=90&&Number.isInteger(qty)&&qty>0&&Number.isInteger(guests)&&guests>0&&guests<=Number(selectedStay.capacity_guests)*qty;$('stayBookingEstimate').textContent=valid?'مبلغ برآوردی '+(Number(selectedStay.nightly_rate)*nights*qty).toLocaleString('fa-IR')+' تومان · '+nights.toLocaleString('fa-IR')+' شب':'تاریخ یا تعداد اتاق و مهمان را بررسی کن.';$('stayBookingOut').min=$('stayBookingIn').value}
 function closeBooking(){$('modal').style.display='none';selectedSlot=null;selectedStay=null}
 async function init(){
- if(!window.supabase)throw Error('کتابخانه اتصال بارگذاری نشد؛ اتصال اینترنت را بررسی کن.');
- const response=await fetch('/api/khalija-config',{cache:'no-store'});if(!response.ok)throw Error('تنظیمات اتصال دریافت نشد.');
- const cfg=await response.json();if(!cfg.supabaseUrl||!cfg.supabaseKey)throw Error('تنظیمات پایگاه داده کامل نیست.');
- sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
- const cats=await sb.from('khalija_categories').select('name_fa,slug').eq('is_active',true).order('sort_order');
- if(cats.error)throw cats.error;
- $('category').innerHTML='<option value="">همه دسته‌ها</option>'+(cats.data||[]).map(c=>'<option value="'+esc(c.slug)+'">'+esc(c.name_fa)+'</option>').join('');
- await loadSlots();
+ // Fail closed until the dedicated Khalija D1 Worker is deployed and the
+ // customer page has been migrated to its documented API contract.
+ // Never load /api/khalija-config or connect this page to the legacy Denta/Supabase project.
+ throw Error('تنظیمات اتصال D1 خالی‌جا هنوز تنظیم نشده است؛ صفحه مشتری تا آماده‌شدن Worker مستقل غیرفعال است.');
 }
 async function loadSlots(){
  showMessage('در حال دریافت ظرفیت‌های آزاد…');
