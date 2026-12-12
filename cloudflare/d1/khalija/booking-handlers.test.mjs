@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createKhalijaBookingHandlers, isAllowedBookingTransition } from "./booking-handlers.js";
+import { createKhalijaBookingHandlers, isAllowedBookingTransition, normalizeBookingDate } from "./booking-handlers.js";
 
 const request = (path, method = "POST", body = {}) => new Request("https://khalija.test" + path, {
   method,
@@ -58,4 +58,16 @@ test("booking state machine only permits safe reservation transitions", () => {
   assert.equal(isAllowedBookingTransition("cancelled", "confirmed"), false);
   assert.equal(isAllowedBookingTransition("rejected", "completed"), false);
   assert.equal(isAllowedBookingTransition("completed", "cancelled"), false);
+});
+
+test("lodging date-only values from HTML date inputs normalize to UTC day boundaries", () => {
+  assert.equal(normalizeBookingDate("2027-01-01"), "2027-01-01T00:00:00.000Z");
+  assert.equal(normalizeBookingDate("2027-01-02"), "2027-01-02T00:00:00.000Z");
+  assert.equal(normalizeBookingDate("2027-02-29"), null);
+  assert.equal(normalizeBookingDate("not-a-date"), null);
+});
+
+test("lodging timestamp values still require an explicit timezone", () => {
+  assert.equal(normalizeBookingDate("2027-01-01T12:00:00+03:30"), "2027-01-01T08:30:00.000Z");
+  assert.equal(normalizeBookingDate("2027-01-01T12:00"), null);
 });
