@@ -63,7 +63,9 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
       "LEFT JOIN kh_categories c ON c.id = b.category_id WHERE b.id = ? LIMIT 1"
     ).bind(businessId).first();
     if (!profile) return json({ error: "business_not_found" }, 404);
-    return json({ business: { ...profile, memberRole: auth.business.role || "owner" } });
+    const isStaff = auth.business.owner_user_id !== auth.session.user_id && auth.business.role === "staff";
+    if (isStaff) delete profile.owner_name;
+    return json({ business: { ...profile, memberRole: isStaff ? "staff" : (auth.business.owner_user_id === auth.session.user_id ? "owner" : (auth.business.role || "manager")) } });
   }
 
   async function getBusinessCollection({ request, params }) {
