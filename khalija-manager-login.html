@@ -84,8 +84,8 @@ button{font:inherit;cursor:pointer}.submit{width:100%;border:0;border-radius:12p
    const meResponse=await fetch('/api/khalija/auth/me',{credentials:'same-origin',cache:'no-store'});
    const me=await meResponse.json().catch(()=>({}));
    if(meResponse.ok&&me.authenticated){
-    if(me.business){tell('ورود موفق بود. وضعیت کسب‌وکار: '+me.business.status+'. پنل مدیر هنوز در حال اتصال به پایگاه مستقل است.','ok')}
-    else{location.href='/khalija-business-register.html'}
+    if(me.business){location.replace('/khalija-manager-panel-v2.html')}
+    else{location.replace('/khalija-business-register.html')}
    }else{tell('حساب تأیید شد، اما دریافت نشست کامل نشد. دوباره وارد شو.','error')}
   }catch(error){tell(error.message||'تأیید کد انجام نشد.','error')}
   finally{button.disabled=false;button.textContent='تأیید کد و ادامه'}
