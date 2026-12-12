@@ -108,6 +108,8 @@ export function createKhalijaAdminHandlers({
       statement = "SELECT r.id, r.business_id, b.title AS business_title, r.category, r.description, r.status, r.assigned_to, r.created_at, r.resolved_at FROM kh_reports r LEFT JOIN kh_businesses b ON b.id = r.business_id";
       if (status) { statement += " WHERE r.status = ?"; values.push(status); }
       statement += " ORDER BY r.created_at DESC, r.id LIMIT ? OFFSET ?";
+    } else if (kind === "admins") {
+      statement = "SELECT a.user_id, u.display_name, u.status AS user_status, a.role, a.is_active, a.created_at FROM kh_admins a JOIN kh_users u ON u.id = a.user_id ORDER BY a.created_at DESC, a.user_id LIMIT ? OFFSET ?";
     } else if (kind === "audit-logs") {
       statement = "SELECT id, actor_user_id, action, target_type, target_id, reason, metadata_json, created_at FROM kh_admin_audit_logs ORDER BY created_at DESC, id LIMIT ? OFFSET ?";
     } else return json({ error: "not_found" }, 404);
