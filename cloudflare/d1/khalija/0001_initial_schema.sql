@@ -112,7 +112,7 @@ CREATE TABLE IF NOT EXISTS kh_owner_entitlements (
   granted_by TEXT REFERENCES kh_users(id),
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   CHECK ((plan_code = 'free' AND business_limit = 1) OR
-         (plan_code = 'vip' AND business_limit >= 2))
+         (plan_code = 'vip' AND (business_limit = 0 OR business_limit >= 2)))
 );
 
 CREATE TRIGGER IF NOT EXISTS kh_business_owner_plan_limit
