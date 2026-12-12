@@ -174,7 +174,7 @@ test("creates a verified timestamped backup before applying retention", async ()
     assert.equal(first.integrity, "ok");
     assert.equal(second.integrity, "ok");
     assert.equal(third.integrity, "ok");
-    assert.match(third.path, /khalija-backup-20261212T010203Z\\.sqlite$/);
+    assert.match(third.path, /khalija-backup-20261212T010203Z\.sqlite$/);
     assert.equal(third.kept.length, 2);
     assert.equal(third.removed.length, 1);
     await assert.rejects(() => access(first.path));
