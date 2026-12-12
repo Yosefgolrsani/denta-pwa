@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#203d63"/><stop offset="1" stop-color="#10233d"/></linearGradient><linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd18e"/><stop offset="1" stop-color="#f2a34a"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<circle cx="256" cy="238" r="164" fill="none" stroke="#f5c47b" stroke-opacity=".25" stroke-width="8"/>
+<path d="M157 166c0-37 30-67 67-67h64c37 0 67 30 67 67v149c0 31-25 56-56 56h-86c-31 0-56-25-56-56z" fill="url(#body)" stroke="#fff0d8" stroke-width="12"/>
+<path d="M193 208c0-15 12-27 27-27s27 12 27 27-12 27-27 27-27-12-27-27zm72 0c0-15 12-27 27-27s27 12 27 27-12 27-27 27-27-12-27-27z" fill="#203653"/>
+<path d="M220 278q36 34 72 0" fill="none" stroke="#203653" stroke-width="13" stroke-linecap="round"/>
+<path d="M151 245l-37 27m247-27 37 27M209 370l-18 42m112-42 18 42" fill="none" stroke="#ffd18e" stroke-width="18" stroke-linecap="round"/>
+<path d="M374 107l12 25 27 4-20 19 5 27-24-13-24 13 5-27-20-19 27-4z" fill="#f5a64a"/>
+<text x="256" y="467" font-family="Tahoma,sans-serif" font-size="35" font-weight="bold" fill="#fff" text-anchor="middle">خالی‌جا</text>
+</svg>

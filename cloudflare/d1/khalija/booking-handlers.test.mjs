@@ -1,0 +1,73 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createKhalijaBookingHandlers, isAllowedBookingTransition, normalizeBookingDate } from "./booking-handlers.js";
+
+const request = (path, method = "POST", body = {}) => new Request("https://khalija.test" + path, {
+  method,
+  headers: {
+    origin: "https://khalija.test",
+    "content-type": "application/json"
+  },
+  body: method === "GET" ? undefined : JSON.stringify(body)
+});
+
+test("service booking fails closed when no dedicated D1 database is injected", async () => {
+  const handlers = createKhalijaBookingHandlers({ db: null });
+  const response = await handlers.service_booking_create({
+    request: request("/api/khalija/bookings/service"),
+    body: { availabilityId: "slot", customerName: "Test", customerPhone: "09123456789" }
+  });
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).error, "booking_unavailable");
+});
+
+test("lodging booking fails closed when no dedicated D1 database is injected", async () => {
+  const handlers = createKhalijaBookingHandlers({ db: null });
+  const response = await handlers.lodging_booking_create({
+    request: request("/api/khalija/bookings/lodging"),
+    body: {
+      unitId: "unit", customerName: "Test", customerPhone: "09123456789",
+      checkIn: "2027-01-01T12:00:00+03:30", checkOut: "2027-01-02T12:00:00+03:30",
+      guests: 2, unitsCount: 1
+    }
+  });
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).error, "booking_unavailable");
+});
+
+test("booking status changes fail closed when no dedicated D1 database is injected", async () => {
+  const handlers = createKhalijaBookingHandlers({ db: null });
+  const response = await handlers.booking_status_update({
+    request: request("/api/khalija/bookings/id/status", "PATCH", { status: "confirmed" }),
+    body: { status: "confirmed" },
+    params: ["id"]
+  });
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).error, "booking_unavailable");
+});
+
+
+test("booking state machine only permits safe reservation transitions", () => {
+  assert.equal(isAllowedBookingTransition("pending", "confirmed"), true);
+  assert.equal(isAllowedBookingTransition("pending", "cancelled"), true);
+  assert.equal(isAllowedBookingTransition("pending", "rejected"), true);
+  assert.equal(isAllowedBookingTransition("pending", "completed"), false);
+  assert.equal(isAllowedBookingTransition("confirmed", "cancelled"), true);
+  assert.equal(isAllowedBookingTransition("confirmed", "completed"), true);
+  assert.equal(isAllowedBookingTransition("confirmed", "rejected"), false);
+  assert.equal(isAllowedBookingTransition("cancelled", "confirmed"), false);
+  assert.equal(isAllowedBookingTransition("rejected", "completed"), false);
+  assert.equal(isAllowedBookingTransition("completed", "cancelled"), false);
+});
+
+test("lodging date-only values from HTML date inputs normalize to UTC day boundaries", () => {
+  assert.equal(normalizeBookingDate("2027-01-01"), "2027-01-01T00:00:00.000Z");
+  assert.equal(normalizeBookingDate("2027-01-02"), "2027-01-02T00:00:00.000Z");
+  assert.equal(normalizeBookingDate("2027-02-29"), null);
+  assert.equal(normalizeBookingDate("not-a-date"), null);
+});
+
+test("lodging timestamp values still require an explicit timezone", () => {
+  assert.equal(normalizeBookingDate("2027-01-01T12:00:00+03:30"), "2027-01-01T08:30:00.000Z");
+  assert.equal(normalizeBookingDate("2027-01-01T12:00"), null);
+});

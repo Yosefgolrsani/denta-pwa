@@ -1,0 +1,21 @@
+{
+  "name": "خالی‌جا | پیدا کردن ظرفیت‌های خالی",
+  "short_name": "خالی‌جا",
+  "lang": "fa",
+  "dir": "rtl",
+  "id": "/khalija-customer.html",
+  "start_url": "/khalija-customer.html",
+  "scope": "/khalija-",
+  "display": "standalone",
+  "background_color": "#F1E8FF",
+  "theme_color": "#6427A8",
+  "description": "پیدا کردن زمان‌ها و ظرفیت‌های آزاد کسب‌وکارهای تأییدشده.",
+  "icons": [
+    {
+      "src": "/khalija-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

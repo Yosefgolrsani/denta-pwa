@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "khalija-api-isolated",
+  "main": "./cloudflare/khalija-worker.js",
+  "compatibility_date": "2026-12-12",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "KHALIJA_CUSTOMER_ORIGINS": "https://khalija-complete-admin-and-platform-denta-pwa.yosefgolrsani.workers.dev"
+  },
+  "d1_databases": [
+    {
+      "binding": "KHALIJA_DB",
+      "database_name": "khalija-db",
+      "database_id": "7a517a38-1de1-45d0-bd5b-72ae72c47f8e",
+      "migrations_dir": "./cloudflare/d1/khalija"
+    }
+  ]
+}

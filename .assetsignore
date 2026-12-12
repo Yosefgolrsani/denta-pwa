@@ -1,0 +1,14 @@
+**/.git
+.git
+**/node_modules
+node_modules
+**/.github
+.github
+**/.wrangler
+.wrangler
+**/supabase
+supabase
+**/*.sql
+*.sql
+**/*.map
+*.map

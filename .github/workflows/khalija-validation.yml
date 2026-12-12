@@ -1,0 +1,295 @@
+name: Khalija validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'khalija-*.html'
+      - 'khalija-*.js'
+      - 'khalija-*.svg'
+      - 'khalija-*.webmanifest'
+      - 'sw.js'
+      - 'worker.js'
+      - 'supabase/khalija-*.sql'
+      - 'cloudflare/d1/khalija/**'
+      - 'docs/khalija-d1-*.md'
+      - '.github/workflows/khalija-validation.yml'
+  push:
+    branches: ['khalija/**']
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Check inline JavaScript in Khalija pages
+        shell: bash
+        run: |
+          python - <<'PY'
+          import pathlib, re, subprocess, tempfile
+          pages = [
+              "khalija-admin.html",
+              "khalija-business-panel.html",
+              "khalija-business-register.html",
+              "khalija-customer.html",
+              "khalija-manager-login.html",
+              "khalija-manager-panel-v2.html",
+              "khalija-invite.html",
+              "khalija-sms-test.html",
+              "khalija-preview.html",
+          ]
+          for page in pages:
+              source = pathlib.Path(page).read_text(encoding="utf-8")
+              for index, match in enumerate(re.finditer(r"<script\b[^>]*>([\s\S]*?)</script>", source, re.I), 1):
+                  code = match.group(1).strip()
+                  if not code:
+                      continue
+                  with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as tmp:
+                      tmp.write(code)
+                      tmp.flush()
+                      subprocess.run(["node", "--check", tmp.name], check=True)
+              print(f"JavaScript OK: {page}")
+          PY
+      - name: Check worker JavaScript
+        run: |
+          node --check sw.js
+          node --check khalija-sw.js
+          node --input-type=module --check < worker.js
+
+      - name: Check isolated Khalija Worker entrypoint and configuration
+        run: |
+          node --input-type=module --check < cloudflare/khalija-worker.js
+          python - <<'PY'
+          import json, pathlib
+          config = json.loads(pathlib.Path("wrangler.khalija.jsonc").read_text(encoding="utf-8"))
+          worker = pathlib.Path("cloudflare/khalija-worker.js").read_text(encoding="utf-8")
+          assert config["main"] == "./cloudflare/khalija-worker.js"
+          assert config["name"] == "khalija-api-isolated"
+          assert config["d1_databases"][0]["binding"] == "KHALIJA_DB"
+          assert config["d1_databases"][0]["database_name"] == "khalija-db"
+          assert config["d1_databases"][0]["database_id"] == "7a517a38-1de1-45d0-bd5b-72ae72c47f8e"
+          assert not config["d1_databases"][0]["database_id"].startswith("REPLACE_ONLY_AFTER_APPROVED")
+          assert 'env.KHALIJA_DB' in worker
+          assert 'from "./d1/khalija/auth-api.js"' in worker
+          assert 'from "./worker.js"' not in worker
+          assert "SUPABASE_URL" not in worker and "ARIANET_API_TOKEN" not in worker
+          print("Independent Khalija Worker isolation checks OK (dedicated D1 config verified; no deployment performed)")
+          PY
+      - name: Test isolated Khalija API and authentication
+        run: node --test cloudflare/d1/khalija/*.test.mjs
+      - name: Validate manifest and mascot SVG
+        run: |
+          python - <<'PY'
+          import json, xml.etree.ElementTree as ET
+          with open("khalija-manifest.webmanifest", encoding="utf-8") as f:
+              manifest=json.load(f)
+          assert manifest["start_url"] == "/khalija-customer.html"
+          assert manifest["scope"] == "/khalija-"
+          assert any(icon["src"] == "/khalija-icon.svg" for icon in manifest["icons"])
+          ET.parse("khalija-icon.svg")
+          print("Manifest and SVG OK")
+          PY
+      - name: Keep Khalija isolated from shared Denta database
+        run: |
+          python - <<'PY'
+          import pathlib
+          pages = [
+              "khalija-admin.html",
+              "khalija-business-panel.html",
+              "khalija-business-register.html",
+              "khalija-customer.html",
+              "khalija-manager-login.html",
+              "khalija-sms-test.html",
+          ]
+          api_migrated_pages = {"khalija-business-register.html", "khalija-manager-login.html"}
+          for page in pages:
+              source = pathlib.Path(page).read_text(encoding="utf-8")
+              assert "/api/config" not in source, f"{page} must not use shared Denta config"
+              if page == "khalija-customer.html":
+                  assert "customer-api.js" in source and "customer-adapters.js" in source, "customer search must use isolated API modules"
+                  assert "supabase" not in source.lower(), "customer page must not use shared Supabase client"
+              elif page in api_migrated_pages:
+                  assert "/api/khalija/" in source, f"{page} must use the isolated Khalija API"
+                  assert "supabase" not in source.lower(), f"{page} must not use the shared Supabase client"
+              else:
+                  assert "/api/khalija-config" in source, f"{page} must use Khalija-only config"
+          worker = pathlib.Path("worker.js").read_text(encoding="utf-8")
+          assert 'path === "/api/khalija-config"' in worker
+          assert "KHALIJA_SUPABASE_URL" in worker
+          assert "KHALIJA_SUPABASE_PUBLISHABLE_KEY" in worker
+          print("Khalija backend isolation OK")
+          PY
+
+      - name: Ensure migrations do not disable RLS
+        run: |
+          if grep -RniE 'disable row level security|no force row level security' supabase/khalija-*.sql; then
+            echo "RLS disable statement found"
+            exit 1
+          fi
+          echo "No RLS disable statements found"
+
+      - name: Parse Khalija SQL migrations
+        run: |
+          python -m pip install --quiet pglast
+          python - <<'PY'
+          import pathlib
+          from pglast import parse_sql
+          files = sorted(pathlib.Path("supabase").glob("khalija-*.sql"))
+          for path in sorted(set(files)):
+              parse_sql(path.read_text(encoding="utf-8"))
+              print(f"SQL syntax OK: {path}")
+          PY
+
+      - name: Execute Khalija D1 schema and booking-capacity tests with SQLite
+        run: |
+          python - <<'PY'
+          import pathlib, sqlite3
+          schema = pathlib.Path("cloudflare/d1/khalija/0001_initial_schema.sql").read_text(encoding="utf-8")
+          db = sqlite3.connect(":memory:")
+          db.execute("PRAGMA foreign_keys = ON")
+          db.executescript(schema)
+          db.execute("INSERT INTO kh_users (id, phone) VALUES ('u1', '+989120000000')")
+          db.execute("INSERT INTO kh_businesses (id, owner_user_id, title, status) VALUES ('b1', 'u1', 'Khalija test', 'approved')")
+          db.execute("INSERT INTO kh_services (id, business_id, title, duration_minutes) VALUES ('s1', 'b1', 'Test service', 30)")
+          db.execute("""INSERT INTO kh_availability
+            (id, business_id, service_id, starts_at, ends_at, capacity, created_by)
+            VALUES ('a1', 'b1', 's1', '2999-01-01T10:00:00Z', '2999-01-01T10:30:00Z', 5, 'u1')""")
+          db.execute("""INSERT INTO kh_availability
+            (id, business_id, service_id, starts_at, ends_at, capacity, created_by)
+            VALUES ('a2', 'b1', 's1', '2999-01-02T10:00:00Z', '2999-01-02T10:30:00Z', 5, 'u1')""")
+          db.execute("""INSERT INTO kh_service_bookings
+            (id, booking_code, availability_id, business_id, customer_name, customer_phone, quantity)
+            VALUES ('sb1', 'KHSB1', 'a1', 'b1', 'Test customer', '+989120000001', 2)""")
+          assert db.execute("SELECT reserved_count FROM kh_availability WHERE id='a1'").fetchone()[0] == 2
+          db.execute("UPDATE kh_service_bookings SET quantity=3 WHERE id='sb1'")
+          assert db.execute("SELECT reserved_count FROM kh_availability WHERE id='a1'").fetchone()[0] == 3
+          try:
+              db.execute("UPDATE kh_service_bookings SET availability_id='a2' WHERE id='sb1'")
+              raise AssertionError("A service booking was allowed to move between slots")
+          except sqlite3.IntegrityError as exc:
+              assert "SERVICE_BOOKING_IDENTITY_IMMUTABLE" in str(exc)
+          db.execute("UPDATE kh_service_bookings SET status='cancelled' WHERE id='sb1'")
+          assert db.execute("SELECT reserved_count FROM kh_availability WHERE id='a1'").fetchone()[0] == 0
+          db.execute("""INSERT INTO kh_lodging_units
+            (id, business_id, title, quantity) VALUES ('unit1', 'b1', 'Test room', 1)""")
+          db.execute("""INSERT INTO kh_lodging_bookings
+            (id, booking_code, unit_id, business_id, customer_name, customer_phone,
+             check_in, check_out, guests, status, hold_expires_at)
+            VALUES ('lb1', 'KHLB1', 'unit1', 'b1', 'Guest one', '+989120000002',
+             '2999-02-01', '2999-02-04', 1, 'pending', '2999-01-31T00:00:00Z')""")
+          try:
+              db.execute("""INSERT INTO kh_lodging_bookings
+                (id, booking_code, unit_id, business_id, customer_name, customer_phone,
+                 check_in, check_out, guests, status, hold_expires_at)
+                VALUES ('lb2', 'KHLB2', 'unit1', 'b1', 'Guest two', '+989120000003',
+                 '2999-02-03', '2999-02-05', 1, 'pending', '2999-02-02T00:00:00Z')""")
+              raise AssertionError("Overlapping lodging booking exceeded inventory")
+          except sqlite3.IntegrityError as exc:
+              assert "LODGING_CAPACITY_UNAVAILABLE" in str(exc)
+          db.execute("""INSERT INTO kh_business_invites
+            (id, business_id, phone, role, token_hash, invited_by, expires_at)
+            VALUES ('inv1', 'b1', '+989120000004', 'staff', 'hash-one', 'u1', '2999-01-01T00:00:00Z')""")
+          try:
+              db.execute("""INSERT INTO kh_business_invites
+                (id, business_id, phone, role, token_hash, invited_by, expires_at)
+                VALUES ('inv2', 'b1', '+989120000004', 'staff', 'hash-two', 'u1', '2999-01-01T00:00:00Z')""")
+              raise AssertionError("Duplicate pending invite for same phone was allowed")
+          except sqlite3.IntegrityError:
+              pass
+          db.execute("UPDATE kh_business_invites SET revoked_at='2999-01-01T00:00:00Z' WHERE id='inv1'")
+          db.execute("""INSERT INTO kh_business_invites
+            (id, business_id, phone, role, token_hash, invited_by, expires_at)
+            VALUES ('inv3', 'b1', '+989120000004', 'staff', 'hash-three', 'u1', '2999-01-01T00:00:00Z')""")
+          assert db.execute("SELECT COUNT(*) FROM kh_business_invites WHERE accepted_at IS NULL AND revoked_at IS NULL").fetchone()[0] == 1
+          print("D1 SQLite schema, booking capacity, lodging overlap, and invitation uniqueness tests OK")
+          PY
+
+      - name: Test one-time super-admin bootstrap and fail-closed rollback
+        run: python cloudflare/d1/khalija/bootstrap.test.py
+
+      - name: Ensure Khalija PWA never caches private pages or API data
+        run: |
+          python - <<'PY'
+          import pathlib
+          sw = pathlib.Path("khalija-sw.js").read_text(encoding="utf-8")
+          assert 'const CACHE_NAME = "khalija-public-static-v2"' in sw
+          assert '"/khalija-admin.html"' not in sw
+          assert '"/khalija-business-panel.html"' not in sw
+          assert '"/khalija-customer.html"' not in sw
+          assert '"/khalija-manager-login.html"' not in sw
+          assert 'request.mode === "navigate"' in sw
+          assert 'fetch(request, { cache: "no-store" })' in sw
+          assert 'PUBLIC_STATIC_SET.has(url.pathname)' in sw
+          assert 'url.pathname.startsWith("/khalija-")' not in sw
+          print("PWA private-page and API cache isolation OK")
+          PY
+
+      - name: Ensure SMS webhook has bounded input
+        run: |
+          python - <<'PY'
+          import pathlib
+          worker = pathlib.Path("worker.js").read_text(encoding="utf-8")
+          start = worker.index('if (path === "/api/auth/send-sms")')
+          end = worker.index("// پیش‌نمایش عمومیِ بدون ایندکس خالی‌جا", start)
+          sms = worker[start:end]
+          assert "application/json" in sms
+          assert "contentLength > 32768" in sms
+          assert "totalBytes > 32768" in sms
+          assert "webhookId.length > 200" in sms
+          assert "webhookSignature.length > 4096" in sms
+          print("SMS webhook bounded-input checks OK")
+          PY
+
+      - name: Ensure staff cannot read customer personal booking data
+        run: |
+          python - <<'PY'
+          import pathlib
+          migration = pathlib.Path("supabase/khalija-staff-privacy-phase-8.sql").read_text(encoding="utf-8")
+          panel = pathlib.Path("khalija-business-panel.html").read_text(encoding="utf-8")
+          assert "m.role = 'manager'" in migration
+          assert "m.role = 'staff'" in migration
+          assert "khalija_staff_list_booking_schedule" in migration
+          for private_column in ("customer_name", "customer_phone", "customer_note"):
+              assert private_column not in migration, f"Staff RPC must not expose {private_column}"
+          staff_branch = panel[panel.index("async function loadBookings()"):panel.index("$('slotPrev')")]
+          assert "if(isStaff)" in staff_branch
+          assert "khalija_staff_list_booking_schedule" in staff_branch
+          assert "customer_phone" not in staff_branch.split("const q=await sb.from('khalija_bookings')",1)[0]
+          assert "customer_name" not in staff_branch.split("const q=await sb.from('khalija_bookings')",1)[0]
+          print("Staff booking privacy checks OK")
+          PY
+
+      - name: Ensure lodging security definer functions use locked search paths
+        run: |
+          python - <<'PY'
+          import pathlib
+          sql = pathlib.Path("supabase/khalija-lodging-and-map-phase-1.sql").read_text(encoding="utf-8").lower()
+          chunks = sql.split("create or replace function public.")
+          functions = [chunk.split("$;", 1)[0] for chunk in chunks[1:] if "$;" in chunk]
+          secured = [body for body in functions if "security definer" in body]
+          assert len(secured) >= 4, f"Expected lodging security definer functions, found {len(secured)}"
+          for body in secured:
+              assert "set search_path = ''" in body, "A lodging security definer function has an unlocked search_path"
+              assert "set search_path = public" not in body, "Unsafe public search_path found"
+          print("Lodging security definer search_path checks OK")
+          PY
+
+      - name: Ensure Khalija RLS helpers use a locked search path
+        run: |
+          python - <<'PY'
+          import pathlib
+          sql = pathlib.Path("supabase/khalija-rls-recursion-fix.sql").read_text(encoding="utf-8").lower()
+          assert "set search_path = ''" in sql
+          assert "set search_path = public, auth" not in sql
+          for name in ("khalija_is_business_member", "khalija_is_business_owner"):
+              start = sql.index("create or replace function public." + name)
+              end = sql.index("$$;", start)
+              body = sql[start:end]
+              assert "security definer" in body
+              assert "public.khalija_business_members" in body or name.endswith("owner")
+              assert "auth.uid()" in body
+          print("RLS helper search_path checks OK")
+          PY

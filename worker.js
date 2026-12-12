@@ -21,10 +21,43 @@ export default {
           return new Response("SMS hook is not configured", { status: 503 });
         }
 
-        const rawBody = await request.text();
+        const contentType = request.headers.get("content-type") || "";
+        const contentLength = Number(request.headers.get("content-length") || "0");
+        if (!contentType.toLowerCase().includes("application/json")) {
+          return new Response("Unsupported Media Type", { status: 415 });
+        }
+        if (Number.isFinite(contentLength) && contentLength > 32768) {
+          return new Response("Request body too large", { status: 413 });
+        }
+        if (!request.body) {
+          return new Response("Empty request body", { status: 400 });
+        }
+        const reader = request.body.getReader();
+        const chunks = [];
+        let totalBytes = 0;
+        while (true) {
+          const part = await reader.read();
+          if (part.done) break;
+          totalBytes += part.value.byteLength;
+          if (totalBytes > 32768) {
+            await reader.cancel();
+            return new Response("Request body too large", { status: 413 });
+          }
+          chunks.push(part.value);
+        }
+        const bodyBytes = new Uint8Array(totalBytes);
+        let bodyOffset = 0;
+        for (const chunk of chunks) {
+          bodyBytes.set(chunk, bodyOffset);
+          bodyOffset += chunk.byteLength;
+        }
+        const rawBody = new TextDecoder("utf-8", { fatal: true }).decode(bodyBytes);
         const webhookId = request.headers.get("webhook-id") || "";
         const webhookTimestamp = request.headers.get("webhook-timestamp") || "";
         const webhookSignature = request.headers.get("webhook-signature") || "";
+        if (webhookId.length > 200 || webhookSignature.length > 4096) {
+          return new Response("Invalid webhook headers", { status: 400 });
+        }
         const timestampNumber = Number(webhookTimestamp);
         if (!webhookId || !webhookSignature || !Number.isFinite(timestampNumber) ||
             Math.abs(Date.now() / 1000 - timestampNumber) > 300) {
@@ -131,7 +164,7 @@ export default {
       return new Response(preview.body, { status: preview.status, statusText: preview.statusText, headers });
     }
 
-    // فرم ثبت کسب‌وکار خالی‌جا؛ فقط پیش‌نمایش است و هنوز به سامانه ثبت‌نام متصل نیست.
+    // فرم ثبت کسب‌وکار خالی‌جا؛ ثبت واقعی از RPC امن khalija_register_business انجام می‌شود.
     if (path === "/khalija-business-register.html") {
       const page = await env.ASSETS.fetch(new Request(new URL("/khalija-business-register.html", url), request));
       const headers = new Headers(page.headers);
@@ -312,6 +345,26 @@ export default {
 
     if (path === "/api/health") {
       return Response.json({ ok: true, app: "Khalija Denta", status: "running" });
+    }
+
+    // Khalija uses dedicated credentials only; never fall back to the shared Denta Supabase project.
+    if (path === "/api/khalija-config") {
+      const supabaseKey = env.KHALIJA_SUPABASE_PUBLISHABLE_KEY || env.KHALIJA_SUPABASE_ANON_KEY;
+      if (!env.KHALIJA_SUPABASE_URL || !supabaseKey) {
+        return new Response(JSON.stringify({ error: "Khalija backend is not configured yet." }), {
+          status: 503,
+          headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+        });
+      }
+      return Response.json({
+        supabaseUrl: env.KHALIJA_SUPABASE_URL,
+        supabaseKey
+      }, {
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store"
+        }
+      });
     }
 
     if (path === "/api/config") {
