@@ -164,7 +164,7 @@ export function createKhalijaAdminHandlers({
       after = { status: next };
       audit = db.prepare(
         "INSERT INTO kh_admin_audit_logs (id, actor_user_id, action, target_type, target_id, reason, metadata_json, created_at) " +
-        "VALUES (?, ?, ?, 'business', ?, ?, ?, ?)"
+        "SELECT ?, ?, ?, 'business', ?, ?, ?, ? WHERE changes() = 1"
       ).bind(auditId, auth.session.user_id, actionName, targetId, reason,
         JSON.stringify({ before: { status: before.status }, after }), now);
     } else if (kind === "reports" && action === "status") {
@@ -193,7 +193,7 @@ export function createKhalijaAdminHandlers({
       after = { status: next };
       audit = db.prepare(
         "INSERT INTO kh_admin_audit_logs (id, actor_user_id, action, target_type, target_id, reason, metadata_json, created_at) " +
-        "VALUES (?, ?, ?, 'report', ?, ?, ?, ?)"
+        "SELECT ?, ?, ?, 'report', ?, ?, ?, ? WHERE changes() = 1"
       ).bind(auditId, auth.session.user_id, actionName, targetId, reason,
         JSON.stringify({ before: { status: before.status }, after }), now);
     } else if (kind === "bookings" && action === "status") {
@@ -228,7 +228,7 @@ export function createKhalijaAdminHandlers({
       after = { status: next, bookingType };
       audit = db.prepare(
         "INSERT INTO kh_admin_audit_logs (id, actor_user_id, action, target_type, target_id, reason, metadata_json, created_at) " +
-        "VALUES (?, ?, ?, 'booking', ?, ?, ?, ?)"
+        "SELECT ?, ?, ?, 'booking', ?, ?, ?, ? WHERE changes() = 1"
       ).bind(auditId, auth.session.user_id, actionName, targetId, reason,
         JSON.stringify({ before: { status: before.status, bookingType }, after }), now);
     } else {
