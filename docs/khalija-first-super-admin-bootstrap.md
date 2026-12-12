@@ -72,22 +72,29 @@ const adminInsert = db.prepare(`
 const auditInsert = db.prepare(`
   INSERT INTO kh_admin_audit_logs
     (id, actor_user_id, action, target_type, target_id, reason, metadata_json, created_at)
-  SELECT lower(hex(randomblob(16))), a.user_id,
-    'initial_super_admin_bootstrap', 'admin', a.user_id, ?,
-    '{"method":"one_time_d1_batch","one_time":true}', ?
-  FROM kh_admins AS a
-  JOIN kh_users AS u ON u.id = a.user_id
-  WHERE a.role = 'super_admin'
-    AND a.is_active = 1
-    AND u.phone = ?
-    AND u.status = 'active'
-    AND u.phone_verified_at IS NOT NULL
-    AND (SELECT COUNT(*) FROM kh_admins) = 1
-    AND NOT EXISTS (
-      SELECT 1 FROM kh_admin_audit_logs
-      WHERE action = 'initial_super_admin_bootstrap'
-    )
-`).bind(approvalReason.trim(), now, verifiedPhone);
+  SELECT
+    CASE WHEN changes() = 1
+      AND (SELECT COUNT(*) FROM kh_admins) = 1
+      AND EXISTS (
+        SELECT 1 FROM kh_admins a
+        JOIN kh_users u ON u.id = a.user_id
+        WHERE a.role = 'super_admin'
+          AND a.is_active = 1
+          AND u.phone = ?
+          AND u.status = 'active'
+          AND u.phone_verified_at IS NOT NULL
+      )
+      AND NOT EXISTS (
+        SELECT 1 FROM kh_admin_audit_logs
+        WHERE action = 'initial_super_admin_bootstrap'
+      )
+    THEN lower(hex(randomblob(16)))
+    ELSE NULL END,
+    (SELECT user_id FROM kh_admins WHERE role = 'super_admin' AND is_active = 1 LIMIT 1),
+    'initial_super_admin_bootstrap', 'admin',
+    (SELECT user_id FROM kh_admins WHERE role = 'super_admin' AND is_active = 1 LIMIT 1),
+    ?, '{"method":"one_time_d1_batch","one_time":true}', ?
+`).bind(verifiedPhone, approvalReason.trim(), now);
 
 // D1 batch is the atomic boundary: both writes commit, or neither does.
 const results = await db.batch([adminInsert, auditInsert]);
@@ -101,7 +108,7 @@ if (insertedAdmin !== 1 || insertedAudit !== 1) {
 }
 ```
 
-Important: the preflight SELECT is a safety check for the operator, not the concurrency control. The guarded INSERT and the audit INSERT execute together in `db.batch()`. If the target account is missing/unverified, an admin already exists, or the audit row cannot be written, the affected-row checks fail; do not retry until read-only inspection establishes the exact state.
+Important: the preflight SELECT is a safety check for the operator, not the concurrency control. The audit INSERT deliberately uses a NOT NULL primary-key value only when the immediately preceding admin INSERT changed exactly one row and all audit guards pass. If any guard fails, it attempts to insert NULL into the primary key, causing a constraint error; D1 then rolls back the entire batch, including the admin INSERT. The post-batch affected-row checks are an additional verification, not the rollback mechanism. Do not retry after any error until read-only inspection establishes the exact database state.
 
 ## Post-checks
 
