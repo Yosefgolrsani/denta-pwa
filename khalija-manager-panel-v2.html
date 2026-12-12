@@ -47,7 +47,7 @@ label{font-size:12px;font-weight:700}.grid{display:grid;grid-template-columns:re
 </section></main>
 <script>
 (function(){
- const $=id=>document.getElementById(id);let businessId='',csrf='',staffView=false,memberRole='staff',members=[];
+ const $=id=>document.getElementById(id);let businessId='',csrf='',staffView=false,memberRole='staff',members=[],currentUserId='';
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function note(t,kind=''){const n=$('notice');n.textContent=t;n.className=kind}
  async function api(path,method='GET',body){
@@ -58,7 +58,7 @@ label{font-size:12px;font-weight:700}.grid{display:grid;grid-template-columns:re
  const faDate=v=>{try{return new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium',timeStyle:'short'}).format(new Date(v))}catch{return v}};
  async function load(){
   const me=await api('/auth/me');if(!me.authenticated){location.replace('/khalija-manager-login.html');return}
-  csrf=me.csrfToken||'';if(!me.business){location.replace('/khalija-business-register.html');return}
+  csrf=me.csrfToken||'';currentUserId=me.user?.id||'';if(!me.business){location.replace('/khalija-business-register.html');return}
   businessId=me.business.id;staffView=me.business.role==='staff';memberRole=me.business.role||'manager';
   const profile=await api('/businesses/'+encodeURIComponent(businessId));
   const b=profile.business||{};$('businessName').textContent=b.title||me.business.title||'کسب‌وکار من';
@@ -74,7 +74,7 @@ label{font-size:12px;font-weight:700}.grid{display:grid;grid-template-columns:re
   $('memberRole').disabled=memberRole!=='owner';
   if(memberRole!=='owner')$('memberRole').value='staff';
   $('teamMembers').innerHTML=members.map(m=>{
-   const isSelf=m.user_id===window.__khalijaCurrentUserId;
+   const isSelf=m.user_id===currentUserId;
    const isOwner=m.role==='owner';
    const canRevoke=!isSelf&&!isOwner&&(memberRole==='owner'||m.role==='staff');
    const canChange=!isSelf&&!isOwner&&memberRole==='owner';
