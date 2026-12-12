@@ -1,5 +1,5 @@
 // KHALIJA ONLY: translate isolated D1 public API rows into the customer-page view model.
-// No network access, database access, or legacy Supabase compatibility is provided here.
+// No network access, database access, or legacy backend compatibility is provided here.
 const text = value => typeof value === "string" ? value : "";
 const optionalNumber = value => {
   if (value === null || value === undefined || value === "") return null;
