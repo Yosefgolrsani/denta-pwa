@@ -77,6 +77,14 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
       ).bind(businessId).all();
       return json({ items: result.results || [] });
     }
+    if (collection === "lodging-units") {
+      const result = await db.prepare(
+        "SELECT id, title, unit_type, capacity_guests, quantity, price_per_night_toman, " +
+        "province, city, address, latitude, longitude, is_active, created_at " +
+        "FROM kh_lodging_units WHERE business_id = ? ORDER BY created_at DESC LIMIT 200"
+      ).bind(businessId).all();
+      return json({ items: result.results || [] });
+    }
     if (collection === "availability") {
       const result = await db.prepare(
         "SELECT a.id, a.service_id, s.title AS service_title, a.starts_at, a.ends_at, " +
@@ -136,6 +144,45 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
     return json({ item: { id, serviceId, startsAt, endsAt, capacity, reservedCount: 0, status: "open" } }, 201);
   }
 
+
+  const lodgingTypes = new Set(["room", "suite", "apartment", "villa", "cabin", "hostel"]);
+  function lodgingFields(body) {
+    const title = cleanText(body?.title, 100);
+    const unitType = cleanText(body?.unitType ?? "room", 24);
+    const capacityGuests = Number(body?.capacityGuests ?? 1);
+    const quantity = Number(body?.quantity ?? 1);
+    const price = body?.pricePerNightToman === undefined || body?.pricePerNightToman === null || body?.pricePerNightToman === ""
+      ? null : Number(body.pricePerNightToman);
+    const province = cleanText(body?.province, 60);
+    const city = cleanText(body?.city, 80);
+    const address = cleanText(body?.address, 240);
+    const latitude = body?.latitude === undefined || body?.latitude === null || body?.latitude === "" ? null : Number(body.latitude);
+    const longitude = body?.longitude === undefined || body?.longitude === null || body?.longitude === "" ? null : Number(body.longitude);
+    if (title.length < 2 || !lodgingTypes.has(unitType) ||
+        !Number.isInteger(capacityGuests) || capacityGuests < 1 || capacityGuests > 100 ||
+        !Number.isInteger(quantity) || quantity < 1 || quantity > 1000 ||
+        (price !== null && (!Number.isSafeInteger(price) || price < 0)) ||
+        ((latitude === null) !== (longitude === null)) ||
+        (latitude !== null && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
+          !Number.isFinite(longitude) || longitude < -180 || longitude > 180))) return null;
+    return { title, unitType, capacityGuests, quantity, price, province, city, address, latitude, longitude };
+  }
+
+  async function createLodgingUnit({ request, body, businessId }) {
+    const auth = await authorizeManager(request, businessId, true);
+    if (auth.error) return auth.error;
+    const fields = lodgingFields(body);
+    if (!fields) return json({ error: "invalid_lodging_unit_details" }, 400);
+    const id = cryptoImpl.randomUUID();
+    await db.prepare(
+      "INSERT INTO kh_lodging_units (id, business_id, title, unit_type, capacity_guests, quantity, " +
+      "price_per_night_toman, province, city, address, latitude, longitude) " +
+      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+    ).bind(id, businessId, fields.title, fields.unitType, fields.capacityGuests, fields.quantity,
+      fields.price, fields.province, fields.city, fields.address, fields.latitude, fields.longitude).run();
+    return json({ item: { id, ...fields, isActive: true } }, 201);
+  }
+
   async function updateBusinessItem({ request, body, params }) {
     const [businessId, collection, itemId] = params;
     const auth = await authorizeManager(request, businessId, true);
@@ -157,6 +204,68 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
         "updated_at = ? WHERE id = ? AND business_id = ?"
       ).bind(title ?? null, duration ?? null, body?.priceToman !== undefined ? 1 : 0, price ?? null,
         active === undefined ? null : (active ? 1 : 0), clock().toISOString(), itemId, businessId).run();
+      return json({ ok: true });
+    }
+
+    if (collection === "lodging-units") {
+      const current = await db.prepare(
+        "SELECT id, quantity FROM kh_lodging_units WHERE id = ? AND business_id = ? LIMIT 1"
+      ).bind(itemId, businessId).first();
+      if (!current) return json({ error: "lodging_unit_not_found" }, 404);
+      const sets = [];
+      const values = [];
+      const add = (column, value) => { sets.push(column + " = ?"); values.push(value); };
+      if (body?.title !== undefined) {
+        const title = cleanText(body.title, 100);
+        if (title.length < 2) return json({ error: "invalid_lodging_unit_details" }, 400);
+        add("title", title);
+      }
+      if (body?.unitType !== undefined) {
+        const unitType = cleanText(body.unitType, 24);
+        if (!lodgingTypes.has(unitType)) return json({ error: "invalid_lodging_unit_details" }, 400);
+        add("unit_type", unitType);
+      }
+      for (const [key, column, min, max] of [
+        ["capacityGuests", "capacity_guests", 1, 100], ["quantity", "quantity", 1, 1000]
+      ]) if (body?.[key] !== undefined) {
+        const value = Number(body[key]);
+        if (!Number.isInteger(value) || value < min || value > max) return json({ error: "invalid_lodging_unit_details" }, 400);
+        if (key === "quantity" && value < current.quantity) {
+          const used = await db.prepare(
+            "SELECT COALESCE(SUM(units_count), 0) AS used FROM kh_lodging_bookings " +
+            "WHERE unit_id = ? AND (status = 'confirmed' OR " +
+            "(status = 'pending' AND hold_expires_at IS NOT NULL AND hold_expires_at > ?))"
+          ).bind(itemId, clock().toISOString()).first();
+          if (value < Number(used?.used || 0)) return json({ error: "quantity_below_reserved_inventory" }, 409);
+        }
+        add(column, value);
+      }
+      if (body?.pricePerNightToman !== undefined) {
+        const value = body.pricePerNightToman === null || body.pricePerNightToman === "" ? null : Number(body.pricePerNightToman);
+        if (value !== null && (!Number.isSafeInteger(value) || value < 0)) return json({ error: "invalid_lodging_unit_details" }, 400);
+        add("price_per_night_toman", value);
+      }
+      for (const [key, column, max] of [
+        ["province", "province", 60], ["city", "city", 80], ["address", "address", 240]
+      ]) if (body?.[key] !== undefined) add(column, cleanText(body[key], max));
+      if (body?.latitude !== undefined || body?.longitude !== undefined) {
+        const latitude = body?.latitude === undefined ? null : (body.latitude === null || body.latitude === "" ? null : Number(body.latitude));
+        const longitude = body?.longitude === undefined ? null : (body.longitude === null || body.longitude === "" ? null : Number(body.longitude));
+        if ((latitude === null) !== (longitude === null) ||
+            (latitude !== null && (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
+              !Number.isFinite(longitude) || longitude < -180 || longitude > 180))) {
+          return json({ error: "invalid_lodging_unit_location" }, 400);
+        }
+        add("latitude", latitude); add("longitude", longitude);
+      }
+      if (body?.isActive !== undefined) {
+        if (typeof body.isActive !== "boolean") return json({ error: "invalid_lodging_unit_details" }, 400);
+        add("is_active", body.isActive ? 1 : 0);
+      }
+      if (!sets.length) return json({ error: "no_lodging_unit_changes" }, 400);
+      values.push(itemId, businessId);
+      await db.prepare("UPDATE kh_lodging_units SET " + sets.join(", ") +
+        " WHERE id = ? AND business_id = ?").bind(...values).run();
       return json({ ok: true });
     }
     if (collection === "availability") {
