@@ -29,6 +29,7 @@ async function fixture() {
     return { cookie: createSessionCookie(material.sessionToken), csrf: material.csrfToken };
   }
 
+  raw.prepare("INSERT INTO kh_users (id, display_name) VALUES ('owner', 'owner')").run();
   raw.prepare("INSERT INTO kh_businesses (id, owner_user_id, category_id, title, status) VALUES ('business-1', 'owner', 'cat-beauty', 'کسب‌وکار آزمایشی', 'pending')");
   const api = createKhalijaAuthApi({ db, clock, cryptoImpl });
   return { raw, api, addUser };
