@@ -1,6 +1,6 @@
 # Khalija same-origin customer + API architecture decision
 
-Status: design decision only. No deployment, D1 migration, SQL execution, production change, or PR merge is authorized by this document.
+Status: implementation in progress on the feature branch only. No deployment, D1 migration, SQL execution, production change, or PR merge is authorized by this document.
 
 ## Decision
 
@@ -44,14 +44,14 @@ Before any deployment, add tests/checks proving:
 - Cross-origin writes remain rejected; same-origin writes still require authentication and CSRF as applicable.
 - No customer page code references Supabase RPC/CDN, the Denta Worker, or Denta/Arianet credentials.
 
-## Important current-code findings
+## Implementation now present on the feature branch
 
-- `cloudflare/khalija-worker.js` currently returns 404 for every non-`/api/khalija/*` request and does not serve static assets.
-- `cloudflare/d1/khalija/customer-api.js` currently requires a separate HTTPS origin and explicitly rejects same-origin; it must be changed before same-origin hosting can work.
-- `wrangler.khalija.jsonc` currently has no `assets.directory` configuration.
-- `khalija-customer.html` still has a deliberately blank `configuredOrigin` and blocks booking submissions. Preserve this fail-closed behavior until integration tests pass.
-- Manager/login pages already call relative `/api/khalija/*` routes with same-origin credentials, so same-origin hosting matches their existing request pattern.
-- The customer HTML dynamically imports `./cloudflare/d1/khalija/customer-api.js` and `customer-adapters.js`; if those paths are retained, only those two browser-safe modules should be copied into the dedicated public asset tree. Never expose the server-side directory wholesale.
+- `public-khalija/` contains the root customer search page, named customer page, preview, manager login, business registration, manager panel, booking management, admin, invite, mascot, icon, manifest, service worker, and only the two browser-safe customer modules.
+- `wrangler.khalija.jsonc` points only to `./public-khalija`, binds `ASSETS`, and runs `/api/khalija/*` through the Worker first.
+- `cloudflare/khalija-worker.js` delegates non-API paths only to `env.ASSETS`; API traffic uses the isolated D1 router and `KHALIJA_DB` binding. The separate-origin CORS allowlist has been removed from this hosting design.
+- The public customer API client now enforces same-origin HTTPS and uses `credentials: 'same-origin'`.
+- The customer page's API origin is set to `location.origin`; booking submissions remain fail-closed.
+- New tests cover the asset allowlist, root entrypoint, manifest scope, same-origin API client, asset delegation, and cross-origin write rejection. CI is being checked against these changes.
 
 ## Known product/security blockers before launch
 
@@ -65,10 +65,8 @@ Before any deployment, add tests/checks proving:
 
 ## Next implementation sequence
 
-1. Inventory all Khalija pages and exact referenced static assets; create the minimal isolated `public-khalija/` tree.
-2. Add same-origin browser API client tests and static/API routing tests.
-3. Add a dedicated Khalija site/API Wrangler config using only `public-khalija/` plus the existing D1 binding.
-4. Update the isolated Worker to route API requests and serve only its asset binding for non-API paths.
-5. Run repository tests and inspect the uploaded asset manifest.
-6. Review the customer page for all legacy Supabase references and remove them only after identifying every remaining use.
-7. Keep schema application, Worker deployment, merge, and production launch as separately approved actions.
+1. Finish CI and correct any failures.
+2. Inspect all page links and referenced assets, then verify the built static asset manifest contains no server code or Denta files.
+3. Review the full customer page for legacy backend references and keep booking fail-closed until D1 integration is verified.
+4. Resolve guest report ownership, independent OTP delivery, and the D1 data-region/privacy review.
+5. Keep schema application, Worker deployment, merge, and production launch as separately approved actions.
