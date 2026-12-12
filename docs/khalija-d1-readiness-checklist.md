@@ -1,48 +1,56 @@
 # Khalija independent D1 — readiness and safe activation checklist
 
-Status: PREPARATION ONLY. No Cloudflare D1 database has been created, no migration has been applied, and no Worker has been deployed from this configuration.
+Status: STAGE A COMPLETE. The owner approved and created an empty dedicated Cloudflare D1 database. No migration has been applied, and no Worker has been deployed from this configuration.
+
+## Current verified Cloudflare state
+
+- Database name: `khalija-db`.
+- Database ID: `7a517a38-1de1-45d0-bd5b-72ae72c47f8e`.
+- Region shown in Cloudflare: Eastern North America.
+- Jurisdiction: None.
+- Read replication: disabled.
+- Database dashboard showed zero tables, zero queries, zero rows read, and zero rows written immediately after creation.
+- Account D1 usage showed 4 of 10 databases and 524.29 kB of 5 GB total storage at the time of the owner's screenshot. Daily usage showed 1 row read of 5 million and 0 rows written of 100,000.
+- The account is within the displayed free-tier D1 limits at the time checked. This does not guarantee future usage or prove the whole account has no other paid services.
 
 ## Current verified repository state
 
 - Dedicated Worker entrypoint: `cloudflare/khalija-worker.js`.
 - Dedicated Wrangler config: `wrangler.khalija.jsonc`.
 - Required binding name: `KHALIJA_DB`.
-- Configured database name placeholder: `khalija-independent`.
-- Database ID is deliberately a placeholder: `REPLACE_ONLY_AFTER_APPROVED_DEDICATED_D1_CREATION`.
+- The isolated config now references `khalija-db` and the verified database ID above.
 - Schema file: `cloudflare/d1/khalija/0001_initial_schema.sql`; it is SQLite/D1, not PostgreSQL.
 - Worker serves only `/api/khalija/*`; it has no fallback to Denta Worker, Supabase, or Denta/Arianet credentials.
-- Health endpoint returns `database_not_bound` until a D1 binding exists. A successful `SELECT 1` would prove connectivity only, not that the schema, OTP, booking, or admin flows are ready.
+- The isolated Worker has not been deployed. A successful `SELECT 1` would prove connectivity only, not that the schema, OTP, booking, or admin flows are ready.
 - OTP delivery is intentionally not connected. The Worker currently passes no `sendOtp` adapter; OTP request must remain unavailable until a separate Khalija-only SMS provider and secret are approved and tested.
 - The first-super-admin runbook is a separate, one-time controlled operation and must not be run as part of database creation.
 
-## Mandatory gates before creating D1
+## Remaining gates before applying the schema
 
-1. In Cloudflare, inspect the account's existing D1 database count and free-tier usage. The account's actual remaining capacity is not known from this repository.
-2. Confirm that creating one additional D1 stays within the free plan and the owner's total project budget (maximum 200,000 toman). Do not enable Workers Paid or another paid product for this task.
-3. Confirm the database name is exactly `khalija-independent` and it is not a Denta, Aghino, or other project's database.
-4. Confirm the owner explicitly approves creating this dedicated database. Approval to continue code preparation is not approval to create infrastructure.
-5. Before applying schema, review the full migration and take a written record of the empty database identity. Never apply this SQLite file to Supabase/PostgreSQL.
+1. Review the complete migration `cloudflare/d1/khalija/0001_initial_schema.sql` before execution.
+2. Confirm the intended data-location and legal/privacy implications. Cloudflare currently shows Eastern North America and no jurisdiction restriction. Do not store real Iranian customer data until this is reviewed.
+3. Apply only the D1/SQLite migration to the verified `khalija-db`; never run it against Supabase/PostgreSQL.
+4. Verify the expected tables, indexes, triggers, and nine seed categories using read-only queries.
+5. Confirm the database contains no real customer or business records yet.
 
-If any gate is uncertain, stop without creating or changing anything.
+## Staged activation sequence — each later stage requires its own approval
 
-## Staged activation sequence — each stage requires its own approval
+### Stage A — create an empty dedicated D1 — COMPLETE
 
-### Stage A — create an empty dedicated D1
+- The owner explicitly approved one dedicated D1 database.
+- Created exactly one D1 database named `khalija-db`.
+- Recorded the verified database ID in the isolated Wrangler config.
+- No migration was applied and no Worker was deployed.
+- The database is not bound to `worker.js` or `denta-pwa`.
 
-- Create exactly one D1 database named `khalija-independent` in the intended Cloudflare account.
-- Record its database ID privately in the owner's deployment notes.
-- Do not paste the ID into public issues, chat, screenshots, or unrelated project files.
-- Do not bind it to `worker.js` or `denta-pwa`.
+### Stage B — apply the schema — NOT STARTED
 
-### Stage B — apply the schema
-
-- Replace only the placeholder database ID in `wrangler.khalija.jsonc` after the actual D1 is verified.
-- Review the migration file and execute the D1 migration against the dedicated database only.
+- Review the migration file and execute the D1 migration against the dedicated database only, after approval.
 - Verify the expected tables, indexes, triggers, and nine seed categories using read-only queries.
 - Confirm the database contains no real customer or business records yet.
 - Do not import test businesses, Denta records, or Supabase data.
 
-### Stage C — isolated API connectivity
+### Stage C — isolated API connectivity — NOT STARTED
 
 - Deploy only the isolated Worker using `wrangler.khalija.jsonc`, not the shared `wrangler.jsonc` or `worker.js`.
 - Bind only `KHALIJA_DB` to the dedicated D1.
@@ -50,14 +58,14 @@ If any gate is uncertain, stop without creating or changing anything.
 - Verify unrelated paths return 404 and no request reaches Denta endpoints.
 - Connectivity success does not mean customer-facing booking or manager login is ready.
 
-### Stage D — auth and SMS (separate approval)
+### Stage D — auth and SMS — NOT STARTED; separate approval required
 
 - Select a Khalija-only SMS provider and sender/template. Do not reuse Denta/Arianet credentials or endpoint.
 - Add a dedicated `KHALIJA_OTP_HMAC_SECRET` (at least 32 bytes) and a separately reviewed `sendOtp` adapter.
 - Test rate limits, single-use OTP, expiry, wrong code, account registration/login, session revocation, and delivery failure.
 - Do not turn on public registration until privacy, abuse prevention, and Iranian legal requirements have been reviewed.
 
-### Stage E — admin bootstrap and business testing
+### Stage E — admin bootstrap and business testing — NOT STARTED
 
 - Follow `docs/khalija-first-super-admin-bootstrap.md` only after the D1 and auth are verified.
 - Require explicit owner approval for the one-time super-admin bootstrap.
@@ -74,4 +82,4 @@ If any gate is uncertain, stop without creating or changing anything.
 
 ## Current release decision
 
-NOT READY for public launch. The dedicated D1 does not exist yet; its account quota has not been checked; the isolated Worker has not been deployed; SMS delivery is not connected; and the bootstrap runbook has not been executed. The public site remains in maintenance mode until the owner explicitly authorizes a separate release.
+NOT READY for public launch. The empty dedicated D1 exists and its ID is configured only in the isolated Wrangler config. The schema has not been applied; the isolated Worker has not been deployed; SMS delivery is not connected; and the bootstrap runbook has not been executed. The database region is Eastern North America, so data-location and Iranian privacy/legal implications need review before real user data is stored. The public site remains in maintenance mode until the owner explicitly authorizes a separate release.
