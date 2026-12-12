@@ -528,11 +528,14 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
     const count = await db.prepare("SELECT COUNT(*) AS total FROM kh_business_members WHERE business_id = ?").bind(invite.business_id).first();
     if (Number(count?.total || 0) >= 20) return json({ error: "business_member_limit_reached" }, 409);
     try {
-      await db.batch([
+      const results = await db.batch([
         db.prepare("UPDATE kh_business_invites SET accepted_at = ?, accepted_by = ? WHERE id = ? AND token_hash = ? AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at > ?").bind(now, session.user_id, invite.id, tokenHash, now),
         db.prepare("INSERT INTO kh_business_members (business_id, user_id, role, invited_by) SELECT ?, ?, ?, invited_by FROM kh_business_invites WHERE id = ? AND accepted_at = ? AND accepted_by = ?").bind(invite.business_id, session.user_id, invite.role, invite.id, now, session.user_id),
-        db.prepare("INSERT INTO kh_admin_audit_logs (id, actor_user_id, action, target_type, target_id, reason, metadata_json) VALUES (?, ?, 'business_invite_accepted', 'business_invite', ?, ?, ?)").bind(cryptoImpl.randomUUID(), session.user_id, invite.id, "پذیرش دعوت عضویت", JSON.stringify({ businessId: invite.business_id, role: invite.role }))
+        db.prepare("INSERT INTO kh_admin_audit_logs (id, actor_user_id, action, target_type, target_id, reason, metadata_json) SELECT ?, ?, 'business_invite_accepted', 'business_invite', ?, ?, ? WHERE EXISTS (SELECT 1 FROM kh_business_members WHERE business_id = ? AND user_id = ?)").bind(cryptoImpl.randomUUID(), session.user_id, invite.id, "پذیرش دعوت عضویت", JSON.stringify({ businessId: invite.business_id, role: invite.role }), invite.business_id, session.user_id)
       ]);
+      if (Number(results?.[0]?.meta?.changes || 0) !== 1 || Number(results?.[1]?.meta?.changes || 0) !== 1) {
+        return json({ error: "invite_accept_conflict" }, 409);
+      }
     } catch { return json({ error: "invite_accept_conflict" }, 409); }
     return json({ ok: true, businessId: invite.business_id, role: invite.role });
   }
