@@ -30,7 +30,7 @@
 </div>
 <div class="section-title">۳. معرفی کوتاه</div>
 <div class="grid">
-<div class="field full"><label for="services">خدمات اصلی</label><input id="services" placeholder="مثلاً صافکاری، نقاشی خودرو، مکانیکی، تعویض روغن"><span class="hint">خدمات را با ویرگول از هم جدا کن؛ این عنوان‌ها در جستجوی مشتریان هم قابل پیدا کردن هستند.</span></div><div class="field full auto-service-options" id="autoServiceOptions" style="display:none"><label>خدمات خودرو (هر موردی که ارائه می‌کنی انتخاب کن)</label><div class="auto-service-grid"><label><input type="checkbox" value="صافکاری خودرو" data-auto-service> صافکاری خودرو</label><label><input type="checkbox" value="نقاشی خودرو" data-auto-service> نقاشی خودرو</label><label><input type="checkbox" value="مکانیکی و تعمیر موتور" data-auto-service> مکانیکی و تعمیر موتور</label><label><input type="checkbox" value="برق خودرو و دیاگ" data-auto-service> برق خودرو و دیاگ</label><label><input type="checkbox" value="جلوبندی و میزان فرمان" data-auto-service> جلوبندی و میزان فرمان</label><label><input type="checkbox" value="تعویض روغن و سرویس دوره‌ای" data-auto-service> تعویض روغن و سرویس دوره‌ای</label><label><input type="checkbox" value="پنچرگیری و آپاراتی" data-auto-service> پنچرگیری و آپاراتی</label><label><input type="checkbox" value="باتری‌سازی" data-auto-service> باتری‌سازی</label><label><input type="checkbox" value="کارواش و دیتیلینگ" data-auto-service> کارواش و دیتیلینگ</label><label><input type="checkbox" value="کارشناسی خودرو" data-auto-service> کارشناسی خودرو</label></div></div>
+<div class="field full"><label>ثبت خدمات</label><span class="hint">پس از ثبت اولیه و تأیید کسب‌وکار، خدمات و قیمت‌ها در مرحله بعد به پنل مستقل خالی‌جا اضافه می‌شوند.</span></div>
 <div class="field full"><label for="description">توضیحات بیشتر</label><textarea id="description" maxlength="500" placeholder="کمی درباره خدمات و ویژگی‌های کسب‌وکارت بنویس..."></textarea></div>
 </div>
 <label class="checks"><input type="checkbox" id="agree" required><span>تأیید می‌کنم اطلاعات واردشده صحیح است و با قوانین و شرایط استفاده خالی‌جا موافقم.</span></label>
@@ -39,41 +39,58 @@
 <div class="result" id="result" role="status" aria-live="polite"></div>
 </form></main>
 <footer><b>خالی‌جا</b> · هر ظرفیت خالی، یک فرصت تازه!</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 (async function(){
  const $=id=>document.getElementById(id),form=$('businessForm'),result=$('result');
- function show(text,type){result.style.display='block';result.style.background=type==='error'?'#faecea':'#edf7f1';result.style.color=type==='error'?'#9e4038':'#286347';result.textContent=text;result.scrollIntoView({behavior:'smooth',block:'nearest'});}
- let sb,user,localPhone='';
- const autoOptions=$('autoServiceOptions');$('category').addEventListener('change',()=>{const isAuto=$('category').value==='auto-services';autoOptions.style.display=isAuto?'flex':'none';});
+ function show(text,type){
+  result.style.display='block';result.style.background=type==='error'?'#faecea':'#edf7f1';
+  result.style.color=type==='error'?'#9e4038':'#286347';result.textContent=text;
+  result.scrollIntoView({behavior:'smooth',block:'nearest'});
+ }
+ let csrfToken='',localPhone='';
  try{
-  const cfgRes=await fetch('/api/khalija-config',{cache:'no-store'});if(!cfgRes.ok)throw new Error('تنظیمات اتصال دریافت نشد.');
-  const cfg=await cfgRes.json();if(!cfg.supabaseUrl||!cfg.supabaseKey)throw new Error('تنظیمات Supabase کامل نیست.');
-  sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey);
-  const sessionRes=await sb.auth.getSession();if(sessionRes.error)throw sessionRes.error;
-  const session=sessionRes.data.session;user=session&&session.user;
-  if(!user){show('برای ثبت کسب‌وکار ابتدا وارد حساب مدیر شو. در حال انتقال به صفحه ورود…','error');setTimeout(()=>location.href='/khalija-manager-login.html',1200);return;}
-  if(!user.phone||!user.phone_confirmed_at){show('شماره موبایل این حساب هنوز تأیید نشده است. ابتدا با پیامک وارد شو.','error');return;}
-  localPhone=user.phone.startsWith('+98')?'0'+user.phone.slice(3):user.phone;
+  const response=await fetch('/api/khalija/auth/me',{credentials:'same-origin',cache:'no-store'});
+  const me=await response.json().catch(()=>({}));
+  if(!response.ok||!me.authenticated){show('برای ثبت کسب‌وکار ابتدا وارد حساب خالی‌جا شو. در حال انتقال به صفحه ورود…','error');setTimeout(()=>location.href='/khalija-manager-login.html',1000);return}
+  if(!me.csrfToken||!me.user){throw new Error('نشست امن دریافت نشد؛ دوباره وارد شو.')}
+  csrfToken=me.csrfToken;
+  localPhone=String(me.user.phone||'').startsWith('+98')?'0'+me.user.phone.slice(3):(me.user.phone||'');
   $('phone').value=localPhone;
- }catch(err){show(err.message||'اتصال به سامانه برقرار نشد.','error');return;}
-  form.addEventListener('submit',async e=>{
-  e.preventDefault();if(!form.reportValidity())return;
-  const btn=form.querySelector('button[type="submit"]');btn.disabled=true;btn.textContent='در حال ثبت اطلاعات…';
+  if(me.business){show('برای این حساب قبلاً یک کسب‌وکار ثبت شده است. وضعیت: '+me.business.status+' . ثبت کسب‌وکار دوم مجاز نیست.','error');form.querySelector('button[type="submit"]').disabled=true}
+ }catch(error){show(error.message||'ارتباط با حساب خالی‌جا برقرار نشد.','error');return}
+
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();if(!form.reportValidity())return;
+  const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent='در حال ثبت اطلاعات…';
   try{
-   const manualServices=$('services').value.split(/[،,]/).map(x=>x.trim()).filter(Boolean);const selectedAutoServices=[...document.querySelectorAll('[data-auto-service]:checked')].map(x=>x.value);const services=[...new Set([...manualServices,...selectedAutoServices])].slice(0,20);
-   const slug='khalija-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
-   const {data,error}=await sb.rpc('khalija_register_business',{
-    p_name:$('name').value.trim(),p_slug:slug,p_category_slug:$('category').value,
-    p_province:$('province').value,p_city:$('city').value.trim(),p_neighborhood:'',
-    p_address:$('address').value.trim()||null,p_owner_name:$('owner').value.trim(),
-    p_phone:user.phone,p_services:services,p_description:$('description').value.trim()||null
+   const body={
+    title:$('name').value.trim(),
+    categorySlug:$('category').value,
+    province:$('province').value,
+    city:$('city').value.trim(),
+    address:$('address').value.trim(),
+    ownerName:$('owner').value.trim(),
+    description:$('description').value.trim()
+   };
+   const response=await fetch('/api/khalija/businesses',{
+    method:'POST',credentials:'same-origin',cache:'no-store',
+    headers:{'content-type':'application/json','x-khalija-csrf':csrfToken},
+    body:JSON.stringify(body)
    });
-   if(error)throw error;
-   show('ثبت کسب‌وکار با موفقیت انجام شد. درخواست شما برای بررسی مدیر خالی‌جا ارسال شد. شناسه پیگیری: '+data,'success');
-   form.reset();$('phone').value=localPhone;
-   btn.textContent='ثبت انجام شد';
-  }catch(err){show(err.message||'ثبت کسب‌وکار انجام نشد. دوباره تلاش کن.','error');btn.disabled=false;btn.textContent='بررسی اطلاعات و ادامه';}
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok){
+    const messages={
+     authentication_required:'نشست شما پایان یافته است؛ دوباره وارد شو.',
+     csrf_failed:'اعتبار امنیتی فرم پایان یافته است؛ صفحه را تازه‌سازی کن.',
+     business_already_registered:'برای هر حساب فقط یک کسب‌وکار قابل ثبت است.',
+     category_unavailable:'این دسته‌بندی فعلاً فعال نیست.'
+    };
+    throw new Error(messages[data.error]||data.message||'ثبت کسب‌وکار در پیش‌نمایش هنوز فعال نشده است.');
+   }
+   show('درخواست کسب‌وکار با موفقیت ثبت شد و در انتظار بررسی مدیر خالی‌جا است. شناسه پیگیری: '+data.business.id,'success');
+   button.textContent='ثبت انجام شد';
+  }catch(error){show(error.message||'ثبت کسب‌وکار انجام نشد.','error');button.disabled=false;button.textContent='بررسی اطلاعات و ادامه'}
  });
 })();
 </script>
