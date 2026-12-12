@@ -58,6 +58,18 @@ CREATE TABLE IF NOT EXISTS kh_categories (
   sort_order INTEGER NOT NULL DEFAULT 0
 );
 
+INSERT INTO kh_categories (id, slug, title_fa, kind, sort_order) VALUES
+  ('cat-beauty', 'beauty', 'زیبایی و آرایشگاه', 'service', 10),
+  ('cat-fitness', 'fitness', 'ورزش و باشگاه', 'service', 20),
+  ('cat-health-clinics', 'health-clinics', 'دندان‌پزشکی و کلینیک', 'service', 30),
+  ('cat-education', 'education', 'آموزش و کلاس', 'service', 40),
+  ('cat-photography', 'photography', 'عکاسی و تولید محتوا', 'service', 50),
+  ('cat-travel', 'travel', 'اقامت و گردشگری', 'lodging', 60),
+  ('cat-events', 'events', 'تالار و رویداد', 'other', 70),
+  ('cat-auto-services', 'auto-services', 'خدمات خودرو', 'auto_service', 80),
+  ('cat-other', 'other', 'سایر خدمات', 'other', 90)
+ON CONFLICT(slug) DO NOTHING;
+
 CREATE TABLE IF NOT EXISTS kh_businesses (
   id TEXT PRIMARY KEY,
   owner_user_id TEXT NOT NULL REFERENCES kh_users(id),
