@@ -42,7 +42,8 @@ test("root entry and named customer page are identical and use same-origin D1 mo
   assert.equal(index, customer);
   assert.match(index, /const configuredOrigin=location\.origin/);
   assert.match(index, /\.\/cloudflare\/d1\/khalija\/customer-api\.js/);
-  assert.match(index, /ثبت رزرو از مسیر مستقل D1 هنوز تکمیل نشده است/);
+  assert.match(index, /apiPost\(fetch,apiOrigin,endpoint,payload,location\.origin\)/);
+  assert.match(index, /KHALIJA_BOOKING_PATHS/);
   assert.doesNotMatch(index, /supabase|\.rpc\s*\(/i);
 });
 
