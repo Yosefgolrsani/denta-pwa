@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#6427A8"><link rel="manifest" href="/khalija-manifest.webmanifest"><link rel="icon" href="/khalija-icon.svg" type="image/svg+xml"><meta name="robots" content="noindex,nofollow,noarchive">
+<title>ورود مدیران | خالی‌جا</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#6427A8;--gold:#9B65E8;--cream:#F1E8FF;--ink:#43206B;--muted:#806F91;--line:#E5D8F5}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 10%,#fbe5c7 0,transparent 32%),var(--cream);font-family:Vazirmatn,Tahoma,sans-serif;color:var(--ink);display:grid;place-items:center;padding:20px}
+.card{width:min(100%,440px);background:#fff;border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:0 18px 55px #6427A812}
+.brand{display:flex;align-items:center;gap:11px;margin-bottom:24px;color:var(--navy)}.mark{width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#E8D8FF,#9B65E8);display:grid;place-items:center;font-size:27px;font-weight:900}.brand b{font-size:20px}.brand small{display:block;color:#9a8b78;font-size:10px;letter-spacing:2px;direction:ltr}
+h1{font-size:22px;margin:0 0 5px;color:var(--navy)}.lead{font-size:12px;color:var(--muted);margin:0 0 22px}
+label{display:block;font-size:11px;font-weight:700;margin:13px 0 6px}input{width:100%;border:1px solid var(--line);border-radius:12px;padding:13px;font:inherit;font-size:13px;outline:none;background:#FCFAFF}input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #9B65E822}
+button{font:inherit;cursor:pointer}.submit{width:100%;border:0;border-radius:12px;padding:13px;margin-top:18px;background:linear-gradient(135deg,#E8D8FF,#9B65E8);color:#392b1c;font-weight:900}
+.switch{display:flex;gap:8px;margin-top:16px}.switch button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px;color:#66758a;font-size:11px}.switch button.active{background:#f8f1e7;border-color:#efcf9e;color:#8b5b25;font-weight:800}
+#message{display:none;margin-top:14px;padding:11px 13px;border-radius:11px;background:#f4f0e8;color:#65543e;font-size:11px;line-height:1.9}#message.error{display:block;background:#faecea;color:#9e4038}#message.ok{display:block;background:#eaf5ef;color:#28785e}
+.small{font-size:10px;color:var(--muted);text-align:center;margin:18px 0 0}.small a{color:#946126;text-decoration:none}
+</style></head>
+<body><main class="card">
+<a class="brand" href="/khalija-preview.html" style="text-decoration:none"><img class="mark" src="/khalija-icon.svg" alt=""><span><b>خالی‌جا</b><small>K H A L I J A</small></span></a>
+<h1 id="heading">ورود مدیر کسب‌وکار</h1><p class="lead" id="lead">شماره موبایل خود را وارد کن تا کد ورود برایت پیامک شود.</p>
+<form id="phoneForm"><label for="phone">شماره موبایل</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="13" placeholder="09123456789" required><button class="submit" id="sendCode" type="submit">ارسال کد پیامکی</button></form>
+<form id="verifyForm" style="display:none"><label for="otp">کد ۶ رقمی پیامک‌شده</label><input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------" required><button class="submit" id="verifyCode" type="submit">تأیید کد و ادامه</button></form>
+<div class="switch"><button type="button" id="registerMode">ساخت حساب جدید</button><button type="button" id="loginMode" class="active">ورود با پیامک</button></div>
+<div id="message" role="status" aria-live="polite"></div>
+<p class="small"><a href="/khalija-preview.html">بازگشت به خالی‌جا</a></p>
+</main>
+
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ const phoneForm=$('phoneForm'),verifyForm=$('verifyForm'),message=$('message');
+ let phone='',purpose='login',challengeId='';
+ function tell(text,type){message.textContent=text;message.className=type||'';message.style.display='block'}
+ function normalize(value){
+  const n=String(value||'').replace(/[\s\-()]/g,'');
+  if(/^09\d{9}$/.test(n))return '+98'+n.slice(1);
+  if(/^\+989\d{9}$/.test(n))return n;
+  if(/^989\d{9}$/.test(n))return '+'+n;
+  return '';
+ }
+ function setMode(next){
+  purpose=next;phoneForm.style.display='block';verifyForm.style.display='none';
+  $('loginMode').classList.toggle('active',next==='login');
+  $('registerMode').classList.toggle('active',next==='register');
+  $('heading').textContent=next==='login'?'ورود مدیر کسب‌وکار':'ساخت حساب مدیر کسب‌وکار';
+  $('lead').textContent=next==='login'?'شماره موبایل حساب خود را وارد کن.':'برای ساخت حساب خالی‌جا، شماره موبایل خود را تأیید کن.';
+  $('sendCode').textContent=next==='login'?'ارسال کد ورود':'ارسال کد ساخت حساب';
+  message.style.display='none';challengeId='';
+ }
+ $('loginMode').addEventListener('click',()=>setMode('login'));
+ $('registerMode').addEventListener('click',()=>setMode('register'));
+ phoneForm.addEventListener('submit',async event=>{
+  event.preventDefault();phone=normalize($('phone').value);
+  if(!phone){tell('شماره را به شکل 09123456789 وارد کن.','error');return}
+  const button=$('sendCode');button.disabled=true;button.textContent='در حال بررسی…';
+  try{
+   const response=await fetch('/api/khalija/auth/otp/request',{
+    method:'POST',credentials:'same-origin',cache:'no-store',
+    headers:{'content-type':'application/json'},body:JSON.stringify({phone,purpose})
+   });
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(result.message||'سرویس ورود هنوز در پیش‌نمایش فعال نشده است.');
+   if(!result.challengeId)throw new Error('درخواست پذیرفته نشد یا محدودیت ارسال فعال است؛ کمی بعد دوباره تلاش کن.');
+   challengeId=result.challengeId;phoneForm.style.display='none';verifyForm.style.display='block';
+   tell('درخواست کد ثبت شد. ارسال پیامک مستقل خالی‌جا هنوز فعال نشده است.','ok');
+  }catch(error){tell(error.message||'ارتباط با سرویس ورود برقرار نشد.','error')}
+  finally{button.disabled=false;button.textContent=purpose==='login'?'ارسال کد ورود':'ارسال کد ساخت حساب'}
+ });
+ verifyForm.addEventListener('submit',async event=>{
+  event.preventDefault();const code=$('otp').value.trim();
+  if(!/^\d{6}$/.test(code)){tell('کد باید دقیقاً ۶ رقم باشد.','error');return}
+  const button=$('verifyCode');button.disabled=true;button.textContent='در حال بررسی…';
+  try{
+   const response=await fetch('/api/khalija/auth/otp/verify',{
+    method:'POST',credentials:'same-origin',cache:'no-store',
+    headers:{'content-type':'application/json'},body:JSON.stringify({phone,purpose,challengeId,code})
+   });
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(result.message||'کد تأیید نشد یا سرویس هنوز فعال نیست.');
+   tell('حساب تأیید شد. در حال بررسی وضعیت کسب‌وکار…','ok');
+   const meResponse=await fetch('/api/khalija/auth/me',{credentials:'same-origin',cache:'no-store'});
+   const me=await meResponse.json().catch(()=>({}));
+   if(meResponse.ok&&me.authenticated){
+    if(me.business){location.replace('/khalija-manager-panel-v2.html')}
+    else{location.replace('/khalija-business-register.html')}
+   }else{tell('حساب تأیید شد، اما دریافت نشست کامل نشد. دوباره وارد شو.','error')}
+  }catch(error){tell(error.message||'تأیید کد انجام نشد.','error')}
+  finally{button.disabled=false;button.textContent='تأیید کد و ادامه'}
+ });
+ setMode('login');
+})();
+</script></body></html>
