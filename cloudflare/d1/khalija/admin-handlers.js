@@ -279,7 +279,7 @@ export function createKhalijaAdminHandlers({
       return json({ error: "admin_update_failed" }, 409);
     }
     return json({ ok: true, targetType: kind === "businesses" ? "business" : kind === "reports" ? "report" : kind === "admins" ? "admin" : "booking",
-      targetId, status: after.status, auditId });
+      targetId, ...(kind === "admins" ? { role: after.role, is_active: after.is_active } : { status: after.status }), auditId });
   }
 
   return {
