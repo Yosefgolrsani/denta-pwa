@@ -402,10 +402,6 @@ CREATE TRIGGER IF NOT EXISTS kh_lodging_booking_capacity_before_insert
 BEFORE INSERT ON kh_lodging_bookings
 WHEN NEW.status IN ('pending','confirmed')
 BEGIN
-  SELECT CASE WHEN NEW.status = 'confirmed' AND OLD.status = 'pending'
-    AND (NEW.hold_expires_at IS NULL
-      OR NEW.hold_expires_at <= strftime('%Y-%m-%dT%H:%M:%fZ','now'))
-    THEN RAISE(ABORT, 'LODGING_HOLD_EXPIRED') END;
   SELECT CASE WHEN NOT EXISTS (
     SELECT 1 FROM kh_lodging_units u
     JOIN kh_businesses b ON b.id = u.business_id
@@ -434,6 +430,10 @@ BEFORE UPDATE OF unit_id, business_id, check_in, check_out, units_count, status,
 ON kh_lodging_bookings
 WHEN NEW.status IN ('pending','confirmed')
 BEGIN
+  SELECT CASE WHEN NEW.status = 'confirmed' AND OLD.status = 'pending'
+    AND (NEW.hold_expires_at IS NULL
+      OR NEW.hold_expires_at <= strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+    THEN RAISE(ABORT, 'LODGING_HOLD_EXPIRED') END;
   SELECT CASE WHEN NOT EXISTS (
     SELECT 1 FROM kh_lodging_units u
     JOIN kh_businesses b ON b.id = u.business_id
