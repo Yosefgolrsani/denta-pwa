@@ -3,8 +3,11 @@ import assert from "node:assert/strict";
 import { createKhalijaApi } from "./api.js";
 
 const api = createKhalijaApi();
-const request = (path, method = "GET", headers = {}, body) =>
-  new Request("https://khalija.test" + path, { method, headers, body });
+const request = (path, method = "GET", headers = {}, body) => {
+  const requestHeaders = { ...headers };
+  if (method !== "GET" && !("origin" in requestHeaders)) requestHeaders.origin = "https://khalija.test";
+  return new Request("https://khalija.test" + path, { method, headers: requestHeaders, body });
+};
 
 test("health reports skeleton state without a database", async () => {
   const response = await api(request("/api/khalija/health"));
@@ -47,10 +50,33 @@ test("cross-origin writes are rejected", async () => {
   assert.equal(response.status, 403);
 });
 
+test("writes without an Origin header are rejected", async () => {
+  const response = await api(request("/api/khalija/reports", "POST", {
+    "content-type": "application/json",
+    origin: ""
+  }, "{}"));
+  assert.equal(response.status, 403);
+});
+
 test("valid but unfinished endpoints do not pretend to work", async () => {
   const response = await api(request("/api/khalija/categories"));
   assert.equal(response.status, 501);
   assert.equal((await response.json()).error, "not_implemented");
+});
+
+test("dynamic route handlers receive validated path parameters", async () => {
+  let received;
+  const custom = createKhalijaApi({
+    handlers: {
+      business_get: ({ params }) => {
+        received = params;
+        return { ok: true };
+      }
+    }
+  });
+  const response = await custom(request("/api/khalija/businesses/biz_123"));
+  assert.equal(response.status, 200);
+  assert.deepEqual(received, ["biz_123"]);
 });
 
 test("handlers receive only the explicitly injected database", async () => {
