@@ -2,6 +2,17 @@
 
 Status: STAGE A COMPLETE. The owner approved and created an empty dedicated Cloudflare D1 database. No migration has been applied, and no Worker has been deployed from this configuration.
 
+## Owner data-location requirement — Iran
+
+The owner has specified that Khalija is intended to operate in Iran and that Iranian customer data should be hosted in Iran. Cloudflare D1 does not currently offer an Iran or Middle East primary database location; its documented location hints exclude the Middle East, and its supported jurisdiction restrictions are EU, US, and FedRAMP only. Therefore, the existing D1 database in Eastern North America is not an acceptable production database for this requirement.
+
+- Keep `khalija-db` empty and do not apply the schema or store real customer data there.
+- Do not create another D1 database expecting an Iran location; Cloudflare's documented D1 location options do not include Iran.
+- Before production, evaluate an Iran-based hosting provider with a written data-center location commitment, including database, backups, logs, and file storage.
+- Rework the deployment architecture so the customer API and database can run at the selected Iranian provider. Cloudflare may remain for DNS or static delivery only if connectivity, routing, and the actual data path are tested.
+- No provider, paid plan, or migration is approved yet. Stay within the owner's 200,000 toman spending ceiling unless separately approved.
+- Review applicable Iranian legal, privacy, security, and business requirements before collecting real customer data.
+
 ## Current verified Cloudflare state
 
 - Database name: `khalija-db`.
