@@ -66,7 +66,11 @@ export function createKhalijaNodeServer({ api, staticDir } = {}) {
   const root = resolve(staticDir);
   return createServer(async (req, res) => {
     try {
-      const url = new URL(req.url || "/", "http://localhost");
+      const hostHeader = req.headers.host;
+      if (typeof hostHeader !== "string" || !/^[a-z0-9.:[\]-]+$/i.test(hostHeader)) {
+        send(res, 400, "Bad request"); return;
+      }
+      const url = new URL(req.url || "/", "http://" + hostHeader);
       if (url.pathname.startsWith("/api/khalija/")) {
         const method = (req.method || "GET").toUpperCase();
         if (!["GET", "POST", "PATCH"].includes(method)) {
@@ -93,7 +97,7 @@ export function createKhalijaNodeServer({ api, staticDir } = {}) {
         }
         const request = new Request(url, {
           method, headers,
-          ...(method === "GET" ? {} : { body: body || undefined })
+          ...(method === "GET" ? {} : { body: body || undefined, duplex: "half" })
         });
         const response = await api(request, {});
         const responseBody = Buffer.from(await response.arrayBuffer());
