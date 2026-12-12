@@ -70,6 +70,14 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
     const [businessId, collection] = params;
     const auth = await authorizeManager(request, businessId, false, true);
     if (auth.error) return auth.error;
+    if (collection === "members") {
+      const result = await db.prepare(
+        "SELECT m.user_id, u.phone, u.display_name, m.role, m.created_at " +
+        "FROM kh_business_members m JOIN kh_users u ON u.id = m.user_id " +
+        "WHERE m.business_id = ? ORDER BY m.created_at ASC LIMIT 50"
+      ).bind(businessId).all();
+      return json({ items: result.results || [], memberRole: auth.business.owner_user_id === auth.session.user_id ? "owner" : auth.business.role });
+    }
     if (collection === "services") {
       const result = await db.prepare(
         "SELECT id, title, description, duration_minutes, price_toman, is_active, created_at, updated_at " +
@@ -95,6 +103,49 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
       return json({ items: result.results || [] });
     }
     return json({ error: "collection_not_supported_yet" }, 501);
+  }
+
+  async function createBusinessMember({ request, body, params }) {
+    const [businessId, collection] = params;
+    if (collection !== "members") return json({ error: "collection_not_supported_yet" }, 501);
+    const auth = await authorizeManager(request, businessId, true);
+    if (auth.error) return auth.error;
+    const actorRole = auth.business.owner_user_id === auth.session.user_id ? "owner" : auth.business.role;
+    const phone = cleanText(body?.phone, 20).replace(/[\\s()-]/g, "");
+    const role = body?.role === undefined ? "staff" : body.role;
+    if (!/^\\+989\\d{9}$/.test(phone) || !["staff", "manager"].includes(role)) {
+      return json({ error: "invalid_member_details" }, 400);
+    }
+    if (role === "manager" && actorRole !== "owner") return json({ error: "owner_only_role_change" }, 403);
+    const target = await db.prepare(
+      "SELECT id, phone, display_name FROM kh_users WHERE phone = ? AND status = 'active' AND phone_verified_at IS NOT NULL LIMIT 1"
+    ).bind(phone).first();
+    if (!target) return json({ error: "verified_account_not_found" }, 404);
+    if (target.id === auth.session.user_id || target.id === auth.business.owner_user_id) {
+      return json({ error: "cannot_add_business_owner" }, 409);
+    }
+    const count = await db.prepare(
+      "SELECT COUNT(*) AS total FROM kh_business_members WHERE business_id = ?"
+    ).bind(businessId).first();
+    if (Number(count?.total || 0) >= 20) return json({ error: "business_member_limit_reached" }, 409);
+    const existing = await db.prepare(
+      "SELECT role FROM kh_business_members WHERE business_id = ? AND user_id = ? LIMIT 1"
+    ).bind(businessId, target.id).first();
+    if (existing) return json({ error: "member_already_exists" }, 409);
+    const auditId = cryptoImpl.randomUUID();
+    try {
+      await db.batch([
+        db.prepare("INSERT INTO kh_business_members (business_id, user_id, role, invited_by) VALUES (?, ?, ?, ?)")
+          .bind(businessId, target.id, role, auth.session.user_id),
+        db.prepare(
+          "INSERT INTO kh_admin_audit_logs (id, actor_user_id, action, target_type, target_id, reason, metadata_json) " +
+          "VALUES (?, ?, 'business_member_added', 'business_member', ?, ?, ?)"
+        ).bind(auditId, auth.session.user_id, target.id, "افزودن عضو کسب‌وکار", JSON.stringify({ businessId, role }))
+      ]);
+    } catch {
+      return json({ error: "member_add_conflict" }, 409);
+    }
+    return json({ member: { userId: target.id, phone: target.phone, displayName: target.display_name || "", role } }, 201);
   }
 
   async function createService({ request, body, params }) {
@@ -187,6 +238,41 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
     const [businessId, collection, itemId] = params;
     const auth = await authorizeManager(request, businessId, true);
     if (auth.error) return auth.error;
+    if (collection === "members") {
+      const actorRole = auth.business.owner_user_id === auth.session.user_id ? "owner" : auth.business.role;
+      const target = await db.prepare(
+        "SELECT m.user_id, m.role FROM kh_business_members m WHERE m.business_id = ? AND m.user_id = ? LIMIT 1"
+      ).bind(businessId, itemId).first();
+      if (!target) return json({ error: "member_not_found" }, 404);
+      if (itemId === auth.business.owner_user_id || itemId === auth.session.user_id) {
+        return json({ error: "cannot_change_owner_or_self" }, 409);
+      }
+      const reason = cleanText(body?.reason, 300);
+      if (reason.length < 5) return json({ error: "change_reason_required" }, 400);
+      if (body?.action === "revoke") {
+        if (actorRole !== "owner" && target.role !== "staff") return json({ error: "owner_only_member_management" }, 403);
+        await db.batch([
+          db.prepare("DELETE FROM kh_business_members WHERE business_id = ? AND user_id = ?").bind(businessId, itemId),
+          db.prepare(
+            "INSERT INTO kh_admin_audit_logs (id, actor_user_id, action, target_type, target_id, reason, metadata_json) " +
+            "VALUES (?, ?, 'business_member_revoked', 'business_member', ?, ?, ?)"
+          ).bind(cryptoImpl.randomUUID(), auth.session.user_id, itemId, reason, JSON.stringify({ businessId, previousRole: target.role }))
+        ]);
+        return json({ ok: true, revoked: true });
+      }
+      if (body?.action === "role" && ["staff", "manager"].includes(body?.role)) {
+        if (actorRole !== "owner") return json({ error: "owner_only_member_management" }, 403);
+        await db.batch([
+          db.prepare("UPDATE kh_business_members SET role = ? WHERE business_id = ? AND user_id = ?").bind(body.role, businessId, itemId),
+          db.prepare(
+            "INSERT INTO kh_admin_audit_logs (id, actor_user_id, action, target_type, target_id, reason, metadata_json) " +
+            "VALUES (?, ?, 'business_member_role_changed', 'business_member', ?, ?, ?)"
+          ).bind(cryptoImpl.randomUUID(), auth.session.user_id, itemId, reason, JSON.stringify({ businessId, from: target.role, to: body.role }))
+        ]);
+        return json({ ok: true, role: body.role });
+      }
+      return json({ error: "invalid_member_action" }, 400);
+    }
     if (collection === "services") {
       const title = body?.title === undefined ? undefined : cleanText(body.title, 100);
       const duration = body?.durationMinutes === undefined ? undefined : Number(body.durationMinutes);
@@ -365,9 +451,10 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
     business_create: createBusiness,
     business_get: getBusinessProfile,
     business_collection_get: getBusinessCollection,
-    business_collection_create: async context => context.params[1] === "services"
-      ? createService(context) : context.params[1] === "lodging-units"
-        ? createLodgingUnit({ ...context, businessId: context.params[0] }) : createAvailability(context),
+    business_collection_create: async context => context.params[1] === "members"
+      ? createBusinessMember(context) : context.params[1] === "services"
+        ? createService(context) : context.params[1] === "lodging-units"
+          ? createLodgingUnit({ ...context, businessId: context.params[0] }) : createAvailability(context),
     business_item_update: updateBusinessItem
   };
 }
