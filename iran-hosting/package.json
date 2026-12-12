@@ -1,0 +1,8 @@
+{
+  "name": "khalija-iran-sqlite-adapter",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test test/*.test.mjs" },
+  "dependencies": { "better-sqlite3": "^12.2.0" }
+}
