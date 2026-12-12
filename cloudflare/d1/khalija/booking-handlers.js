@@ -18,11 +18,21 @@ const iranPhone = value => {
   if (/^\+989\d{9}$/.test(p)) return p;
   return null;
 };
-const validDate = value => {
-  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return null;
+// Date-only values from HTML date inputs represent calendar-day boundaries in UTC.
+ // Keep timestamp support for API clients that send an explicit timezone.
+export function normalizeBookingDate(value) {
+  if (typeof value !== "string") return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const day = new Date(value + "T00:00:00.000Z");
+    return Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === value
+      ? day.toISOString()
+      : null;
+  }
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return null;
   const ms = Date.parse(value);
   return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
-};
+}
+const validDate = normalizeBookingDate;
 // Explicit state machine: pending reservations must never jump directly to completed.
 export function isAllowedBookingTransition(current, next) {
   return (current === "pending" && ["confirmed", "cancelled", "rejected"].includes(next)) ||
