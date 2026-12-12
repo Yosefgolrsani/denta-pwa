@@ -5,6 +5,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 import { applyMigrations } from "./migration-runner.js";
+import { createD1SqliteAdapter } from "./d1-sqlite-adapter.js";
 import { createKhalijaAuthApi } from "../../cloudflare/d1/khalija/auth-api.js";
 import { createKhalijaNodeServer } from "./server.js";
 
@@ -29,8 +30,9 @@ db.pragma("busy_timeout = 5000");
 try {
   const schema = await readFile(resolve(repositoryRoot, "cloudflare/d1/khalija/0001_initial_schema.sql"), "utf8");
   applyMigrations(db, [{ name: "0001_initial_schema.sql", sql: schema }]);
+  const khalijaDb = createD1SqliteAdapter(db);
   const api = createKhalijaAuthApi({
-    db,
+    db: khalijaDb,
     env: { KHALIJA_OTP_HMAC_SECRET: process.env.KHALIJA_OTP_HMAC_SECRET || "" },
     // SMS intentionally remains disabled; no Arianet/Denta credentials are read.
     sendOtp: undefined
