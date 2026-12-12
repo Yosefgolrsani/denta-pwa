@@ -67,14 +67,16 @@ export function createKhalijaBookingHandlers({ db, cryptoImpl = globalThis.crypt
     const ipHash = await sha256Hex("ip:" + ip, cryptoImpl);
     const phoneHash = await sha256Hex("phone:" + phone, cryptoImpl);
     const now = clock().toISOString();
+    const cutoff = new Date(clock().getTime() - 24 * 3600000).toISOString();
+    await db.prepare("DELETE FROM kh_public_booking_attempts WHERE created_at < ?").bind(cutoff).run();
+    const hourAgo = new Date(clock().getTime() - 3600000).toISOString();
     const inserted = await db.prepare(
       "INSERT INTO kh_public_booking_attempts (id, ip_hash, phone_hash, created_at) " +
       "SELECT ?, ?, ?, ? WHERE " +
       "(SELECT COUNT(*) FROM kh_public_booking_attempts WHERE ip_hash = ? AND created_at > ?) < 10 " +
       "AND (SELECT COUNT(*) FROM kh_public_booking_attempts WHERE phone_hash = ? AND created_at > ?) < 3"
     ).bind(cryptoImpl.randomUUID(), ipHash, phoneHash, now,
-      ipHash, new Date(clock().getTime() - 3600000).toISOString(),
-      phoneHash, new Date(clock().getTime() - 3600000).toISOString()).run();
+      ipHash, hourAgo, phoneHash, hourAgo).run();
     return (inserted?.meta?.changes ?? inserted?.changes ?? 0) === 1;
   }
 
