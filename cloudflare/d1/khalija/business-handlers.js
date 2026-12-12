@@ -16,6 +16,157 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
   const ready = () => Boolean(db && typeof db.prepare === "function" &&
     typeof db.batch === "function" && cryptoImpl?.subtle);
 
+  async function authorizeManager(request, businessId, requireCsrf = true) {
+    if (!ready()) return { error: json({ error: "database_unavailable" }, 503) };
+    const token = readSessionCookie(request);
+    if (!token) return { error: json({ error: "authentication_required" }, 401) };
+    const tokenHash = await sha256Hex(token, cryptoImpl);
+    const nowIso = clock().toISOString();
+    const session = await db.prepare(
+      "SELECT s.user_id, s.csrf_token_hash, u.status FROM kh_sessions s " +
+      "JOIN kh_users u ON u.id = s.user_id WHERE s.token_hash = ? " +
+      "AND s.revoked_at IS NULL AND s.expires_at > ? LIMIT 1"
+    ).bind(tokenHash, nowIso).first();
+    if (!session || session.status !== "active") return { error: json({ error: "authentication_required" }, 401) };
+    if (requireCsrf) {
+      const csrf = request.headers.get("x-khalija-csrf") || "";
+      if (!await verifyCsrfToken(csrf, session.csrf_token_hash, cryptoImpl)) {
+        return { error: json({ error: "csrf_failed" }, 403) };
+      }
+    }
+    const membership = await db.prepare(
+      "SELECT b.id, b.owner_user_id, b.status, m.role FROM kh_businesses b " +
+      "LEFT JOIN kh_business_members m ON m.business_id = b.id AND m.user_id = ? " +
+      "WHERE b.id = ? LIMIT 1"
+    ).bind(session.user_id, businessId).first();
+    if (!membership || (membership.owner_user_id !== session.user_id && membership.role !== "manager")) {
+      return { error: json({ error: "business_access_denied" }, 403) };
+    }
+    return { session, business: membership };
+  }
+
+  const parseDate = value => {
+    if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,3})?)?(?:Z|[+-]\\d{2}:\\d{2})$/.test(value)) return null;
+    const ms = Date.parse(value);
+    return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
+  };
+
+  async function getBusinessCollection({ request, params }) {
+    const [businessId, collection] = params;
+    const auth = await authorizeManager(request, businessId, false);
+    if (auth.error) return auth.error;
+    if (collection === "services") {
+      const result = await db.prepare(
+        "SELECT id, title, description, duration_minutes, price_toman, is_active, created_at, updated_at " +
+        "FROM kh_services WHERE business_id = ? ORDER BY created_at DESC LIMIT 200"
+      ).bind(businessId).all();
+      return json({ items: result.results || [] });
+    }
+    if (collection === "availability") {
+      const result = await db.prepare(
+        "SELECT a.id, a.service_id, s.title AS service_title, a.starts_at, a.ends_at, " +
+        "a.capacity, a.reserved_count, a.status, a.created_at " +
+        "FROM kh_availability a JOIN kh_services s ON s.id = a.service_id " +
+        "WHERE a.business_id = ? ORDER BY a.starts_at DESC LIMIT 300"
+      ).bind(businessId).all();
+      return json({ items: result.results || [] });
+    }
+    return json({ error: "collection_not_supported_yet" }, 501);
+  }
+
+  async function createService({ request, body, params }) {
+    const [businessId, collection] = params;
+    if (collection !== "services") return json({ error: "collection_not_supported_yet" }, 501);
+    const auth = await authorizeManager(request, businessId, true);
+    if (auth.error) return auth.error;
+    const title = cleanText(body?.title, 100);
+    const description = cleanText(body?.description, 500);
+    const duration = Number(body?.durationMinutes);
+    const price = body?.priceToman === null || body?.priceToman === "" || body?.priceToman === undefined
+      ? null : Number(body.priceToman);
+    if (title.length < 2 || !Number.isInteger(duration) || duration < 5 || duration > 1440 ||
+        (price !== null && (!Number.isSafeInteger(price) || price < 0))) {
+      return json({ error: "invalid_service_details" }, 400);
+    }
+    const id = cryptoImpl.randomUUID();
+    await db.prepare(
+      "INSERT INTO kh_services (id, business_id, title, description, duration_minutes, price_toman) " +
+      "VALUES (?, ?, ?, ?, ?, ?)"
+    ).bind(id, businessId, title, description, duration, price).run();
+    return json({ item: { id, title, description, durationMinutes: duration, priceToman: price, isActive: true } }, 201);
+  }
+
+  async function createAvailability({ request, body, params }) {
+    const [businessId, collection] = params;
+    if (collection !== "availability") return json({ error: "collection_not_supported_yet" }, 501);
+    const auth = await authorizeManager(request, businessId, true);
+    if (auth.error) return auth.error;
+    const serviceId = cleanText(body?.serviceId, 80);
+    const startsAt = parseDate(body?.startsAt);
+    const endsAt = parseDate(body?.endsAt);
+    const capacity = Number(body?.capacity ?? 1);
+    if (!serviceId || !startsAt || !endsAt || Date.parse(startsAt) <= clock().getTime() ||
+        Date.parse(endsAt) <= Date.parse(startsAt) || !Number.isInteger(capacity) || capacity < 1 || capacity > 1000) {
+      return json({ error: "invalid_availability_details" }, 400);
+    }
+    const service = await db.prepare(
+      "SELECT id FROM kh_services WHERE id = ? AND business_id = ? AND is_active = 1 LIMIT 1"
+    ).bind(serviceId, businessId).first();
+    if (!service) return json({ error: "service_not_available" }, 400);
+    const id = cryptoImpl.randomUUID();
+    await db.prepare(
+      "INSERT INTO kh_availability (id, business_id, service_id, starts_at, ends_at, capacity, created_by) " +
+      "VALUES (?, ?, ?, ?, ?, ?, ?)"
+    ).bind(id, businessId, serviceId, startsAt, endsAt, capacity, auth.session.user_id).run();
+    return json({ item: { id, serviceId, startsAt, endsAt, capacity, reservedCount: 0, status: "open" } }, 201);
+  }
+
+  async function updateBusinessItem({ request, body, params }) {
+    const [businessId, collection, itemId] = params;
+    const auth = await authorizeManager(request, businessId, true);
+    if (auth.error) return auth.error;
+    if (collection === "services") {
+      const title = body?.title === undefined ? undefined : cleanText(body.title, 100);
+      const duration = body?.durationMinutes === undefined ? undefined : Number(body.durationMinutes);
+      const price = body?.priceToman === undefined ? undefined : (body.priceToman === null || body.priceToman === "" ? null : Number(body.priceToman));
+      const active = body?.isActive === undefined ? undefined : body.isActive;
+      if ((title !== undefined && title.length < 2) ||
+          (duration !== undefined && (!Number.isInteger(duration) || duration < 5 || duration > 1440)) ||
+          (price !== undefined && price !== null && (!Number.isSafeInteger(price) || price < 0)) ||
+          (active !== undefined && typeof active !== "boolean")) return json({ error: "invalid_service_details" }, 400);
+      const current = await db.prepare("SELECT id FROM kh_services WHERE id = ? AND business_id = ?").bind(itemId, businessId).first();
+      if (!current) return json({ error: "service_not_found" }, 404);
+      await db.prepare(
+        "UPDATE kh_services SET title = COALESCE(?, title), duration_minutes = COALESCE(?, duration_minutes), " +
+        "price_toman = CASE WHEN ? = 1 THEN ? ELSE price_toman END, is_active = COALESCE(?, is_active), " +
+        "updated_at = ? WHERE id = ? AND business_id = ?"
+      ).bind(title ?? null, duration ?? null, body?.priceToman !== undefined ? 1 : 0, price ?? null,
+        active === undefined ? null : (active ? 1 : 0), clock().toISOString(), itemId, businessId).run();
+      return json({ ok: true });
+    }
+    if (collection === "availability") {
+      const status = body?.status;
+      const capacity = body?.capacity === undefined ? undefined : Number(body.capacity);
+      if ((status !== undefined && !["open", "closed", "cancelled"].includes(status)) ||
+          (capacity !== undefined && (!Number.isInteger(capacity) || capacity < 1 || capacity > 1000))) {
+        return json({ error: "invalid_availability_update" }, 400);
+      }
+      const current = await db.prepare(
+        "SELECT id, reserved_count FROM kh_availability WHERE id = ? AND business_id = ?"
+      ).bind(itemId, businessId).first();
+      if (!current) return json({ error: "availability_not_found" }, 404);
+      if (capacity !== undefined && capacity < current.reserved_count) {
+        return json({ error: "capacity_below_reserved_count" }, 409);
+      }
+      await db.prepare(
+        "UPDATE kh_availability SET status = COALESCE(?, status), capacity = COALESCE(?, capacity) " +
+        "WHERE id = ? AND business_id = ?"
+      ).bind(status ?? null, capacity ?? null, itemId, businessId).run();
+      return json({ ok: true });
+    }
+    return json({ error: "collection_not_supported_yet" }, 501);
+  }
+
   async function createBusiness({ request, body }) {
     if (!ready()) return json({ error: "business_registration_unavailable" }, 503);
 
@@ -86,5 +237,11 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
     }, 201);
   }
 
-  return { business_create: createBusiness };
+  return {
+    business_create: createBusiness,
+    business_collection_get: getBusinessCollection,
+    business_collection_create: async context => context.params[1] === "services"
+      ? createService(context) : createAvailability(context),
+    business_item_update: updateBusinessItem
+  };
 }
