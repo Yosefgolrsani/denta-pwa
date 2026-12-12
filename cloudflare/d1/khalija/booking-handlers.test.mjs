@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createKhalijaBookingHandlers, isAllowedBookingTransition, normalizeBookingDate, normalizeLodgingDate } from "./booking-handlers.js";
+import { createKhalijaBookingHandlers, iranCalendarDate, isAllowedBookingTransition, normalizeBookingDate, normalizeLodgingDate } from "./booking-handlers.js";
 
 const request = (path, method = "POST", body = {}) => new Request("https://khalija.test" + path, {
   method,
@@ -73,4 +73,17 @@ test("lodging parser keeps valid calendar days as date-only strings", () => {
   assert.equal(normalizeLodgingDate("2027-02-29"), null);
   assert.equal(normalizeLodgingDate("not-a-date"), null);
   assert.equal(normalizeLodgingDate("2027-01-01T12:00:00+03:30"), null);
+});
+
+
+test("lodging today boundary follows Tehran local date, not UTC date", () => {
+  assert.equal(iranCalendarDate(new Date("2026-12-11T20:29:59.000Z")), "2026-12-11");
+  assert.equal(iranCalendarDate(new Date("2026-12-11T20:30:00.000Z")), "2026-12-12");
+});
+
+test("lodging calendar parser accepts leap day only in leap years", () => {
+  assert.equal(normalizeLodgingDate("2028-02-29"), "2028-02-29");
+  assert.equal(normalizeLodgingDate("2027-02-29"), null);
+  assert.equal(normalizeLodgingDate("2026-04-31"), null);
+  assert.equal(normalizeLodgingDate("2026-04-30"), "2026-04-30");
 });
