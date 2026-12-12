@@ -19,6 +19,8 @@ test("manager service and availability routes dispatch to their dedicated handle
   const cases = [
     ["GET", "/api/khalija/businesses/biz_123/services", "business_collection_get", ["biz_123", "services"]],
     ["GET", "/api/khalija/businesses/biz_123/availability", "business_collection_get", ["biz_123", "availability"]],
+    ["GET", "/api/khalija/businesses/biz_123/bookings", "business_collection_get_bookings", ["biz_123", "bookings"]],
+    ["GET", "/api/khalija/businesses/biz_123/lodging-bookings", "business_collection_get_lodging-bookings", ["biz_123", "lodging-bookings"]],
     ["POST", "/api/khalija/businesses/biz_123/services", "business_collection_create", ["biz_123", "services"]],
     ["POST", "/api/khalija/businesses/biz_123/availability", "business_collection_create", ["biz_123", "availability"]],
     ["PATCH", "/api/khalija/businesses/biz_123/services/svc_456", "business_item_update", ["biz_123", "services", "svc_456"]],
@@ -38,5 +40,22 @@ test("manager service and availability routes dispatch to their dedicated handle
     const response = await api(makeRequest(path, method));
     assert.equal(response.status, 200, method + " " + path);
     assert.deepEqual(received, { method, params: expectedParams });
+  }
+});
+
+test("customer booking routes dispatch to dedicated handlers", async () => {
+  const cases = [
+    ["POST", "/api/khalija/bookings/service", "service_booking_create"],
+    ["POST", "/api/khalija/bookings/lodging", "lodging_booking_create"],
+    ["PATCH", "/api/khalija/bookings/book_123/status", "booking_status_update"]
+  ];
+  for (const [method, path, handlerId] of cases) {
+    let called = false;
+    const api = createKhalijaApi({
+      handlers: { [handlerId]: () => { called = true; return { ok: true }; } }
+    });
+    const response = await api(makeRequest(path, method));
+    assert.equal(response.status, 200, method + " " + path);
+    assert.equal(called, true);
   }
 });
