@@ -45,6 +45,17 @@ test("forwards only Khalija API paths to the injected API handler", async () => 
   });
 });
 
+test("forwards a JSON POST body without breaking Fetch request construction", async () => {
+  await withServer(async base => {
+    const response = await fetch(base + "/api/khalija/test", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: base },
+      body: JSON.stringify({ value: "khalija" })
+    });
+    assert.equal(response.status, 200);
+  });
+});
+
 test("rejects methods not allowed for static assets", async () => {
   await withServer(async base => {
     const response = await fetch(base + "/", { method: "POST" });
