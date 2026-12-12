@@ -20,7 +20,15 @@ Status: planning branch only. No provider has been selected, no hosting account 
 - The API router and domain handlers are relatively separable from the Cloudflare Worker entrypoint. This gives us a path to retain the current UI and business logic while introducing a server runtime/database adapter.
 - OTP delivery is not connected. Do not reuse Denta/Arianet secrets or endpoints. SMS must remain unavailable until a Khalija-only provider and adapter are reviewed and separately approved.
 
-## Proposed low-cost technical direction (not yet implemented)
+## Implemented isolated building blocks (feature branch only)
+
+- `iran-hosting/src/d1-sqlite-adapter.js` provides the tested D1-style SQLite statement surface (`prepare`, `bind`, `first`, `all`, `run`, `batch`).
+- `iran-hosting/src/migration-runner.js` applies numbered SQL migrations in transactions, stores SHA-256 checksums, skips unchanged migrations, and rejects edits to already-applied migrations.
+- `iran-hosting/src/backup.js` creates a SQLite online backup and verifies the backup with `PRAGMA integrity_check` before reporting success.
+- Tests were added for repeatable schema migration, checksum drift rejection, migration rollback, safe migration names, backup creation, restore readability, and refusing to target the live database file.
+- These are local library utilities only. They are not wired to an HTTP server, scheduler, real database, host, or production service. The new tests still require a successful CI run before being considered validated.
+
+## Proposed low-cost technical direction (remaining work)
 
 1. Retain the current Cloudflare/D1 branch unchanged as a reference and rollback point.
 2. Build an isolated Iranian-hosting adapter branch that runs the Khalija API under a standard Node.js server runtime.
