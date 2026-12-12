@@ -143,6 +143,8 @@ jobs:
           import pathlib
           config = pathlib.Path("wrangler.khalija.jsonc").read_text(encoding="utf-8")
           assert '"workers_dev": true' in config
-          assert "wrangler deploy" not in pathlib.Path(".github/workflows/khalija-validation.yml").read_text(encoding="utf-8")
+          workflow = pathlib.Path(".github/workflows/khalija-validation.yml").read_text(encoding="utf-8")
+          commands = [line.strip() for line in workflow.splitlines()]
+          assert not any(line.startswith(("wrangler deploy", "npx wrangler deploy")) for line in commands)
           print("Validation workflow performs tests only; it does not deploy")
           PY
