@@ -90,13 +90,15 @@ export function createKhalijaApi({ db = null, handlers = {}, maxBodyBytes = MAX_
     if (!path.startsWith("/api/khalija/")) return json({ error: "not_found" }, 404);
 
     const method = request.method.toUpperCase();
-    const matched = ROUTES.map(route => ({ route, match: path.match(route.pattern) }))
-      .find(entry => entry.match);
-    if (!matched) return json({ error: "not_found" }, 404);
-    const { route, match } = matched;
-    if (route.method !== method) {
-      return json({ error: "method_not_allowed" }, 405, { allow: route.method });
+    const pathMatches = ROUTES.map(route => ({ route, match: path.match(route.pattern) }))
+      .filter(entry => entry.match);
+    if (!pathMatches.length) return json({ error: "not_found" }, 404);
+    const matched = pathMatches.find(entry => entry.route.method === method);
+    if (!matched) {
+      const allowed = [...new Set(pathMatches.map(entry => entry.route.method))].sort().join(", ");
+      return json({ error: "method_not_allowed" }, 405, { allow: allowed });
     }
+    const { route, match } = matched;
 
     if (method !== "GET") {
       // Browser write requests must carry the exact same-origin Origin header.
