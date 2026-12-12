@@ -7,7 +7,10 @@ function fakeDb(rows = []) {
   return {
     calls,
     prepare(sql) {
-      return {
+      const statement = {
+        async all() { calls.push({ sql, args: [] }); return { results: rows }; },
+        async first() { calls.push({ sql, args: [] }); return null; },
+        async run() { calls.push({ sql, args: [] }); return { meta: { changes: 1 } }; },
         bind(...args) {
           return {
             async all() { calls.push({ sql, args }); return { results: rows }; },
@@ -16,6 +19,7 @@ function fakeDb(rows = []) {
           };
         }
       };
+      return statement;
     }
   };
 }
