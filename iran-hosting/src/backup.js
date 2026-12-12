@@ -1,6 +1,8 @@
-// Khalija-only verified SQLite backup helper. No scheduler or retention policy is configured.
-import { mkdir } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+// Khalija-only verified SQLite backup helpers. No scheduler is configured.
+import { mkdir, readdir, lstat, unlink } from "node:fs/promises";
+import { dirname, resolve, join } from "node:path";
+
+const BACKUP_NAME = /^khalija-backup-\\d{8}T\\d{6}Z\\.sqlite$/;
 
 export async function createVerifiedBackup(database, destination, DatabaseConstructor) {
   if (!database || typeof database.backup !== "function" || typeof database.name !== "string") {
@@ -27,4 +29,48 @@ export async function createVerifiedBackup(database, destination, DatabaseConstr
   } finally {
     verification?.close();
   }
+}
+
+/**
+ * Retain the newest matching Khalija backup files in one dedicated directory.
+ * Only regular files with the exact generated filename format are eligible.
+ * Symlinks, unrelated files, and explicitly protected paths are never removed.
+ */
+export async function pruneKhalijaBackups(directory, { keepLast = 7, protectedPaths = [] } = {}) {
+  if (typeof directory !== "string" || !directory.trim()) {
+    throw new TypeError("A dedicated backup directory is required.");
+  }
+  if (!Number.isSafeInteger(keepLast) || keepLast < 1) {
+    throw new RangeError("keepLast must be a positive safe integer.");
+  }
+  if (!Array.isArray(protectedPaths) || protectedPaths.some(path => typeof path !== "string")) {
+    throw new TypeError("protectedPaths must be an array of paths.");
+  }
+
+  const root = resolve(directory);
+  const protectedSet = new Set(protectedPaths.map(path => resolve(path)));
+  const entries = await readdir(root, { withFileTypes: true });
+  const candidates = [];
+
+  for (const entry of entries) {
+    if (!BACKUP_NAME.test(entry.name)) continue;
+    const fullPath = join(root, entry.name);
+    const info = await lstat(fullPath);
+    if (!info.isFile() || info.isSymbolicLink()) continue;
+    if (protectedSet.has(resolve(fullPath))) {
+      throw new Error("A protected database path matches the Khalija backup filename pattern.");
+    }
+    candidates.push({ path: fullPath, name: entry.name });
+  }
+
+  candidates.sort((a, b) => b.name.localeCompare(a.name));
+  const removed = [];
+  for (const candidate of candidates.slice(keepLast)) {
+    await unlink(candidate.path);
+    removed.push(candidate.path);
+  }
+  return {
+    kept: candidates.slice(0, keepLast).map(item => item.path),
+    removed,
+  };
 }
