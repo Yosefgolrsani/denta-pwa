@@ -118,7 +118,8 @@ export function createKhalijaApi({ db = null, handlers = {}, maxBodyBytes = MAX_
     }
 
     const params = match.slice(1);
-    const handler = handlers[method + " " + path] || handlers[route.id + (params[1] ? "_" + params[1] : "")] || handlers[route.id];
+    const handlerKey = route.id === "admin_item_update" ? route.id : route.id + (params[1] ? "_" + params[1] : "");
+    const handler = handlers[method + " " + path] || handlers[handlerKey] || handlers[route.id];
     if (!handler) {
       if (path === "/api/khalija/health" && method === "GET") {
         return json({ ok: true, service: "khalija-api", state: "skeleton_only" });
