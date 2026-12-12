@@ -84,7 +84,7 @@ CREATE TABLE IF NOT EXISTS kh_businesses (
   CHECK ((latitude IS NULL AND longitude IS NULL) OR
          (latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180))
 );
-CREATE INDEX IF NOT EXISTS kh_businesses_owner_idx ON kh_businesses(owner_user_id);
+CREATE UNIQUE INDEX IF NOT EXISTS kh_businesses_owner_uq ON kh_businesses(owner_user_id);
 CREATE INDEX IF NOT EXISTS kh_businesses_public_search_idx ON kh_businesses(status, province, city, category_id);
 CREATE INDEX IF NOT EXISTS kh_businesses_geo_idx ON kh_businesses(latitude, longitude);
 
