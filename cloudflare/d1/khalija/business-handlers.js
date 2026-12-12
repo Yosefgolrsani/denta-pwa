@@ -71,12 +71,16 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
     const auth = await authorizeManager(request, businessId, false, true);
     if (auth.error) return auth.error;
     if (collection === "members") {
+      const memberRole = auth.business.owner_user_id === auth.session.user_id ? "owner" : auth.business.role;
+      if (memberRole !== "owner" && memberRole !== "manager") {
+        return json({ error: "owner_or_manager_required" }, 403);
+      }
       const result = await db.prepare(
         "SELECT m.user_id, u.phone, u.display_name, CASE WHEN m.user_id = b.owner_user_id THEN 'owner' ELSE m.role END AS role, m.created_at " +
         "FROM kh_business_members m JOIN kh_users u ON u.id = m.user_id " + "JOIN kh_businesses b ON b.id = m.business_id " +
         "WHERE m.business_id = ? ORDER BY m.created_at ASC LIMIT 50"
       ).bind(businessId).all();
-      return json({ items: result.results || [], memberRole: auth.business.owner_user_id === auth.session.user_id ? "owner" : auth.business.role });
+      return json({ items: result.results || [], memberRole });
     }
     if (collection === "services") {
       const result = await db.prepare(
