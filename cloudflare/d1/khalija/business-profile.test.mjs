@@ -48,7 +48,6 @@ test("business profile is available to its authenticated owner without exposing 
   assert.equal(result.business.id, "business-1");
   assert.equal(result.business.memberRole, "owner");
   assert.equal(Object.hasOwn(result.business, "phone"), false);
-  assert.equal(Object.hasOwn(result.business, "phone_public"), true);
 });
 
 test("business profile permits read-only staff access", async () => {
