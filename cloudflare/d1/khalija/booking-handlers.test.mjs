@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { webcrypto } from "node:crypto";
 import { createKhalijaBookingHandlers, iranCalendarDate, isAllowedBookingTransition, normalizeBookingDate, normalizeLodgingDate } from "./booking-handlers.js";
 
 const request = (path, method = "POST", body = {}) => new Request("https://khalija.test" + path, {
@@ -97,11 +98,7 @@ test("invalid lodging dates are rejected before any database query or write", as
       throw new Error("database must not be touched for invalid dates");
     }
   };
-  const cryptoImpl = {
-    subtle: {},
-    randomUUID: () => "test-id",
-    getRandomValues: bytes => bytes.fill(1)
-  };
+  const cryptoImpl = webcrypto;
   const handlers = createKhalijaBookingHandlers({
     db,
     cryptoImpl,
@@ -160,11 +157,7 @@ test("valid lodging booking creates a pending 15-minute hold using Tehran calend
       return statement;
     }
   };
-  const cryptoImpl = {
-    subtle: {},
-    randomUUID: () => "booking-test-id",
-    getRandomValues: bytes => bytes.fill(1)
-  };
+  const cryptoImpl = webcrypto;
   const clock = () => new Date("2026-12-11T20:30:00.000Z");
   const handlers = createKhalijaBookingHandlers({ db, cryptoImpl, clock });
   const body = {
@@ -214,11 +207,7 @@ test("lodging guest capacity is rejected before creating a booking", async () =>
       };
     }
   };
-  const cryptoImpl = {
-    subtle: {},
-    randomUUID: () => "booking-test-id",
-    getRandomValues: bytes => bytes.fill(1)
-  };
+  const cryptoImpl = webcrypto;
   const handlers = createKhalijaBookingHandlers({
     db, cryptoImpl, clock: () => new Date("2026-12-11T20:30:00.000Z")
   });
