@@ -93,6 +93,6 @@ export function createKhalijaManagerBookingHandlers({
 
   return {
     business_collection_get_bookings: getServiceBookings,
-    business_collection_get_lodging-bookings: getLodgingBookings
+    "business_collection_get_lodging-bookings": getLodgingBookings
   };
 }
