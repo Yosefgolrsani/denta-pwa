@@ -69,7 +69,7 @@ footer{text-align:center;color:#9aa2ad;font-size:10px;padding:22px}
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="modalTitle">درخواست رزرو</h2><button class="secondary" type="button" id="closeModal">بستن</button></div>
 <p id="selectedInfo"></p>
 <form id="bookingForm">
-<div id="stayBookingFields" style="display:none;background:#fbf8f2;padding:12px;border-radius:12px;margin:10px 0"><div class="muted" id="stayBookingSummary"></div><label for="stayBookingIn">تاریخ ورود</label><input id="stayBookingIn" type="date"><label for="stayBookingOut">تاریخ خروج</label><input id="stayBookingOut" type="date"><label for="stayBookingGuests">تعداد مهمان</label><input id="stayBookingGuests" type="number" min="1" max="30" value="2"><label for="stayBookingQty">تعداد اتاق/واحد</label><input id="stayBookingQty" type="number" min="1" max="50" value="1"><div id="stayBookingEstimate" class="price" style="margin-top:8px"></div><div class="muted">مبلغ برآوردی بر اساس قیمت هر شب است؛ هزینه‌های احتمالی دیگر جداگانه اعلام می‌شوند.</div></div><label for="customerName">نام و نام خانوادگی</label><input id="customerName" maxlength="100" required autocomplete="name" placeholder="نام شما">
+<div id="stayBookingFields" style="display:none;background:#fbf8f2;padding:12px;border-radius:12px;margin:10px 0"><div class="muted" id="stayBookingSummary"></div><label for="stayBookingIn">تاریخ ورود</label><input id="stayBookingIn" type="date"><label for="stayBookingOut">تاریخ خروج</label><input id="stayBookingOut" type="date"><label for="stayBookingGuests">تعداد مهمان</label><input id="stayBookingGuests" type="number" min="1" max="30" value="2"><label for="stayBookingQty">تعداد اتاق/واحد</label><input id="stayBookingQty" type="number" min="1" max="20" value="1"><div id="stayBookingEstimate" class="price" style="margin-top:8px"></div><div class="muted">مبلغ برآوردی بر اساس قیمت هر شب است؛ هزینه‌های احتمالی دیگر جداگانه اعلام می‌شوند.</div></div><label for="customerName">نام و نام خانوادگی</label><input id="customerName" maxlength="100" required autocomplete="name" placeholder="نام شما">
 <label for="customerPhone">شماره موبایل</label><input id="customerPhone" type="tel" inputmode="tel" maxlength="16" required autocomplete="tel" placeholder="09123456789">
 <label for="customerNote">توضیحات (اختیاری)</label><textarea id="customerNote" maxlength="500" placeholder="در صورت نیاز توضیح کوتاهی بنویس…"></textarea>
 <div id="bookingError"></div><div id="bookingResult"></div>
@@ -80,7 +80,7 @@ footer{text-align:center;color:#9aa2ad;font-size:10px;padding:22px}
 <script>
 (function(){
 const $=id=>document.getElementById(id);
-let apiGet=null,apiPaths=null,adaptItems=null,adaptCategory=null,adaptServiceSearchItem=null,adaptLodgingSearchItem=null,apiOrigin='',allSlots=[],selectedSlot=null,selectedStay=null,stayRows=[],allStayRows=[],serviceMap=null,serviceLayer=null,lodgingLayer=null,routeLayer=null,userMarker=null,userLocation=null,nearbyMode=false,radiusKm=10,serviceMarkerIndex=new Map(),stayMarkerIndex=new Map();
+let apiGet=null,apiPost=null,bookingPaths=null,apiPaths=null,adaptItems=null,adaptCategory=null,adaptServiceSearchItem=null,adaptLodgingSearchItem=null,apiOrigin='',allSlots=[],selectedSlot=null,selectedStay=null,stayRows=[],allStayRows=[],serviceMap=null,serviceLayer=null,lodgingLayer=null,routeLayer=null,userMarker=null,userLocation=null,nearbyMode=false,radiusKm=10,serviceMarkerIndex=new Map(),stayMarkerIndex=new Map();
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const faDate=v=>new Intl.DateTimeFormat('fa-IR',{dateStyle:'full',timeStyle:'short'}).format(new Date(v));
 const digits=s=>String(s||'').replace(/[۰-۹٠-٩]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)>=0?'۰۱۲۳۴۵۶۷۸۹'.indexOf(d):'0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]);
@@ -115,7 +115,7 @@ async function init(){
   import('./cloudflare/d1/khalija/customer-api.js'),
   import('./cloudflare/d1/khalija/customer-adapters.js')
  ]);
- apiGet=api.khalijaGetJson;apiPaths=api.KHALIJA_API_PATHS;
+ apiGet=api.khalijaGetJson;apiPost=api.khalijaPostJson;bookingPaths=api.KHALIJA_BOOKING_PATHS;apiPaths=api.KHALIJA_API_PATHS;
  adaptItems=adapters.adaptItems;adaptCategory=adapters.adaptCategory;
  adaptServiceSearchItem=adapters.adaptServiceSearchItem;
  adaptLodgingSearchItem=adapters.adaptLodgingSearchItem;
@@ -142,11 +142,30 @@ $('closeModal').addEventListener('click',closeBooking);$('cancelBooking').addEve
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeBooking()});
 $('bookingForm').addEventListener('submit',async e=>{
  e.preventDefault();
- const err=$('bookingError'),btn=$('submitBooking');
- err.textContent='ثبت رزرو از مسیر مستقل D1 هنوز تکمیل نشده است. برای جلوگیری از ارسال اطلاعات به پایگاه داده قدیمی، فعلاً درخواست رزرو ثبت نمی‌شود.';
- err.style.display='block';
- btn.disabled=false;
- btn.textContent='ثبت درخواست رزرو';
+ const err=$('bookingError'),result=$('bookingResult'),btn=$('submitBooking');
+ err.style.display='none';result.style.display='none';
+ if(!selectedSlot&&!selectedStay){err.textContent='ظرفیت موردنظر انتخاب نشده است.';err.style.display='block';return}
+ const customerName=$('customerName').value.trim(),customerPhone=normalizePhone($('customerPhone').value),customerNote=$('customerNote').value.trim();
+ if(customerName.length<2||!/^\\+989\\d{9}$/.test(customerPhone)){err.textContent='نام و شماره موبایل معتبر وارد کن.';err.style.display='block';return}
+ let endpoint,payload;
+ if(selectedStay){
+  const checkIn=$('stayBookingIn').value,checkOut=$('stayBookingOut').value,guests=Number($('stayBookingGuests').value),unitsCount=Number($('stayBookingQty').value);
+  if(!checkIn||!checkOut||checkOut<=checkIn||!Number.isInteger(guests)||guests<1||!Number.isInteger(unitsCount)||unitsCount<1||unitsCount>20||guests>Number(selectedStay.capacity_guests)*unitsCount){err.textContent='تاریخ، تعداد مهمان یا تعداد اتاق را بررسی کن.';err.style.display='block';return}
+  endpoint=bookingPaths.lodging;payload={unitId:selectedStay.unit_id,customerName,customerPhone,customerNote,checkIn,checkOut,guests,unitsCount};
+ }else{
+  endpoint=bookingPaths.service;payload={availabilityId:selectedSlot.id,customerName,customerPhone,customerNote,quantity:1};
+ }
+ btn.disabled=true;btn.textContent='در حال ثبت درخواست…';
+ try{
+  const response=await apiPost(fetch,apiOrigin,endpoint,payload,location.origin);
+  const booking=response.booking||{};
+  result.innerHTML='<strong>درخواست رزرو ثبت شد.</strong><br>کد پیگیری: <b>'+esc(booking.bookingCode||'')+'</b><br>وضعیت: در انتظار تأیید کسب‌وکار';
+  result.style.display='block';btn.style.display='none';$('cancelBooking').textContent='بستن';
+ }catch(error){
+  const messages={booking_rate_limited:'تعداد درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کن.',capacity_unavailable:'این ظرفیت در همین لحظه تکمیل شده است.',lodging_capacity_unavailable:'این اتاق برای تاریخ انتخابی دیگر موجود نیست.',availability_unavailable:'این زمان دیگر قابل رزرو نیست.',lodging_unavailable:'این اقامتگاه در حال حاضر قابل رزرو نیست.',guest_capacity_exceeded:'ظرفیت مهمانان از ظرفیت اتاق بیشتر است.'};
+  err.textContent=messages[error.message]||(error.status===503?'سامانه رزرو هنوز آماده نیست. کمی بعد دوباره تلاش کن.':'ثبت درخواست انجام نشد؛ اطلاعات را بررسی و دوباره تلاش کن.');
+  err.style.display='block';
+ }finally{btn.disabled=false;if(btn.style.display!=='none')btn.textContent='ثبت درخواست رزرو'}
 });
 
 function ensureServiceMap(){if(!window.L){const host=$('serviceMap');if(host&&!host.querySelector('iframe')){host.innerHTML='<iframe title="نقشه خالی‌جا" src="https://www.openstreetmap.org/export/embed.html?bbox=43.0%2C24.0%2C64.0%2C40.0&layer=mapnik&marker=32.4%2C53.7" style="display:block;width:100%;height:100%;min-height:300px;border:0;border-radius:14px" loading="eager" referrerpolicy="no-referrer-when-downgrade"></iframe>'} $('serviceMapMessage').textContent='نمایش نقشه پایه با روش جایگزین؛ برای دیدن مکان‌های واقعی، اتصال پایگاه داده و ثبت مختصات لازم است.';return false}if(!serviceMap){serviceMap=L.map('serviceMap').setView([32.4,53.7],5);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(serviceMap);serviceLayer=L.layerGroup().addTo(serviceMap);lodgingLayer=L.layerGroup().addTo(serviceMap);routeLayer=L.layerGroup().addTo(serviceMap)}return true}
