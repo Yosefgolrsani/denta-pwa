@@ -82,10 +82,15 @@ jobs:
               "khalija-manager-login.html",
               "khalija-sms-test.html",
           ]
+          api_migrated_pages = {"khalija-business-register.html", "khalija-manager-login.html"}
           for page in pages:
               source = pathlib.Path(page).read_text(encoding="utf-8")
-              assert "/api/khalija-config" in source, f"{page} must use Khalija-only config"
               assert "/api/config" not in source, f"{page} must not use shared Denta config"
+              if page in api_migrated_pages:
+                  assert "/api/khalija/" in source, f"{page} must use the isolated Khalija API"
+                  assert "supabase" not in source.lower(), f"{page} must not use the shared Supabase client"
+              else:
+                  assert "/api/khalija-config" in source, f"{page} must use Khalija-only config"
           worker = pathlib.Path("worker.js").read_text(encoding="utf-8")
           assert 'path === "/api/khalija-config"' in worker
           assert "KHALIJA_SUPABASE_URL" in worker
