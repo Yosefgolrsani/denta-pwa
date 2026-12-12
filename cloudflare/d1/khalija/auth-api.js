@@ -1,5 +1,5 @@
-// KHALIJA ONLY: compose the isolated auth handlers with the isolated API router.
-// This module is testable but intentionally not imported by worker.js.
+// KHALIJA ONLY: compose isolated auth, business, booking, admin and public handlers.
+// Imported only by cloudflare/khalija-worker.js; never references the Denta backend.
 import { createKhalijaApi } from "./api.js";
 import { createKhalijaAuthHandlers } from "./auth-handlers.js";
 import { createKhalijaBusinessHandlers } from "./business-handlers.js";
