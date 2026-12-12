@@ -20,6 +20,7 @@ const ROUTES = [
   { id: "auth_logout", method: "POST", pattern: /^\/api\/khalija\/auth\/logout$/ },
   { id: "auth_me", method: "GET", pattern: /^\/api\/khalija\/auth\/me$/ },
   { id: "business_create", method: "POST", pattern: /^\/api\/khalija\/businesses$/ },
+  { id: "member_invite_accept", method: "POST", pattern: /^\/api\/khalija\/member-invites\/accept$/ },
   { id: "business_get", method: "GET", pattern: /^\/api\/khalija\/businesses\/([A-Za-z0-9_-]+)$/ },
   { id: "business_update", method: "PATCH", pattern: /^\/api\/khalija\/businesses\/([A-Za-z0-9_-]+)$/ },
   { id: "business_collection_get", method: "GET", pattern: /^\/api\/khalija\/businesses\/([A-Za-z0-9_-]+)\/(services|availability|lodging-units|bookings|lodging-bookings|members)$/ },
