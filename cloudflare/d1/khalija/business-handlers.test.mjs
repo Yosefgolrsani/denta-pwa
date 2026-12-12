@@ -110,3 +110,71 @@ test("valid business registration atomically creates a pending business and mana
   assert.match(db.batchStatements[2].sql, /'manager'/);
   assert.equal(db.batchStatements[1].args[1], "user-1");
 });
+
+
+test("manager service creation checks CSRF, validates fields, and writes to the owned business", async () => {
+  const db = new FakeD1();
+  const statements = [];
+  const originalPrepare = db.prepare.bind(db);
+  db.prepare = sql => {
+    const stmt = originalPrepare(sql);
+    const baseRun = stmt.run;
+    stmt.run = async () => { statements.push({ sql, args: stmt.args }); return baseRun ? baseRun() : { success: true }; };
+    return stmt;
+  };
+  const handlers = createKhalijaBusinessHandlers({ db, clock: fixedNow });
+  const context = {
+    request: makeRequest({ title: "کوتاهی مو", durationMinutes: 60, priceToman: 40000 }),
+    body: { title: "کوتاهی مو", durationMinutes: 60, priceToman: 40000 },
+    params: ["business-1", "services"]
+  };
+  // Replace the membership lookup with an authorized owner result.
+  const prepare = db.prepare.bind(db);
+  db.prepare = sql => {
+    const stmt = prepare(sql);
+    const first = stmt.first;
+    stmt.first = async () => sql.includes("FROM kh_businesses b") ?
+      { id: "business-1", owner_user_id: "user-1", status: "pending", role: null } : first();
+    return stmt;
+  };
+  const response = await handlers.business_collection_create(context);
+  assert.equal(response.status, 201);
+  assert.match(statements[0].sql, /INSERT INTO kh_services/);
+  assert.equal(statements[0].args[1], "business-1");
+  assert.equal(statements[0].args[2], "کوتاهی مو");
+});
+
+test("availability creation requires an active service belonging to the same business", async () => {
+  const db = new FakeD1();
+  const originalPrepare = db.prepare.bind(db);
+  db.prepare = sql => {
+    const stmt = originalPrepare(sql);
+    const first = stmt.first;
+    stmt.first = async () => {
+      if (sql.includes("FROM kh_businesses b")) return { id: "business-1", owner_user_id: "user-1", status: "approved", role: null };
+      if (sql.includes("FROM kh_services")) return null;
+      return first();
+    };
+    return stmt;
+  };
+  const handlers = createKhalijaBusinessHandlers({ db, clock: fixedNow });
+  const response = await handlers.business_collection_create({
+    request: makeRequest({ serviceId: "foreign-service", startsAt: "2026-12-13T10:00:00Z", endsAt: "2026-12-13T11:00:00Z", capacity: 2 }),
+    body: { serviceId: "foreign-service", startsAt: "2026-12-13T10:00:00Z", endsAt: "2026-12-13T11:00:00Z", capacity: 2 },
+    params: ["business-1", "availability"]
+  });
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error, "service_not_available");
+});
+
+test("availability creation rejects past times and invalid capacity", async () => {
+  const db = new FakeD1();
+  const handlers = createKhalijaBusinessHandlers({ db, clock: fixedNow });
+  const response = await handlers.business_collection_create({
+    request: makeRequest({}),
+    body: { serviceId: "service-1", startsAt: "2026-12-11T10:00:00Z", endsAt: "2026-12-11T11:00:00Z", capacity: 0 },
+    params: ["business-1", "availability"]
+  });
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error, "invalid_availability_details");
+});
