@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS kh_otp_challenges (
   request_ip_hash TEXT
 );
 CREATE INDEX IF NOT EXISTS kh_otp_phone_created_idx ON kh_otp_challenges(phone, created_at);
+CREATE INDEX IF NOT EXISTS kh_otp_ip_created_idx ON kh_otp_challenges(request_ip_hash, created_at);
 
 CREATE TABLE IF NOT EXISTS kh_categories (
   id TEXT PRIMARY KEY,
