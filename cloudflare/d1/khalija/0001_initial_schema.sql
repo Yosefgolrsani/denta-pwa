@@ -111,6 +111,26 @@ CREATE TABLE IF NOT EXISTS kh_business_members (
 );
 CREATE INDEX IF NOT EXISTS kh_business_members_user_idx ON kh_business_members(user_id);
 
+
+-- Pending team invitations. Only a SHA-256 token hash is persisted; raw tokens are shown once.
+CREATE TABLE IF NOT EXISTS kh_business_invites (
+  id TEXT PRIMARY KEY,
+  business_id TEXT NOT NULL REFERENCES kh_businesses(id) ON DELETE CASCADE,
+  phone TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('manager','staff')),
+  token_hash TEXT NOT NULL UNIQUE,
+  invited_by TEXT NOT NULL REFERENCES kh_users(id),
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  expires_at TEXT NOT NULL,
+  accepted_at TEXT,
+  accepted_by TEXT REFERENCES kh_users(id),
+  revoked_at TEXT,
+  CHECK ((accepted_at IS NULL AND accepted_by IS NULL) OR (accepted_at IS NOT NULL AND accepted_by IS NOT NULL))
+);
+CREATE INDEX IF NOT EXISTS kh_business_invites_business_idx ON kh_business_invites(business_id, created_at);
+CREATE UNIQUE INDEX IF NOT EXISTS kh_business_invites_pending_phone_uq ON kh_business_invites(business_id, phone)
+  WHERE accepted_at IS NULL AND revoked_at IS NULL;
+
 CREATE TABLE IF NOT EXISTS kh_services (
   id TEXT PRIMARY KEY,
   business_id TEXT NOT NULL REFERENCES kh_businesses(id) ON DELETE CASCADE,
