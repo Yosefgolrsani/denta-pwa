@@ -4,10 +4,12 @@ import { createKhalijaAdminHandlers } from "./admin-handlers.js";
 import { createSessionCookie, createSessionMaterial } from "./auth-crypto.js";
 
 class MutationD1 {
-  constructor({ role = "moderator", businessStatus = "pending", reportStatus = "open", failBatch = false } = {}) {
+  constructor({ role = "moderator", businessStatus = "pending", reportStatus = "open", serviceBookingStatus = "pending", lodgingBooking = null, failBatch = false } = {}) {
     this.role = role;
     this.businessStatus = businessStatus;
     this.reportStatus = reportStatus;
+    this.serviceBookingStatus = serviceBookingStatus;
+    this.lodgingBooking = lodgingBooking;
     this.failBatch = failBatch;
     this.csrfHash = "";
     this.batchStatements = [];
@@ -26,6 +28,8 @@ class MutationD1 {
         if (sql.includes("SELECT id, status FROM kh_businesses")) {
           return db.businessStatus ? { id: this.args[0], status: db.businessStatus } : null;
         }
+        if (sql.includes("SELECT id, status FROM kh_service_bookings")) return db.serviceBookingStatus ? { id: this.args[0], status: db.serviceBookingStatus } : null;
+        if (sql.includes("SELECT id, status, hold_expires_at FROM kh_lodging_bookings")) return db.lodgingBooking;
         if (sql.includes("SELECT id, status FROM kh_reports")) {
           return db.reportStatus ? { id: this.args[0], status: db.reportStatus } : null;
         }
@@ -125,4 +129,49 @@ test("moderator can move an open report into review with an audit record", async
   assert.equal(response.status, 200);
   assert.match(db.batchStatements[0].sql, /UPDATE kh_reports/);
   assert.match(db.batchStatements[1].sql, /INSERT INTO kh_admin_audit_logs/);
+});
+
+
+test("only super admin can change a service booking and the audit row is atomic", async () => {
+  const { db, handlers, request } = await setup({ role: "super_admin" });
+  const response = await handlers.admin_item_update({
+    request, params: ["bookings", "booking-1", "status"],
+    body: { status: "confirmed", reason: "رزرو پس از بررسی شرایط ظرفیت تأیید شد." }
+  });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).status, "confirmed");
+  assert.match(db.batchStatements[0].sql, /UPDATE kh_service_bookings/);
+  assert.match(db.batchStatements[1].sql, /INSERT INTO kh_admin_audit_logs/);
+});
+
+test("moderator cannot change booking status", async () => {
+  const { handlers, request } = await setup({ role: "moderator" });
+  const response = await handlers.admin_item_update({
+    request, params: ["bookings", "booking-1", "status"],
+    body: { status: "confirmed", reason: "رزرو پس از بررسی شرایط ظرفیت تأیید شد." }
+  });
+  assert.equal(response.status, 403);
+});
+
+test("admin cannot complete a pending booking directly", async () => {
+  const { handlers, request } = await setup({ role: "super_admin", serviceBookingStatus: "pending" });
+  const response = await handlers.admin_item_update({
+    request, params: ["bookings", "booking-1", "status"],
+    body: { status: "completed", reason: "درخواست تغییر وضعیت پس از بررسی ثبت شد." }
+  });
+  assert.equal(response.status, 409);
+});
+
+test("expired lodging hold cannot be confirmed", async () => {
+  const { handlers, request } = await setup({
+    role: "super_admin",
+    serviceBookingStatus: null,
+    lodgingBooking: { id: "booking-2", status: "pending", hold_expires_at: "2000-01-01T00:00:00.000Z" }
+  });
+  const response = await handlers.admin_item_update({
+    request, params: ["bookings", "booking-2", "status"],
+    body: { status: "confirmed", reason: "رزرو اقامتگاه پس از بررسی درخواست شد." }
+  });
+  assert.equal(response.status, 409);
+  assert.equal((await response.json()).error, "lodging_hold_expired");
 });
