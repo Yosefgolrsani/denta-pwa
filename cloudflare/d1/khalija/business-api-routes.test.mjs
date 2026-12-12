@@ -30,6 +30,8 @@ test("manager service and availability routes dispatch to their dedicated handle
     ["PATCH", "/api/khalija/businesses/biz_123/members/user_456", "business_item_update", ["biz_123", "members", "user_456"]]
   ];
 
+  cases.push(["POST", "/api/khalija/member-invites/accept", "member_invite_accept", []]);
+
   for (const [method, path, handlerId, expectedParams] of cases) {
     let received;
     const api = createKhalijaApi({
