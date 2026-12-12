@@ -154,6 +154,7 @@ test("does not follow or remove symbolic links that resemble Khalija backup name
 
 test("creates a verified timestamped backup before applying retention", async () => {
   const { createAndRotateKhalijaBackup } = await import("../src/backup.js");
+  const { access } = await import("node:fs/promises");
   const directory = await mkdtemp(join(tmpdir(), "khalija-rotation-"));
   const sourcePath = join(directory, "live-khalija.sqlite");
   const backupDirectory = join(directory, "backups");
