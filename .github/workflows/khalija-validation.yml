@@ -109,6 +109,55 @@ jobs:
               print(f"SQL syntax OK: {path}")
           PY
 
+      - name: Execute Khalija D1 schema and booking-capacity tests with SQLite
+        run: |
+          python - <<'PY'
+          import pathlib, sqlite3
+          schema = pathlib.Path("cloudflare/d1/khalija/0001_initial_schema.sql").read_text(encoding="utf-8")
+          db = sqlite3.connect(":memory:")
+          db.execute("PRAGMA foreign_keys = ON")
+          db.executescript(schema)
+          db.execute("INSERT INTO kh_users (id, phone) VALUES ('u1', '+989120000000')")
+          db.execute("INSERT INTO kh_businesses (id, owner_user_id, title, status) VALUES ('b1', 'u1', 'Khalija test', 'approved')")
+          db.execute("INSERT INTO kh_services (id, business_id, title, duration_minutes) VALUES ('s1', 'b1', 'Test service', 30)")
+          db.execute("""INSERT INTO kh_availability
+            (id, business_id, service_id, starts_at, ends_at, capacity, created_by)
+            VALUES ('a1', 'b1', 's1', '2999-01-01T10:00:00Z', '2999-01-01T10:30:00Z', 5, 'u1')""")
+          db.execute("""INSERT INTO kh_availability
+            (id, business_id, service_id, starts_at, ends_at, capacity, created_by)
+            VALUES ('a2', 'b1', 's1', '2999-01-02T10:00:00Z', '2999-01-02T10:30:00Z', 5, 'u1')""")
+          db.execute("""INSERT INTO kh_service_bookings
+            (id, booking_code, availability_id, business_id, customer_name, customer_phone, quantity)
+            VALUES ('sb1', 'KHSB1', 'a1', 'b1', 'Test customer', '+989120000001', 2)""")
+          assert db.execute("SELECT reserved_count FROM kh_availability WHERE id='a1'").fetchone()[0] == 2
+          db.execute("UPDATE kh_service_bookings SET quantity=3 WHERE id='sb1'")
+          assert db.execute("SELECT reserved_count FROM kh_availability WHERE id='a1'").fetchone()[0] == 3
+          try:
+              db.execute("UPDATE kh_service_bookings SET availability_id='a2' WHERE id='sb1'")
+              raise AssertionError("A service booking was allowed to move between slots")
+          except sqlite3.IntegrityError as exc:
+              assert "SERVICE_BOOKING_IDENTITY_IMMUTABLE" in str(exc)
+          db.execute("UPDATE kh_service_bookings SET status='cancelled' WHERE id='sb1'")
+          assert db.execute("SELECT reserved_count FROM kh_availability WHERE id='a1'").fetchone()[0] == 0
+          db.execute("""INSERT INTO kh_lodging_units
+            (id, business_id, title, quantity) VALUES ('unit1', 'b1', 'Test room', 1)""")
+          db.execute("""INSERT INTO kh_lodging_bookings
+            (id, booking_code, unit_id, business_id, customer_name, customer_phone,
+             check_in, check_out, guests, status, hold_expires_at)
+            VALUES ('lb1', 'KHLB1', 'unit1', 'b1', 'Guest one', '+989120000002',
+             '2999-02-01', '2999-02-04', 1, 'pending', '2999-01-31T00:00:00Z')""")
+          try:
+              db.execute("""INSERT INTO kh_lodging_bookings
+                (id, booking_code, unit_id, business_id, customer_name, customer_phone,
+                 check_in, check_out, guests, status, hold_expires_at)
+                VALUES ('lb2', 'KHLB2', 'unit1', 'b1', 'Guest two', '+989120000003',
+                 '2999-02-03', '2999-02-05', 1, 'pending', '2999-02-02T00:00:00Z')""")
+              raise AssertionError("Overlapping lodging booking exceeded inventory")
+          except sqlite3.IntegrityError as exc:
+              assert "LODGING_CAPACITY_UNAVAILABLE" in str(exc)
+          print("D1 SQLite schema, service capacity, immutable slot, cancellation, and lodging overlap tests OK")
+          PY
+
       - name: Ensure Khalija PWA never caches private pages or API data
         run: |
           python - <<'PY'
