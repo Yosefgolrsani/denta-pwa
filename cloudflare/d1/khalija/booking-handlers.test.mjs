@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createKhalijaBookingHandlers, isAllowedBookingTransition, normalizeBookingDate } from "./booking-handlers.js";
+import { createKhalijaBookingHandlers, isAllowedBookingTransition, normalizeBookingDate, normalizeLodgingDate } from "./booking-handlers.js";
 
 const request = (path, method = "POST", body = {}) => new Request("https://khalija.test" + path, {
   method,
@@ -60,14 +60,17 @@ test("booking state machine only permits safe reservation transitions", () => {
   assert.equal(isAllowedBookingTransition("completed", "cancelled"), false);
 });
 
-test("lodging date-only values from HTML date inputs normalize to UTC day boundaries", () => {
+test("service date parser preserves instant semantics and requires explicit timestamp timezone", () => {
   assert.equal(normalizeBookingDate("2027-01-01"), "2027-01-01T00:00:00.000Z");
-  assert.equal(normalizeBookingDate("2027-01-02"), "2027-01-02T00:00:00.000Z");
   assert.equal(normalizeBookingDate("2027-02-29"), null);
-  assert.equal(normalizeBookingDate("not-a-date"), null);
-});
-
-test("lodging timestamp values still require an explicit timezone", () => {
   assert.equal(normalizeBookingDate("2027-01-01T12:00:00+03:30"), "2027-01-01T08:30:00.000Z");
   assert.equal(normalizeBookingDate("2027-01-01T12:00"), null);
+});
+
+test("lodging parser keeps valid calendar days as date-only strings", () => {
+  assert.equal(normalizeLodgingDate("2027-01-01"), "2027-01-01");
+  assert.equal(normalizeLodgingDate("2027-01-02"), "2027-01-02");
+  assert.equal(normalizeLodgingDate("2027-02-29"), null);
+  assert.equal(normalizeLodgingDate("not-a-date"), null);
+  assert.equal(normalizeLodgingDate("2027-01-01T12:00:00+03:30"), null);
 });
