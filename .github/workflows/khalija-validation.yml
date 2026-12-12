@@ -69,12 +69,14 @@ jobs:
           assert config["main"] == "./cloudflare/khalija-worker.js"
           assert config["name"] == "khalija-api-isolated"
           assert config["d1_databases"][0]["binding"] == "KHALIJA_DB"
-          assert config["d1_databases"][0]["database_id"].startswith("REPLACE_ONLY_AFTER_APPROVED")
+          assert config["d1_databases"][0]["database_name"] == "khalija-db"
+          assert config["d1_databases"][0]["database_id"] == "7a517a38-1de1-45d0-bd5b-72ae72c47f8e"
+          assert not config["d1_databases"][0]["database_id"].startswith("REPLACE_ONLY_AFTER_APPROVED")
           assert 'env.KHALIJA_DB' in worker
           assert 'from "./d1/khalija/auth-api.js"' in worker
           assert 'from "./worker.js"' not in worker
           assert "SUPABASE_URL" not in worker and "ARIANET_API_TOKEN" not in worker
-          print("Independent Khalija Worker isolation checks OK (template only; no D1 ID)")
+          print("Independent Khalija Worker isolation checks OK (dedicated D1 config verified; no deployment performed)")
           PY
       - name: Test isolated Khalija API and authentication
         run: node --test cloudflare/d1/khalija/*.test.mjs
