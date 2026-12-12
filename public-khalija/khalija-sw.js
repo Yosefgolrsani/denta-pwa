@@ -1,4 +1,4 @@
-const CACHE_NAME = "khalija-public-static-v2";
+const CACHE_NAME = "khalija-public-static-v3";
 const PUBLIC_STATIC_FILES = [
   "/khalija-manifest.webmanifest",
   "/khalija-icon.svg",
