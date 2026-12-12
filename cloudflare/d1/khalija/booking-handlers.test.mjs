@@ -126,3 +126,110 @@ test("invalid lodging dates are rejected before any database query or write", as
   }
   assert.equal(calls.length, 0);
 });
+
+
+test("valid lodging booking creates a pending 15-minute hold using Tehran calendar dates", async () => {
+  const calls = [];
+  const inserts = [];
+  const unit = {
+    id: "unit-1", business_id: "business-1", title: "اتاق دو تخته",
+    capacity_guests: 2, quantity: 3, business_title: "اقامتگاه آزمایشی"
+  };
+  const db = {
+    prepare(sql) {
+      const statement = {
+        values: [],
+        bind(...values) { this.values = values; return this; },
+        async run() {
+          calls.push({ sql, values: this.values });
+          if (sql.startsWith("INSERT INTO kh_public_booking_attempts")) {
+            return { meta: { changes: 1 } };
+          }
+          if (sql.startsWith("INSERT INTO kh_lodging_bookings")) {
+            inserts.push({ sql, values: this.values });
+            return { meta: { changes: 1 } };
+          }
+          return { meta: { changes: 0 } };
+        },
+        async first() {
+          calls.push({ sql, values: this.values });
+          if (sql.includes("FROM kh_lodging_units")) return unit;
+          return null;
+        }
+      };
+      return statement;
+    }
+  };
+  const cryptoImpl = {
+    subtle: {},
+    randomUUID: () => "booking-test-id",
+    getRandomValues: bytes => bytes.fill(1)
+  };
+  const clock = () => new Date("2026-12-11T20:30:00.000Z");
+  const handlers = createKhalijaBookingHandlers({ db, cryptoImpl, clock });
+  const body = {
+    unitId: "unit-1", customerName: "مهمان آزمایشی", customerPhone: "09123456789",
+    checkIn: "2026-12-13", checkOut: "2026-12-15", guests: 2, unitsCount: 1,
+    customerNote: "ورود عصر"
+  };
+
+  const response = await handlers.lodging_booking_create({
+    request: request("/api/khalija/bookings/lodging", "POST", body),
+    body
+  });
+  const payload = await response.json();
+
+  assert.equal(response.status, 201);
+  assert.equal(payload.ok, true);
+  assert.equal(payload.booking.status, "pending");
+  assert.equal(payload.booking.checkIn, "2026-12-13");
+  assert.equal(payload.booking.checkOut, "2026-12-15");
+  assert.equal(payload.booking.holdExpiresAt, "2026-12-11T20:45:00.000Z");
+  assert.equal(inserts.length, 1);
+  assert.equal(inserts[0].values[2], "unit-1");
+  assert.equal(inserts[0].values[7], "2026-12-13");
+  assert.equal(inserts[0].values[8], "2026-12-15");
+  assert.equal(inserts[0].values[11], "2026-12-11T20:45:00.000Z");
+  assert.ok(calls.some(call => call.sql.includes("FROM kh_lodging_units")));
+});
+
+test("lodging guest capacity is rejected before creating a booking", async () => {
+  const inserts = [];
+  const db = {
+    prepare(sql) {
+      return {
+        values: [],
+        bind(...values) { this.values = values; return this; },
+        async run() {
+          if (sql.startsWith("INSERT INTO kh_public_booking_attempts")) return { meta: { changes: 1 } };
+          if (sql.startsWith("INSERT INTO kh_lodging_bookings")) inserts.push(this.values);
+          return { meta: { changes: 1 } };
+        },
+        async first() {
+          if (sql.includes("FROM kh_lodging_units")) {
+            return { id: "unit-1", business_id: "business-1", title: "اتاق", capacity_guests: 2, quantity: 2, business_title: "اقامتگاه" };
+          }
+          return null;
+        }
+      };
+    }
+  };
+  const cryptoImpl = {
+    subtle: {},
+    randomUUID: () => "booking-test-id",
+    getRandomValues: bytes => bytes.fill(1)
+  };
+  const handlers = createKhalijaBookingHandlers({
+    db, cryptoImpl, clock: () => new Date("2026-12-11T20:30:00.000Z")
+  });
+  const body = {
+    unitId: "unit-1", customerName: "مهمان آزمایشی", customerPhone: "09123456789",
+    checkIn: "2026-12-13", checkOut: "2026-12-15", guests: 3, unitsCount: 1
+  };
+  const response = await handlers.lodging_booking_create({
+    request: request("/api/khalija/bookings/lodging", "POST", body), body
+  });
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error, "guest_capacity_exceeded");
+  assert.equal(inserts.length, 0);
+});
