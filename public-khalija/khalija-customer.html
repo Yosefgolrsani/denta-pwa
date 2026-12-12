@@ -192,6 +192,6 @@ init().catch(error=>showBackendUnavailable(error));
 let khalijaInstallPrompt=null;
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();khalijaInstallPrompt=event;const b=document.getElementById('installApp');if(b)b.style.display='inline-block'});
 document.getElementById('installApp')?.addEventListener('click',async()=>{if(!khalijaInstallPrompt){alert('اگر گزینه نصب نمایش داده نمی‌شود، از منوی مرورگر گزینه «افزودن به صفحه اصلی» را انتخاب کن.');return}khalijaInstallPrompt.prompt();await khalijaInstallPrompt.userChoice;khalijaInstallPrompt=null;document.getElementById('installApp').style.display='none'});
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/khalija-sw.js',{scope:'/khalija-'}).catch(()=>{}))}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/khalija-sw.js',{scope:'/'}).catch(()=>{}))}
 </script>
 </body></html>
