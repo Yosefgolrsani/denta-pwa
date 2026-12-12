@@ -2,7 +2,8 @@
 -- This file is a design artifact only. It has NOT been executed against any database.
 -- Do not apply to Supabase/PostgreSQL. Apply only to a dedicated Khalija D1 database
 -- after explicit owner approval, quota review, backup/rollback plan, and security review.
-PRAGMA foreign_keys = ON;
+-- D1 enforces foreign keys automatically; changing PRAGMA foreign_keys inside
+-- D1's implicit migration transaction is not supported or required.
 
 CREATE TABLE IF NOT EXISTS kh_users (
   id TEXT PRIMARY KEY NOT NULL,
