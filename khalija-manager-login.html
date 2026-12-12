@@ -23,23 +23,73 @@ button{font:inherit;cursor:pointer}.submit{width:100%;border:0;border-radius:12p
 <h1 id="heading">ورود مدیر کسب‌وکار</h1><p class="lead" id="lead">شماره موبایل خود را وارد کن تا کد ورود برایت پیامک شود.</p>
 <form id="phoneForm"><label for="phone">شماره موبایل</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="13" placeholder="09123456789" required><button class="submit" id="sendCode" type="submit">ارسال کد پیامکی</button></form>
 <form id="verifyForm" style="display:none"><label for="otp">کد ۶ رقمی پیامک‌شده</label><input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------" required><button class="submit" id="verifyCode" type="submit">تأیید کد و ادامه</button></form>
-<div class="switch"><button type="button" id="emailMode">ورود با ایمیل</button><button type="button" id="smsMode" class="active">ورود با پیامک</button></div>
-<form id="emailForm" style="display:none"><label for="email">آدرس ایمیل</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com"><label for="password">رمز عبور</label><input id="password" type="password" autocomplete="current-password" minlength="8" placeholder="رمز عبور"><button class="submit" id="emailSubmit" type="submit">ورود با ایمیل</button></form>
+<div class="switch"><button type="button" id="registerMode">ساخت حساب جدید</button><button type="button" id="loginMode" class="active">ورود با پیامک</button></div>
 <div id="message" role="status" aria-live="polite"></div>
-<p class="small"><a href="#" id="reset">رمز عبورم را فراموش کرده‌ام</a> · <a href="/khalija-preview.html">بازگشت به خالی‌جا</a></p>
+<p class="small"><a href="/khalija-preview.html">بازگشت به خالی‌جا</a></p>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 (function(){
- const $=id=>document.getElementById(id),phoneForm=$('phoneForm'),verifyForm=$('verifyForm'),emailForm=$('emailForm'),message=$('message');let client=null,phone='';
- function tell(t,type){message.textContent=t;message.className=type||'';message.style.display='block'}
- function normalize(v){const n=v.replace(/[\s\-()]/g,'');if(/^09\d{9}$/.test(n))return '+98'+n.slice(1);if(/^\+989\d{9}$/.test(n))return n;if(/^989\d{9}$/.test(n))return '+'+n;return ''}
- async function setup(){if(!window.supabase)throw new Error('کتابخانه ورود بارگذاری نشد؛ اینترنت را بررسی کن.');const r=await fetch('/api/khalija-config',{cache:'no-store'});if(!r.ok)throw new Error('تنظیمات اتصال دریافت نشد.');const c=await r.json();if(!c.supabaseUrl||!c.supabaseKey)throw new Error('تنظیمات Supabase کامل نیست.');client=window.supabase.createClient(c.supabaseUrl,c.supabaseKey);return client}
- function switchMode(next){phoneForm.style.display=next==='sms'?'block':'none';emailForm.style.display=next==='email'?'block':'none';verifyForm.style.display='none';$('smsMode').classList.toggle('active',next==='sms');$('emailMode').classList.toggle('active',next==='email');$('heading').textContent=next==='sms'?'ورود مدیر کسب‌وکار با پیامک':'ورود مدیر کسب‌وکار با ایمیل';$('lead').textContent=next==='sms'?'شماره موبایل خود را وارد کن تا کد ورود برایت پیامک شود.':'با ایمیل و رمز عبور حساب مدیریت کسب‌وکارت وارد شو.';message.style.display='none'}
- $('smsMode').addEventListener('click',()=>switchMode('sms'));$('emailMode').addEventListener('click',()=>switchMode('email'));
- phoneForm.addEventListener('submit',async e=>{e.preventDefault();const btn=$('sendCode');phone=normalize($('phone').value);if(!phone){tell('شماره را به شکل 09123456789 وارد کن.','error');return}btn.disabled=true;btn.textContent='در حال ارسال…';try{const sb=client||await setup();const r=await sb.auth.signInWithOtp({phone,options:{shouldCreateUser:true}});if(r.error)throw r.error;phoneForm.style.display='none';verifyForm.style.display='block';tell('کد ورود پیامکی ارسال شد. کد ۶ رقمی را وارد کن.','ok')}catch(err){tell(err.message||'ارسال کد انجام نشد.','error')}finally{btn.disabled=false;btn.textContent='ارسال کد پیامکی'}});
- verifyForm.addEventListener('submit',async e=>{e.preventDefault();const btn=$('verifyCode'),token=$('otp').value.trim();if(!/^\d{6}$/.test(token)){tell('کد باید دقیقاً ۶ رقم باشد.','error');return}btn.disabled=true;btn.textContent='در حال بررسی…';try{const sb=client||await setup();const r=await sb.auth.verifyOtp({phone,token,type:'sms'});if(r.error)throw r.error;const user=r.data.user;if(!user)throw new Error('حساب کاربری دریافت نشد.');const owned=await sb.from('khalija_businesses').select('id,name,status').eq('owner_user_id',user.id).limit(1);if(owned.error)throw owned.error;const members=await sb.from('khalija_business_members').select('business_id,role').eq('user_id',user.id).in('role',['manager','staff']).limit(1);if(members.error)throw members.error;if((owned.data||[]).length||(members.data||[]).length){tell('ورود موفق بود. در حال انتقال به پنل امن کسب‌وکار…','ok');setTimeout(()=>location.href='/khalija-business-panel.html',700)}else{tell('شماره با موفقیت تأیید شد. در حال انتقال به فرم ثبت کسب‌وکار…','ok');setTimeout(()=>location.href='/khalija-business-register.html',900)}}catch(err){tell(err.message||'کد تأیید نشد.','error')}finally{btn.disabled=false;btn.textContent='تأیید کد و ادامه'}});
- emailForm.addEventListener('submit',async e=>{e.preventDefault();const btn=$('emailSubmit');btn.disabled=true;btn.textContent='لطفاً صبر کن…';try{const sb=client||await setup();const r=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(r.error)throw r.error;const user=r.data.user;const owned=await sb.from('khalija_businesses').select('id').eq('owner_user_id',user.id).limit(1);if(owned.error)throw owned.error;const members=await sb.from('khalija_business_members').select('business_id').eq('user_id',user.id).in('role',['manager','staff']).limit(1);if(members.error)throw members.error;if((owned.data||[]).length||(members.data||[]).length){tell('ورود موفق بود. در حال انتقال به پنل امن کسب‌وکار…','ok');setTimeout(()=>location.href='/khalija-business-panel.html',700)}else{tell('ورود انجام شد. در حال انتقال به فرم ثبت کسب‌وکار…','ok');setTimeout(()=>location.href='/khalija-business-register.html',900)}}catch(err){tell(err.message||'ورود انجام نشد.','error')}finally{btn.disabled=false;btn.textContent='ورود با ایمیل'}});
- setup().catch(err=>tell(err.message||'ارتباط با سامانه برقرار نشد.','error'));
+ const $=id=>document.getElementById(id);
+ const phoneForm=$('phoneForm'),verifyForm=$('verifyForm'),message=$('message');
+ let phone='',purpose='login',challengeId='';
+ function tell(text,type){message.textContent=text;message.className=type||'';message.style.display='block'}
+ function normalize(value){
+  const n=String(value||'').replace(/[\s\-()]/g,'');
+  if(/^09\d{9}$/.test(n))return '+98'+n.slice(1);
+  if(/^\+989\d{9}$/.test(n))return n;
+  if(/^989\d{9}$/.test(n))return '+'+n;
+  return '';
+ }
+ function setMode(next){
+  purpose=next;phoneForm.style.display='block';verifyForm.style.display='none';
+  $('loginMode').classList.toggle('active',next==='login');
+  $('registerMode').classList.toggle('active',next==='register');
+  $('heading').textContent=next==='login'?'ورود مدیر کسب‌وکار':'ساخت حساب مدیر کسب‌وکار';
+  $('lead').textContent=next==='login'?'شماره موبایل حساب خود را وارد کن.':'برای ساخت حساب خالی‌جا، شماره موبایل خود را تأیید کن.';
+  $('sendCode').textContent=next==='login'?'ارسال کد ورود':'ارسال کد ساخت حساب';
+  message.style.display='none';challengeId='';
+ }
+ $('loginMode').addEventListener('click',()=>setMode('login'));
+ $('registerMode').addEventListener('click',()=>setMode('register'));
+ phoneForm.addEventListener('submit',async event=>{
+  event.preventDefault();phone=normalize($('phone').value);
+  if(!phone){tell('شماره را به شکل 09123456789 وارد کن.','error');return}
+  const button=$('sendCode');button.disabled=true;button.textContent='در حال بررسی…';
+  try{
+   const response=await fetch('/api/khalija/auth/otp/request',{
+    method:'POST',credentials:'same-origin',cache:'no-store',
+    headers:{'content-type':'application/json'},body:JSON.stringify({phone,purpose})
+   });
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(result.message||'سرویس ورود هنوز در پیش‌نمایش فعال نشده است.');
+   if(!result.challengeId)throw new Error('درخواست پذیرفته نشد یا محدودیت ارسال فعال است؛ کمی بعد دوباره تلاش کن.');
+   challengeId=result.challengeId;phoneForm.style.display='none';verifyForm.style.display='block';
+   tell('درخواست کد ثبت شد. ارسال پیامک مستقل خالی‌جا هنوز فعال نشده است.','ok');
+  }catch(error){tell(error.message||'ارتباط با سرویس ورود برقرار نشد.','error')}
+  finally{button.disabled=false;button.textContent=purpose==='login'?'ارسال کد ورود':'ارسال کد ساخت حساب'}
+ });
+ verifyForm.addEventListener('submit',async event=>{
+  event.preventDefault();const code=$('otp').value.trim();
+  if(!/^\d{6}$/.test(code)){tell('کد باید دقیقاً ۶ رقم باشد.','error');return}
+  const button=$('verifyCode');button.disabled=true;button.textContent='در حال بررسی…';
+  try{
+   const response=await fetch('/api/khalija/auth/otp/verify',{
+    method:'POST',credentials:'same-origin',cache:'no-store',
+    headers:{'content-type':'application/json'},body:JSON.stringify({phone,purpose,challengeId,code})
+   });
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(result.message||'کد تأیید نشد یا سرویس هنوز فعال نیست.');
+   tell('حساب تأیید شد. در حال بررسی وضعیت کسب‌وکار…','ok');
+   const meResponse=await fetch('/api/khalija/auth/me',{credentials:'same-origin',cache:'no-store'});
+   const me=await meResponse.json().catch(()=>({}));
+   if(meResponse.ok&&me.authenticated){
+    if(me.business){tell('ورود موفق بود. وضعیت کسب‌وکار: '+me.business.status+'. پنل مدیر هنوز در حال اتصال به پایگاه مستقل است.','ok')}
+    else{location.href='/khalija-business-register.html'}
+   }else{tell('حساب تأیید شد، اما دریافت نشست کامل نشد. دوباره وارد شو.','error')}
+  }catch(error){tell(error.message||'تأیید کد انجام نشد.','error')}
+  finally{button.disabled=false;button.textContent='تأیید کد و ادامه'}
+ });
+ setMode('login');
 })();
 </script></body></html>
