@@ -23,6 +23,7 @@ Status: STAGE A COMPLETE. The owner approved and created an empty dedicated Clou
 - Worker serves only `/api/khalija/*`; it has no fallback to Denta Worker, Supabase, or Denta/Arianet credentials.
 - The isolated Worker has not been deployed. A successful `SELECT 1` would prove connectivity only, not that the schema, OTP, booking, or admin flows are ready.
 - Public discovery handlers for active categories, approved-business service slots, and lodging availability are now wired into the isolated API. Report submission is wired for authenticated users with CSRF validation; anonymous complaints are not supported yet and need a deliberate privacy/abuse design before launch.
+- The root customer page is wired to the isolated same-origin GET search and POST service/lodging booking endpoints. Booking handlers and capacity triggers exist in code, but no live D1 end-to-end booking test has been performed; do not treat the form as production-ready until that test passes.
 - CI run #544 passed after adding the discovery/report handlers and tests. CI also runs SQLite simulations; this is not a live Cloudflare D1 test.
 - OTP delivery is intentionally not connected. The Worker currently passes no `sendOtp` adapter; OTP request must remain unavailable until a separate Khalija-only SMS provider and secret are approved and tested.
 - The first-super-admin runbook is a separate, one-time controlled operation and must not be run as part of database creation.
