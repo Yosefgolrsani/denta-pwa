@@ -96,9 +96,55 @@ CREATE TABLE IF NOT EXISTS kh_businesses (
   CHECK ((latitude IS NULL AND longitude IS NULL) OR
          (latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180))
 );
-CREATE UNIQUE INDEX IF NOT EXISTS kh_businesses_owner_uq ON kh_businesses(owner_user_id);
+CREATE INDEX IF NOT EXISTS kh_businesses_owner_idx ON kh_businesses(owner_user_id);
 CREATE INDEX IF NOT EXISTS kh_businesses_public_search_idx ON kh_businesses(status, province, city, category_id);
 CREATE INDEX IF NOT EXISTS kh_businesses_geo_idx ON kh_businesses(latitude, longitude);
+
+-- Owner plan entitlements are managed by Khalija administrators only.
+-- Missing/expired entitlements fall back to the free plan (one business).
+-- business_limit = 0 means unlimited businesses while VIP is active.
+CREATE TABLE IF NOT EXISTS kh_owner_entitlements (
+  owner_user_id TEXT PRIMARY KEY NOT NULL REFERENCES kh_users(id) ON DELETE CASCADE,
+  plan_code TEXT NOT NULL CHECK (plan_code IN ('free','vip')),
+  business_limit INTEGER NOT NULL CHECK (business_limit >= 0),
+  starts_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  expires_at TEXT,
+  granted_by TEXT REFERENCES kh_users(id),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  CHECK ((plan_code = 'free' AND business_limit = 1) OR
+         (plan_code = 'vip' AND business_limit >= 2))
+);
+
+CREATE TRIGGER IF NOT EXISTS kh_business_owner_plan_limit
+BEFORE INSERT ON kh_businesses
+WHEN (
+  SELECT COUNT(*) FROM kh_businesses
+  WHERE owner_user_id = NEW.owner_user_id
+) >= COALESCE((
+  SELECT CASE
+    WHEN plan_code = 'vip'
+      AND (expires_at IS NULL OR expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+      AND starts_at <= strftime('%Y-%m-%dT%H:%M:%fZ','now')
+    THEN business_limit
+    ELSE 1
+  END
+  FROM kh_owner_entitlements
+  WHERE owner_user_id = NEW.owner_user_id
+), 1)
+AND COALESCE((
+  SELECT CASE
+    WHEN plan_code = 'vip'
+      AND (expires_at IS NULL OR expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+      AND starts_at <= strftime('%Y-%m-%dT%H:%M:%fZ','now')
+    THEN business_limit
+    ELSE 1
+  END
+  FROM kh_owner_entitlements
+  WHERE owner_user_id = NEW.owner_user_id
+), 1) > 0
+BEGIN
+  SELECT RAISE(ABORT, 'BUSINESS_LIMIT_REACHED');
+END;
 
 CREATE TABLE IF NOT EXISTS kh_business_members (
   business_id TEXT NOT NULL REFERENCES kh_businesses(id) ON DELETE CASCADE,
