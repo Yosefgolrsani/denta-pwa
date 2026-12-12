@@ -47,6 +47,10 @@ export function iranCalendarDate(date) {
   const part = type => parts.find(item => item.type === type)?.value || "";
   return part("year") + "-" + part("month") + "-" + part("day");
 }
+export function isLodgingHoldActive(holdExpiresAt, now) {
+  const expiry = typeof holdExpiresAt === "string" ? Date.parse(holdExpiresAt) : NaN;
+  return Number.isFinite(expiry) && expiry > now.getTime();
+}
 // Explicit state machine: pending reservations must never jump directly to completed.
 export function isAllowedBookingTransition(current, next) {
   return (current === "pending" && ["confirmed", "cancelled", "rejected"].includes(next)) ||
@@ -283,17 +287,26 @@ export function createKhalijaBookingHandlers({ db, cryptoImpl = globalThis.crypt
     if (!isAllowedBookingTransition(lodging.status, status)) {
       return json({ error: "booking_status_conflict" }, 409);
     }
-    if (status === "confirmed" && (!lodging.hold_expires_at || lodging.hold_expires_at <= clock().toISOString())) {
+    if (status === "confirmed" && lodging.status === "pending" &&
+        !isLodgingHoldActive(lodging.hold_expires_at, clock())) {
       return json({ error: "lodging_hold_expired" }, 409);
     }
     try {
       const updated = await db.prepare(
         "UPDATE kh_lodging_bookings SET status = ?, updated_at = ? " +
-        "WHERE id = ? AND business_id = ? AND status = ?"
-      ).bind(status, clock().toISOString(), bookingId, lodging.business_id, lodging.status).run();
+        "WHERE id = ? AND business_id = ? AND status = ? " +
+        "AND (? <> 'confirmed' OR status <> 'pending' OR " +
+        "(hold_expires_at IS NOT NULL AND hold_expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')))"
+      ).bind(status, clock().toISOString(), bookingId, lodging.business_id, lodging.status, status).run();
       if ((updated?.meta?.changes ?? updated?.changes ?? 0) !== 1) return json({ error: "booking_status_conflict" }, 409);
-    } catch {
-      return json({ error: "lodging_capacity_unavailable" }, 409);
+    } catch (error) {
+      if (String(error?.message || "").includes("LODGING_HOLD_EXPIRED")) {
+        return json({ error: "lodging_hold_expired" }, 409);
+      }
+      if (String(error?.message || "").includes("LODGING_CAPACITY_UNAVAILABLE")) {
+        return json({ error: "lodging_capacity_unavailable" }, 409);
+      }
+      return json({ error: "lodging_booking_update_failed" }, 409);
     }
     return json({ ok: true, bookingType: "lodging", status });
   }
