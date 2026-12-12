@@ -54,6 +54,8 @@ jobs:
           node --check sw.js
           node --check khalija-sw.js
           node --input-type=module --check < worker.js
+      - name: Test isolated Khalija API router
+        run: node --test cloudflare/d1/khalija/api.test.mjs
       - name: Validate manifest and mascot SVG
         run: |
           python - <<'PY'
