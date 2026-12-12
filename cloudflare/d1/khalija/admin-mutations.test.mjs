@@ -4,13 +4,14 @@ import { createKhalijaAdminHandlers } from "./admin-handlers.js";
 import { createSessionCookie, createSessionMaterial } from "./auth-crypto.js";
 
 class MutationD1 {
-  constructor({ role = "moderator", businessStatus = "pending", reportStatus = "open", serviceBookingStatus = "pending", lodgingBooking = null, failBatch = false } = {}) {
+  constructor({ role = "moderator", businessStatus = "pending", reportStatus = "open", serviceBookingStatus = "pending", lodgingBooking = null, failBatch = false, updateChanges = 1 } = {}) {
     this.role = role;
     this.businessStatus = businessStatus;
     this.reportStatus = reportStatus;
     this.serviceBookingStatus = serviceBookingStatus;
     this.lodgingBooking = lodgingBooking;
     this.failBatch = failBatch;
+    this.updateChanges = updateChanges;
     this.csrfHash = "";
     this.batchStatements = [];
   }
@@ -41,7 +42,10 @@ class MutationD1 {
   async batch(statements) {
     this.batchStatements = statements;
     if (this.failBatch) throw new Error("simulated atomic batch failure");
-    return statements.map(() => ({ meta: { changes: 1 } }));
+    return [
+      { meta: { changes: this.updateChanges } },
+      { meta: { changes: this.updateChanges === 1 ? 1 : 0 } }
+    ];
   }
 }
 
@@ -70,6 +74,17 @@ test("moderator can approve a pending business with CSRF and a reason; mutation 
   assert.equal(db.batchStatements.length, 2);
   assert.match(db.batchStatements[0].sql, /UPDATE kh_businesses/);
   assert.match(db.batchStatements[1].sql, /INSERT INTO kh_admin_audit_logs/);
+});
+
+test("a stale conditional update creates no audit row", async () => {
+  const { db, handlers, request } = await setup({ updateChanges: 0 });
+  const response = await handlers.admin_item_update({
+    request, params: ["businesses", "b1", "review"],
+    body: { status: "approved", reason: "مدارک کسب‌وکار بررسی و تأیید شد." }
+  });
+  assert.equal(response.status, 409);
+  assert.equal((await response.json()).error, "admin_update_conflict");
+  assert.match(db.batchStatements[1].sql, /WHERE changes\(\) = 1/);
 });
 
 test("support role cannot mutate a business", async () => {
