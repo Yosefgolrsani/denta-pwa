@@ -9,6 +9,7 @@ const now = () => new Date("2026-12-12T10:00:00.000Z");
 
 class LodgingD1 {
   constructor() { this.writes = []; this.unit = { id: "unit-1", quantity: 4 }; }
+  async batch(statements) { return statements; }
   prepare(sql) {
     const db = this;
     return {
