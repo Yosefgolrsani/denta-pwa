@@ -87,3 +87,42 @@ test("lodging calendar parser accepts leap day only in leap years", () => {
   assert.equal(normalizeLodgingDate("2026-04-31"), null);
   assert.equal(normalizeLodgingDate("2026-04-30"), "2026-04-30");
 });
+
+
+test("invalid lodging dates are rejected before any database query or write", async () => {
+  const calls = [];
+  const db = {
+    prepare(sql) {
+      calls.push(sql);
+      throw new Error("database must not be touched for invalid dates");
+    }
+  };
+  const cryptoImpl = {
+    subtle: {},
+    randomUUID: () => "test-id",
+    getRandomValues: bytes => bytes.fill(1)
+  };
+  const handlers = createKhalijaBookingHandlers({
+    db,
+    cryptoImpl,
+    clock: () => new Date("2026-12-11T20:30:00.000Z")
+  });
+  const base = {
+    unitId: "unit", customerName: "Test", customerPhone: "09123456789",
+    guests: 2, unitsCount: 1
+  };
+  const invalidBookings = [
+    { ...base, checkIn: "2026-12-11", checkOut: "2026-12-13" },
+    { ...base, checkIn: "2026-12-12", checkOut: "2026-12-12" },
+    { ...base, checkIn: "2027-02-29", checkOut: "2027-03-02" }
+  ];
+  for (const body of invalidBookings) {
+    const response = await handlers.lodging_booking_create({
+      request: request("/api/khalija/bookings/lodging", "POST", body),
+      body
+    });
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).error, "invalid_lodging_booking_details");
+  }
+  assert.equal(calls.length, 0);
+});
