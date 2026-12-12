@@ -280,8 +280,9 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
     if (collection === "members") {
       const actorRole = auth.business.owner_user_id === auth.session.user_id ? "owner" : auth.business.role;
       if (body?.action === "revoke_invite") {
-        const invite = await db.prepare("SELECT id FROM kh_business_invites WHERE business_id = ? AND id = ? AND accepted_at IS NULL AND revoked_at IS NULL LIMIT 1").bind(businessId, itemId).first();
+        const invite = await db.prepare("SELECT id, role FROM kh_business_invites WHERE business_id = ? AND id = ? AND accepted_at IS NULL AND revoked_at IS NULL LIMIT 1").bind(businessId, itemId).first();
         if (!invite) return json({ error: "invite_not_found" }, 404);
+        if (actorRole !== "owner" && invite.role !== "staff") return json({ error: "owner_only_invite_management" }, 403);
         const reason = cleanText(body?.reason, 300);
         if (reason.length < 5) return json({ error: "change_reason_required" }, 400);
         await db.batch([
