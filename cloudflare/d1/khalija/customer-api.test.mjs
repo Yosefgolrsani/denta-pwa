@@ -22,8 +22,8 @@ test("builds only allow-listed public API URLs and encodes query values", () => 
   assert.equal(url.searchParams.get("q"), "آرایشگاه & رنگ");
   assert.equal(url.searchParams.get("city"), "اندیشه");
   assert.equal(url.searchParams.has("empty"), false);
-  assert.throws(() => buildKhalijaApiUrl("https://api.example", "/api/khalija/bookings/service"), /not allowed/);
-  assert.throws(() => buildKhalijaApiUrl("https://api.example", "//evil.example/path"), /not allowed/);
+  assert.throws(() => buildKhalijaApiUrl("https://api.example", "/api/khalija/bookings/service", {}, "https://customer.example"), /not allowed/);
+  assert.throws(() => buildKhalijaApiUrl("https://api.example", "//evil.example/path", {}, "https://customer.example"), /not allowed/);
 });
 
 test("GET client uses no-store, omits credentials and rejects redirects", async () => {
