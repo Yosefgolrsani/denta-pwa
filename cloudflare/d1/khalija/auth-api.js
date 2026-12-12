@@ -4,6 +4,7 @@ import { createKhalijaApi } from "./api.js";
 import { createKhalijaAuthHandlers } from "./auth-handlers.js";
 import { createKhalijaBusinessHandlers } from "./business-handlers.js";
 import { createKhalijaBookingHandlers } from "./booking-handlers.js";
+import { createKhalijaManagerBookingHandlers } from "./manager-booking-handlers.js";
 
 export function createKhalijaAuthApi({
   db = null,
@@ -15,7 +16,8 @@ export function createKhalijaAuthApi({
   const handlers = {
     ...createKhalijaAuthHandlers({ db, sendOtp, env, cryptoImpl, clock }),
     ...createKhalijaBusinessHandlers({ db, cryptoImpl, clock }),
-    ...createKhalijaBookingHandlers({ db, cryptoImpl, clock })
+    ...createKhalijaBookingHandlers({ db, cryptoImpl, clock }),
+    ...createKhalijaManagerBookingHandlers({ db, cryptoImpl, clock })
   };
   return createKhalijaApi({ db, handlers });
 }
