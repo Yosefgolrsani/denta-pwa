@@ -1,0 +1,42 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createKhalijaApi } from "./api.js";
+
+const base = "https://khalija.test";
+function makeRequest(path, method) {
+  const headers = method === "GET" ? {} : {
+    origin: base,
+    "content-type": "application/json"
+  };
+  return new Request(base + path, {
+    method,
+    headers,
+    ...(method === "GET" ? {} : { body: "{}" })
+  });
+}
+
+test("manager service and availability routes dispatch to their dedicated handlers", async () => {
+  const cases = [
+    ["GET", "/api/khalija/businesses/biz_123/services", "business_collection_get", ["biz_123", "services"]],
+    ["GET", "/api/khalija/businesses/biz_123/availability", "business_collection_get", ["biz_123", "availability"]],
+    ["POST", "/api/khalija/businesses/biz_123/services", "business_collection_create", ["biz_123", "services"]],
+    ["POST", "/api/khalija/businesses/biz_123/availability", "business_collection_create", ["biz_123", "availability"]],
+    ["PATCH", "/api/khalija/businesses/biz_123/services/svc_456", "business_item_update", ["biz_123", "services", "svc_456"]],
+    ["PATCH", "/api/khalija/businesses/biz_123/availability/slot_789", "business_item_update", ["biz_123", "availability", "slot_789"]]
+  ];
+
+  for (const [method, path, handlerId, expectedParams] of cases) {
+    let received;
+    const api = createKhalijaApi({
+      handlers: {
+        [handlerId]: context => {
+          received = { method: context.method, params: context.params };
+          return { ok: true };
+        }
+      }
+    });
+    const response = await api(makeRequest(path, method));
+    assert.equal(response.status, 200, method + " " + path);
+    assert.deepEqual(received, { method, params: expectedParams });
+  }
+});
