@@ -105,6 +105,48 @@ test("two independent SQLite connections cannot reserve the same final service p
   }
 });
 
+test("two independent SQLite connections cannot book the same final lodging unit for overlapping dates", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "khalija-lodging-race-"));
+  const file = join(directory, "khalija-test.sqlite");
+  const firstRaw = new Database(file);
+  const secondRaw = new Database(file);
+  firstRaw.pragma("busy_timeout = 5000");
+  secondRaw.pragma("busy_timeout = 5000");
+  firstRaw.exec(schema);
+  const firstDb = createD1SqliteAdapter(firstRaw);
+  const secondDb = createD1SqliteAdapter(secondRaw);
+  try {
+    firstRaw.prepare("INSERT INTO kh_users (id, display_name) VALUES (?, ?)").run("owner-1", "مالک آزمایشی");
+    firstRaw.prepare(
+      "INSERT INTO kh_businesses (id, owner_user_id, category_id, title, status) VALUES (?, ?, ?, ?, 'approved')"
+    ).run("business-1", "owner-1", "cat-travel", "اقامتگاه آزمایشی");
+    firstRaw.prepare(
+      "INSERT INTO kh_lodging_units (id, business_id, title, quantity) VALUES (?, ?, ?, ?)"
+    ).run("unit-1", "business-1", "اتاق آزمایشی", 1);
+
+    const insert = (db, id) => db.prepare(
+      "INSERT INTO kh_lodging_bookings " +
+      "(id, booking_code, unit_id, business_id, customer_name, customer_phone, check_in, check_out, guests, units_count, hold_expires_at) " +
+      "VALUES (?, ?, 'unit-1', 'business-1', 'مهمان آزمایشی', '09120000000', '2099-07-01', '2099-07-04', 1, 1, '2099-06-30T23:59:59.000Z')"
+    ).bind(id, "RACE-ROOM-" + id);
+
+    const results = await Promise.allSettled([
+      insert(firstDb, "race-stay-a").run(),
+      insert(secondDb, "race-stay-b").run()
+    ]);
+    assert.equal(results.filter(result => result.status === "fulfilled").length, 1);
+    assert.equal(results.filter(result => result.status === "rejected").length, 1);
+    assert.equal(firstRaw.prepare("SELECT COUNT(*) AS n FROM kh_lodging_bookings").get().n, 1);
+    assert.equal(firstRaw.prepare(
+      "SELECT SUM(units_count) AS n FROM kh_lodging_bookings WHERE unit_id = 'unit-1' AND status IN ('pending', 'confirmed')"
+    ).get().n, 1);
+  } finally {
+    firstRaw.close();
+    secondRaw.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 test("actual service cancellation restores capacity once", async () => {
   const { raw, db } = seeded();
   try {
