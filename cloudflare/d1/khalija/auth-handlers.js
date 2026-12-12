@@ -42,8 +42,13 @@ function normalizeIranPhone(value) {
 }
 
 function randomOtp(cryptoImpl) {
-  const bytes = cryptoImpl.getRandomValues(new Uint32Array(1));
-  return String(bytes[0] % 1_000_000).padStart(6, "0");
+  const range = 0x1_0000_0000;
+  const limit = Math.floor(range / 1_000_000) * 1_000_000;
+  let value;
+  do {
+    value = cryptoImpl.getRandomValues(new Uint32Array(1))[0];
+  } while (value >= limit);
+  return String(value % 1_000_000).padStart(6, "0");
 }
 
 function isoAfter(now, seconds) {
@@ -216,9 +221,16 @@ export function createKhalijaAuthHandlers({
     if (!ready()) return json({ error: "auth_unavailable" }, 503);
     const session = await getSession(request, db, cryptoImpl, clock());
     if (!session) return json({ authenticated: false }, 401);
+    // Rotate the readable CSRF value on each authenticated bootstrap so a page
+    // refresh can recover it without weakening the HttpOnly session cookie.
+    const csrfMaterial = await createSessionMaterial(cryptoImpl);
+    await db.prepare(
+      "UPDATE kh_sessions SET csrf_token_hash = ?, last_seen_at = ? WHERE id = ? AND revoked_at IS NULL"
+    ).bind(csrfMaterial.csrfTokenHash, clock().toISOString(), session.id).run();
     return json({
       authenticated: true,
-      user: { id: session.user_id, phone: session.phone, displayName: session.display_name || "" }
+      user: { id: session.user_id, phone: session.phone, displayName: session.display_name || "" },
+      csrfToken: csrfMaterial.csrfToken
     });
   }
 
