@@ -366,7 +366,8 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
     business_get: getBusinessProfile,
     business_collection_get: getBusinessCollection,
     business_collection_create: async context => context.params[1] === "services"
-      ? createService(context) : createAvailability(context),
+      ? createService(context) : context.params[1] === "lodging-units"
+        ? createLodgingUnit({ ...context, businessId: context.params[0] }) : createAvailability(context),
     business_item_update: updateBusinessItem
   };
 }
