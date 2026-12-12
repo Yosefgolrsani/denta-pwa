@@ -36,11 +36,11 @@ export default {
 
     const origin = request.headers.get("origin");
     const allowed = allowedOrigins(env);
-    if (origin && !allowed.includes(origin)) {
+    if (origin && origin !== url.origin && !allowed.includes(origin)) {
       return json({ error: "origin_not_allowed" }, 403);
     }
     if (request.method === "OPTIONS") {
-      if (!origin || !allowed.includes(origin)) return json({ error: "origin_not_allowed" }, 403);
+      if (!origin || (origin !== url.origin && !allowed.includes(origin))) return json({ error: "origin_not_allowed" }, 403);
       return new Response(null, {
         status: 204,
         headers: {
