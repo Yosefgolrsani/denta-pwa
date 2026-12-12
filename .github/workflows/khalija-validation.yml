@@ -41,7 +41,7 @@ jobs:
           ]
           for page in pages:
               source = pathlib.Path(page).read_text(encoding="utf-8")
-              for index, match in enumerate(re.finditer(r"<script\\b[^>]*>([\\s\\S]*?)</script>", source, re.I), 1):
+              for index, match in enumerate(re.finditer(r"<script\b[^>]*>([\s\S]*?)</script>", source, re.I), 1):
                   code = match.group(1).strip()
                   if not code:
                       continue
