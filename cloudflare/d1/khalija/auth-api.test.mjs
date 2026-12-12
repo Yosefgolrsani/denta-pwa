@@ -78,7 +78,7 @@ test("isolated API router dispatches OTP request to injected auth adapter", asyn
   assert.equal(response.status, 200);
   assert.equal(result.ok, true);
   assert.equal(sent.phone, "+989121234567");
-  assert.match(sent.code, /^\\d{6}$/);
+  assert.match(sent.code, /^\d{6}$/);
   assert.equal(db.challenge.code_hash.length, 64);
 });
 
