@@ -25,7 +25,7 @@ class ProfileDb {
         if (sql.includes("FROM kh_businesses b JOIN kh_users")) return {
           id: "business-1", title: "سالن آزمایشی", status: "approved",
           province: "تهران", city: "اندیشه", latitude: null, longitude: null,
-          owner_name: "مدیر آزمایشی", phone: "+989121234567", category_slug: "beauty"
+          owner_name: "مدیر آزمایشی", category_slug: "beauty"
         };
         return null;
       }
@@ -47,7 +47,8 @@ test("business profile is available to its authenticated owner without exposing 
   assert.equal(response.status, 200);
   assert.equal(result.business.id, "business-1");
   assert.equal(result.business.memberRole, "owner");
-  assert.equal(result.business.phone, "+989121234567");
+  assert.equal(Object.hasOwn(result.business, "phone"), false);
+  assert.equal(Object.hasOwn(result.business, "phone_public"), true);
 });
 
 test("business profile permits read-only staff access", async () => {
