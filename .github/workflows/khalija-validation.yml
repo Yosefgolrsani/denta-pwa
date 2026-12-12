@@ -36,6 +36,7 @@ jobs:
               "khalija-business-register.html",
               "khalija-customer.html",
               "khalija-manager-login.html",
+              "khalija-manager-panel-v2.html",
               "khalija-sms-test.html",
               "khalija-preview.html",
           ]
