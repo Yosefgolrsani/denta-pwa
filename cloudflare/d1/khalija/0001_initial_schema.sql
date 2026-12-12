@@ -252,14 +252,14 @@ CREATE TABLE IF NOT EXISTS kh_reports (
 CREATE INDEX IF NOT EXISTS kh_reports_queue_idx ON kh_reports(status, created_at);
 
 CREATE TABLE IF NOT EXISTS kh_admins (
-  user_id TEXT PRIMARY KEY REFERENCES kh_users(id) ON DELETE CASCADE,
+  user_id TEXT PRIMARY KEY NOT NULL REFERENCES kh_users(id) ON DELETE CASCADE,
   role TEXT NOT NULL CHECK (role IN ('super_admin','moderator','support')),
   is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0,1)),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 
 CREATE TABLE IF NOT EXISTS kh_admin_audit_logs (
-  id TEXT PRIMARY KEY,
+  id TEXT PRIMARY KEY NOT NULL,
   actor_user_id TEXT REFERENCES kh_users(id),
   action TEXT NOT NULL,
   target_type TEXT NOT NULL,
