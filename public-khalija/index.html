@@ -146,7 +146,7 @@ $('bookingForm').addEventListener('submit',async e=>{
  err.style.display='none';result.style.display='none';
  if(!selectedSlot&&!selectedStay){err.textContent='ظرفیت موردنظر انتخاب نشده است.';err.style.display='block';return}
  const customerName=$('customerName').value.trim(),customerPhone=normalizePhone($('customerPhone').value),customerNote=$('customerNote').value.trim();
- if(customerName.length<2||!/^\\+989\\d{9}$/.test(customerPhone)){err.textContent='نام و شماره موبایل معتبر وارد کن.';err.style.display='block';return}
+ if(customerName.length<2||!/^\+989\d{9}$/.test(customerPhone)){err.textContent='نام و شماره موبایل معتبر وارد کن.';err.style.display='block';return}
  let endpoint,payload;
  if(selectedStay){
   const checkIn=$('stayBookingIn').value,checkOut=$('stayBookingOut').value,guests=Number($('stayBookingGuests').value),unitsCount=Number($('stayBookingQty').value);
