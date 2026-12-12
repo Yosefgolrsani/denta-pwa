@@ -79,10 +79,14 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
       }
       const result = await db.prepare(
         "SELECT m.user_id, u.phone, u.display_name, CASE WHEN m.user_id = b.owner_user_id THEN 'owner' ELSE m.role END AS role, m.created_at " +
-        "FROM kh_business_members m JOIN kh_users u ON u.id = m.user_id " + "JOIN kh_businesses b ON b.id = m.business_id " +
+        "FROM kh_business_members m JOIN kh_users u ON u.id = m.user_id JOIN kh_businesses b ON b.id = m.business_id " +
         "WHERE m.business_id = ? ORDER BY m.created_at ASC LIMIT 50"
       ).bind(businessId).all();
-      return json({ items: result.results || [], memberRole });
+      const pending = await db.prepare(
+        "SELECT id, phone, role, created_at, expires_at FROM kh_business_invites WHERE business_id = ? " +
+        "AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at > ? ORDER BY created_at DESC LIMIT 50"
+      ).bind(businessId, clock().toISOString()).all();
+      return json({ items: result.results || [], invitations: pending.results || [], memberRole });
     }
     if (collection === "services") {
       const result = await db.prepare(
@@ -119,6 +123,35 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
     const actorRole = auth.business.owner_user_id === auth.session.user_id ? "owner" : auth.business.role;
     const phone = cleanText(body?.phone, 20).replace(/[\s()-]/g, "");
     const role = body?.role === undefined ? "staff" : body.role;
+
+    if (body?.action === "invite") {
+      if (!/^\\+989\\d{9}$/.test(phone) || !["staff", "manager"].includes(role)) return json({ error: "invalid_invite_details" }, 400);
+      if (role === "manager" && actorRole !== "owner") return json({ error: "owner_only_role_change" }, 403);
+      const account = await db.prepare("SELECT id FROM kh_users WHERE phone = ? AND status = 'active' AND phone_verified_at IS NOT NULL LIMIT 1").bind(phone).first();
+      if (account && (account.id === auth.session.user_id || account.id === auth.business.owner_user_id)) return json({ error: "cannot_invite_business_owner" }, 409);
+      if (account) {
+        const member = await db.prepare("SELECT user_id FROM kh_business_members WHERE business_id = ? AND user_id = ? LIMIT 1").bind(businessId, account.id).first();
+        if (member) return json({ error: "member_already_exists" }, 409);
+      }
+      const count = await db.prepare("SELECT COUNT(*) AS total FROM kh_business_members WHERE business_id = ?").bind(businessId).first();
+      const pendingCount = await db.prepare("SELECT COUNT(*) AS total FROM kh_business_invites WHERE business_id = ? AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at > ?").bind(businessId, clock().toISOString()).first();
+      if (Number(count?.total || 0) + Number(pendingCount?.total || 0) >= 20) return json({ error: "business_member_limit_reached" }, 409);
+      const duplicate = await db.prepare("SELECT id FROM kh_business_invites WHERE business_id = ? AND phone = ? AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at > ? LIMIT 1").bind(businessId, phone, clock().toISOString()).first();
+      if (duplicate) return json({ error: "invite_already_pending" }, 409);
+      const raw = new Uint8Array(32); cryptoImpl.getRandomValues(raw);
+      const inviteToken = Array.from(raw, byte => byte.toString(16).padStart(2, "0")).join("");
+      const tokenHash = await sha256Hex(inviteToken, cryptoImpl);
+      const inviteId = cryptoImpl.randomUUID();
+      const expiresAt = new Date(clock().getTime() + 7 * 24 * 60 * 60 * 1000).toISOString();
+      const reason = cleanText(body?.reason, 300);
+      try {
+        await db.batch([
+          db.prepare("INSERT INTO kh_business_invites (id, business_id, phone, role, token_hash, invited_by, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(inviteId, businessId, phone, role, tokenHash, auth.session.user_id, expiresAt),
+          db.prepare("INSERT INTO kh_admin_audit_logs (id, actor_user_id, action, target_type, target_id, reason, metadata_json) VALUES (?, ?, 'business_member_invited', 'business_invite', ?, ?, ?)").bind(cryptoImpl.randomUUID(), auth.session.user_id, inviteId, reason.length >= 5 ? reason : "دعوت عضو کسب‌وکار", JSON.stringify({ businessId, role }))
+        ]);
+      } catch { return json({ error: "invite_create_conflict" }, 409); }
+      return json({ invite: { id: inviteId, phone, role, expiresAt }, inviteToken, delivery: "manual_link_only" }, 201);
+    }
     if (!/^\+989\d{9}$/.test(phone) || !["staff", "manager"].includes(role)) {
       return json({ error: "invalid_member_details" }, 400);
     }
@@ -246,6 +279,17 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
     if (auth.error) return auth.error;
     if (collection === "members") {
       const actorRole = auth.business.owner_user_id === auth.session.user_id ? "owner" : auth.business.role;
+      if (body?.action === "revoke_invite") {
+        const invite = await db.prepare("SELECT id FROM kh_business_invites WHERE business_id = ? AND id = ? AND accepted_at IS NULL AND revoked_at IS NULL LIMIT 1").bind(businessId, itemId).first();
+        if (!invite) return json({ error: "invite_not_found" }, 404);
+        const reason = cleanText(body?.reason, 300);
+        if (reason.length < 5) return json({ error: "change_reason_required" }, 400);
+        await db.batch([
+          db.prepare("UPDATE kh_business_invites SET revoked_at = ? WHERE id = ? AND business_id = ? AND accepted_at IS NULL AND revoked_at IS NULL").bind(clock().toISOString(), itemId, businessId),
+          db.prepare("INSERT INTO kh_admin_audit_logs (id, actor_user_id, action, target_type, target_id, reason, metadata_json) VALUES (?, ?, 'business_invite_revoked', 'business_invite', ?, ?, ?)").bind(cryptoImpl.randomUUID(), auth.session.user_id, itemId, reason, JSON.stringify({ businessId }))
+        ]);
+        return json({ ok: true, revoked: true });
+      }
       const target = await db.prepare(
         "SELECT m.user_id, m.role FROM kh_business_members m WHERE m.business_id = ? AND m.user_id = ? LIMIT 1"
       ).bind(businessId, itemId).first();
