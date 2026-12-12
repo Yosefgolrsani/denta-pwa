@@ -4,7 +4,7 @@ import { createKhalijaAdminHandlers } from "./admin-handlers.js";
 import { createSessionCookie, createSessionMaterial } from "./auth-crypto.js";
 
 class MutationD1 {
-  constructor({ role = "moderator", businessStatus = "pending", reportStatus = "open", serviceBookingStatus = "pending", lodgingBooking = null, failBatch = false, updateChanges = 1 } = {}) {
+  constructor({ role = "moderator", businessStatus = "pending", reportStatus = "open", serviceBookingStatus = "pending", lodgingBooking = null, failBatch = false, updateChanges = 1, targetAdmin = { user_id: "admin-2", role: "moderator", is_active: 1, user_status: "active" } } = {}) {
     this.role = role;
     this.businessStatus = businessStatus;
     this.reportStatus = reportStatus;
@@ -12,6 +12,7 @@ class MutationD1 {
     this.lodgingBooking = lodgingBooking;
     this.failBatch = failBatch;
     this.updateChanges = updateChanges;
+    this.targetAdmin = targetAdmin;
     this.csrfHash = "";
     this.batchStatements = [];
   }
@@ -25,6 +26,7 @@ class MutationD1 {
         if (sql.includes("FROM kh_sessions s JOIN kh_users")) {
           return { id: "s1", user_id: "admin-1", csrf_token_hash: db.csrfHash, user_status: "active" };
         }
+        if (sql.includes("FROM kh_admins a JOIN kh_users")) return db.targetAdmin;
         if (sql.includes("FROM kh_admins")) return { role: db.role, is_active: 1 };
         if (sql.includes("SELECT id, status FROM kh_businesses")) {
           return db.businessStatus ? { id: this.args[0], status: db.businessStatus } : null;
@@ -189,4 +191,88 @@ test("expired lodging hold cannot be confirmed", async () => {
   });
   assert.equal(response.status, 409);
   assert.equal((await response.json()).error, "lodging_hold_expired");
+});
+
+
+test("only super admin can change an admin role", async () => {
+  const { db, handlers, request } = await setup({ role: "moderator" });
+  const response = await handlers.admin_item_update({
+    request, params: ["admins", "admin-2", "role"],
+    body: { role: "support", reason: "سطح دسترسی متناسب با مسئولیت جدید تنظیم شد." }
+  });
+  assert.equal(response.status, 403);
+  assert.equal(db.batchStatements.length, 0);
+});
+
+test("super admin changes role with an atomic audit record and last-admin guard", async () => {
+  const { db, handlers, request } = await setup({ role: "super_admin" });
+  const response = await handlers.admin_item_update({
+    request, params: ["admins", "admin-2", "role"],
+    body: { role: "support", reason: "سطح دسترسی متناسب با مسئولیت جدید تنظیم شد." }
+  });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).targetType, "admin");
+  assert.equal(db.batchStatements.length, 2);
+  assert.match(db.batchStatements[0].sql, /UPDATE kh_admins SET role = \?, is_active = \?/);
+  assert.match(db.batchStatements[0].sql, /COUNT\(\*\).*role = 'super_admin'.*is_active = 1/s);
+  assert.match(db.batchStatements[1].sql, /INSERT INTO kh_admin_audit_logs/);
+  assert.match(db.batchStatements[1].sql, /WHERE changes\(\) = 1/);
+});
+
+test("admin role update rejects invalid roles, invalid active flags, and short reasons", async () => {
+  const cases = [
+    { role: "owner", reason: "تغییر سطح دسترسی مدیر" },
+    { is_active: "false", reason: "تغییر وضعیت دسترسی مدیر" },
+    { role: "support", reason: "کوتاه" }
+  ];
+  for (const body of cases) {
+    const { db, handlers, request } = await setup({ role: "super_admin" });
+    const response = await handlers.admin_item_update({
+      request, params: ["admins", "admin-2", "role"], body
+    });
+    assert.equal(response.status, 400);
+    assert.equal(db.batchStatements.length, 0);
+  }
+});
+
+test("inactive user cannot be assigned an admin role", async () => {
+  const { db, handlers, request } = await setup({
+    role: "super_admin",
+    targetAdmin: { user_id: "admin-2", role: "support", is_active: 1, user_status: "suspended" }
+  });
+  const response = await handlers.admin_item_update({
+    request, params: ["admins", "admin-2", "role"],
+    body: { role: "moderator", reason: "سطح دسترسی متناسب با مسئولیت جدید تنظیم شد." }
+  });
+  assert.equal(response.status, 409);
+  assert.equal(db.batchStatements.length, 0);
+});
+
+test("last active super admin is protected by the conditional update", async () => {
+  const { db, handlers, request } = await setup({
+    role: "super_admin",
+    targetAdmin: { user_id: "admin-2", role: "super_admin", is_active: 1, user_status: "active" },
+    updateChanges: 0
+  });
+  const response = await handlers.admin_item_update({
+    request, params: ["admins", "admin-2", "role"],
+    body: { role: "moderator", reason: "تغییر سطح دسترسی پس از بررسی مسئولیت انجام شد." }
+  });
+  assert.equal(response.status, 409);
+  assert.match(db.batchStatements[1].sql, /WHERE changes\(\) = 1/);
+});
+
+test("super admin role change requires CSRF and audit reason", async () => {
+  const noCsrf = await setup({ role: "super_admin" }, { csrf: false });
+  const denied = await noCsrf.handlers.admin_item_update({
+    request: noCsrf.request, params: ["admins", "admin-2", "role"],
+    body: { role: "support", reason: "سطح دسترسی متناسب با مسئولیت جدید تنظیم شد." }
+  });
+  assert.equal(denied.status, 403);
+  const { db, handlers, request } = await setup({ role: "super_admin" });
+  const invalid = await handlers.admin_item_update({
+    request, params: ["admins", "admin-2", "role"], body: { role: "support" }
+  });
+  assert.equal(invalid.status, 400);
+  assert.equal(db.batchStatements.length, 0);
 });
