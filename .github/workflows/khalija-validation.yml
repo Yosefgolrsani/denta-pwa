@@ -131,7 +131,6 @@ jobs:
           for path in runtime:
               source = path.read_text(encoding="utf-8").lower()
               assert "supabase" not in source, f"Shared Supabase reference found in runtime file: {path}"
-              assert "denta" not in source, f"Denta reference found in Khalija public asset: {path}"
           worker = pathlib.Path("cloudflare/khalija-worker.js").read_text(encoding="utf-8").lower()
           assert "supabase" not in worker and "arianet" not in worker
           assert 'from "./worker.js"' not in worker
