@@ -336,3 +336,107 @@ test("a manager cannot revoke another manager", async () => {
   assert.equal(response.status, 403);
   assert.equal(db.batches.length, 0);
 });
+
+
+class FakeInviteAcceptD1 {
+  constructor({ phone = "+989123456789", invite = { id: "invite-1", business_id: "business-1", phone: "+989123456789", role: "staff" }, changes = [1, 1, 1] } = {}) {
+    this.phone = phone;
+    this.invite = invite;
+    this.changes = changes;
+    this.batches = [];
+  }
+  prepare(sql) {
+    const db = this;
+    return {
+      sql, args: [],
+      bind(...args) { this.args = args; return this; },
+      async first() {
+        if (sql.includes("FROM kh_sessions s")) return {
+          user_id: "user-acceptor", csrf_token_hash: await sha256Hex(csrfToken),
+          phone: db.phone, phone_verified_at: "2026-12-01T00:00:00.000Z", status: "active"
+        };
+        if (sql.includes("FROM kh_business_invites WHERE token_hash")) return db.invite;
+        if (sql.includes("FROM kh_business_members WHERE business_id = ? AND user_id = ?")) return null;
+        if (sql.includes("COUNT(*) AS total FROM kh_business_members")) return { total: 2 };
+        return null;
+      }
+    };
+  }
+  async batch(statements) {
+    this.batches.push(statements.map(s => ({ sql: s.sql, args: s.args })));
+    return this.changes.map(changes => ({ meta: { changes } }));
+  }
+}
+
+function makeInviteAcceptRequest(token, { csrf = csrfToken, cookie = true } = {}) {
+  const headers = {
+    origin: "https://khalija.test",
+    "content-type": "application/json",
+    "x-khalija-csrf": csrf
+  };
+  if (cookie) headers.cookie = "__Host-khalija_session=" + sessionToken;
+  return new Request("https://khalija.test/api/khalija/member-invites/accept", {
+    method: "POST", headers, body: JSON.stringify({ token })
+  });
+}
+
+const validInviteToken = "c".repeat(64);
+
+test("invite acceptance requires a verified account with the invited phone", async () => {
+  const db = new FakeInviteAcceptD1({ phone: "+989111111111" });
+  const handlers = createKhalijaBusinessHandlers({ db, clock: fixedNow });
+  const response = await handlers.member_invite_accept({
+    request: makeInviteAcceptRequest(validInviteToken), body: { token: validInviteToken }
+  });
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).error, "invite_phone_mismatch");
+  assert.equal(db.batches.length, 0);
+});
+
+test("invite acceptance rejects missing or invalid CSRF before consuming the invite", async () => {
+  const db = new FakeInviteAcceptD1();
+  const handlers = createKhalijaBusinessHandlers({ db, clock: fixedNow });
+  const response = await handlers.member_invite_accept({
+    request: makeInviteAcceptRequest(validInviteToken, { csrf: "D".repeat(43) }),
+    body: { token: validInviteToken }
+  });
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).error, "csrf_failed");
+  assert.equal(db.batches.length, 0);
+});
+
+test("expired, revoked, or already accepted invitations cannot be redeemed", async () => {
+  const db = new FakeInviteAcceptD1({ invite: null });
+  const handlers = createKhalijaBusinessHandlers({ db, clock: fixedNow });
+  const response = await handlers.member_invite_accept({
+    request: makeInviteAcceptRequest(validInviteToken), body: { token: validInviteToken }
+  });
+  assert.equal(response.status, 404);
+  assert.equal((await response.json()).error, "invite_invalid_or_expired");
+  assert.equal(db.batches.length, 0);
+});
+
+test("invite acceptance reports a conflict if another request already consumed the token", async () => {
+  const db = new FakeInviteAcceptD1({ changes: [0, 0, 0] });
+  const handlers = createKhalijaBusinessHandlers({ db, clock: fixedNow });
+  const response = await handlers.member_invite_accept({
+    request: makeInviteAcceptRequest(validInviteToken), body: { token: validInviteToken }
+  });
+  assert.equal(response.status, 409);
+  assert.equal((await response.json()).error, "invite_accept_conflict");
+  assert.equal(db.batches.length, 1);
+});
+
+test("valid invite acceptance records membership and audit atomically", async () => {
+  const db = new FakeInviteAcceptD1();
+  const handlers = createKhalijaBusinessHandlers({ db, clock: fixedNow });
+  const response = await handlers.member_invite_accept({
+    request: makeInviteAcceptRequest(validInviteToken), body: { token: validInviteToken }
+  });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ok: true, businessId: "business-1", role: "staff" });
+  assert.equal(db.batches.length, 1);
+  assert.match(db.batches[0][0].sql, /UPDATE kh_business_invites/);
+  assert.match(db.batches[0][1].sql, /INSERT INTO kh_business_members/);
+  assert.match(db.batches[0][2].sql, /business_invite_accepted/);
+});
