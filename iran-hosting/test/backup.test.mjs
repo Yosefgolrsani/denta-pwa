@@ -150,3 +150,38 @@ test("does not follow or remove symbolic links that resemble Khalija backup name
     await rm(directory, { recursive: true, force: true });
   }
 });
+
+
+test("creates a verified timestamped backup before applying retention", async () => {
+  const { createAndRotateKhalijaBackup } = await import("../src/backup.js");
+  const directory = await mkdtemp(join(tmpdir(), "khalija-rotation-"));
+  const sourcePath = join(directory, "live-khalija.sqlite");
+  const backupDirectory = join(directory, "backups");
+  const source = new Database(sourcePath);
+  try {
+    source.exec("CREATE TABLE sample (id INTEGER PRIMARY KEY, value TEXT NOT NULL); INSERT INTO sample(value) VALUES ('current');");
+    const first = await createAndRotateKhalijaBackup(source, backupDirectory, Database, {
+      keepLast: 2, now: new Date("2026-12-10T01:02:03.000Z")
+    });
+    const second = await createAndRotateKhalijaBackup(source, backupDirectory, Database, {
+      keepLast: 2, now: new Date("2026-12-11T01:02:03.000Z")
+    });
+    const third = await createAndRotateKhalijaBackup(source, backupDirectory, Database, {
+      keepLast: 2, now: new Date("2026-12-12T01:02:03.000Z")
+    });
+
+    assert.equal(first.integrity, "ok");
+    assert.equal(second.integrity, "ok");
+    assert.equal(third.integrity, "ok");
+    assert.match(third.path, /khalija-backup-20261212T010203Z\\.sqlite$/);
+    assert.equal(third.kept.length, 2);
+    assert.equal(third.removed.length, 1);
+    await assert.rejects(() => access(first.path));
+    await access(second.path);
+    await access(third.path);
+    await access(sourcePath);
+  } finally {
+    source.close();
+    await rm(directory, { recursive: true, force: true });
+  }
+});
