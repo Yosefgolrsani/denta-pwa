@@ -24,6 +24,17 @@ label{font-size:12px;font-weight:700}.grid{display:grid;grid-template-columns:re
 <main><div id="notice" role="status">در حال بررسی نشست امن…</div>
 <section id="app">
 <div class="card"><h2 id="businessName">کسب‌وکار</h2><div id="businessMeta" class="muted"></div></div>
+<section class="card" id="teamCard" style="display:none">
+ <h2>مدیریت مدیران و کارکنان</h2>
+ <p class="muted">افزودن فقط برای حساب‌های خالی‌جایی ممکن است که قبلاً ثبت‌نام کرده و شماره موبایلشان تأیید شده باشد.</p>
+ <div id="teamMembers">در حال دریافت…</div>
+ <form id="memberForm" class="grid">
+  <div><label>شماره موبایل عضو</label><input name="phone" type="tel" inputmode="tel" placeholder="+989121234567" pattern="\\+989[0-9]{9}" maxlength="13" required></div>
+  <div><label>نقش</label><select name="role" id="memberRole"><option value="staff">کارمند</option><option value="manager">مدیر</option></select></div>
+  <div><button type="submit">افزودن عضو</button></div>
+ </form>
+ <small class="muted">فعلاً دعوت پیامکی و پذیرش دعوت فعال نیست؛ عضو باید از قبل حساب تأییدشده داشته باشد.</small>
+</section>
 <div class="grid">
 <section class="card"><h2>خدمات</h2><div id="services">در حال دریافت…</div>
 <form id="serviceForm"><label>نام خدمت</label><input name="title" required minlength="2" maxlength="100"><label>مدت (دقیقه)</label><input name="durationMinutes" type="number" min="5" max="1440" value="30" required><label>قیمت (تومان)</label><input name="priceToman" type="number" min="0"><label>توضیحات</label><textarea name="description" maxlength="500"></textarea><button>ثبت خدمت</button></form></section>
@@ -36,7 +47,7 @@ label{font-size:12px;font-weight:700}.grid{display:grid;grid-template-columns:re
 </section></main>
 <script>
 (function(){
- const $=id=>document.getElementById(id);let businessId='',csrf='',staffView=false;
+ const $=id=>document.getElementById(id);let businessId='',csrf='',staffView=false,memberRole='staff',members=[];
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function note(t,kind=''){const n=$('notice');n.textContent=t;n.className=kind}
  async function api(path,method='GET',body){
@@ -48,14 +59,27 @@ label{font-size:12px;font-weight:700}.grid{display:grid;grid-template-columns:re
  async function load(){
   const me=await api('/auth/me');if(!me.authenticated){location.replace('/khalija-manager-login.html');return}
   csrf=me.csrfToken||'';if(!me.business){location.replace('/khalija-business-register.html');return}
-  businessId=me.business.id;staffView=me.business.role==='staff';
+  businessId=me.business.id;staffView=me.business.role==='staff';memberRole=me.business.role||'manager';
   const profile=await api('/businesses/'+encodeURIComponent(businessId));
   const b=profile.business||{};$('businessName').textContent=b.title||me.business.title||'کسب‌وکار من';
   $('businessMeta').textContent=[b.province,b.city,b.status].filter(Boolean).join(' · ');
   $('app').style.display='block';
-  await Promise.all([loadServices(),loadAvailability(),loadUnits(),loadBookings(),loadLodgingBookings()]);
+  await Promise.all([loadServices(),loadAvailability(),loadUnits(),loadBookings(),loadLodgingBookings(),staffView?Promise.resolve():loadMembers()]);
   if(staffView){$('serviceForm').style.display='none';$('availabilityForm').style.display='none';$('unitForm').style.display='none'}
   note('اتصال پنل آزمایشی برقرار است. این صفحه هنوز به سایت اصلی متصل نشده است.','ok');
+ }
+ async function loadMembers(){
+  const d=await api('/businesses/'+businessId+'/members');members=d.items||[];memberRole=d.memberRole||memberRole;
+  $('teamCard').style.display='block';
+  $('memberRole').disabled=memberRole!=='owner';
+  if(memberRole!=='owner')$('memberRole').value='staff';
+  $('teamMembers').innerHTML=members.map(m=>{
+   const isSelf=m.user_id===window.__khalijaCurrentUserId;
+   const isOwner=m.role==='owner';
+   const canRevoke=!isSelf&&!isOwner&&(memberRole==='owner'||m.role==='staff');
+   const canChange=!isSelf&&!isOwner&&memberRole==='owner';
+   return '<div class="item"><b>'+esc(m.display_name||'عضو خالی‌جا')+'</b><small>'+esc(m.phone||'')+' · '+(m.role==='owner'?'مالک':m.role==='manager'?'مدیر':'کارمند')+'</small><div class="actions">'+(canChange?'<button type="button" data-member-role="'+esc(m.user_id)+'" data-role="'+(m.role==='manager'?'staff':'manager')+'">'+(m.role==='manager'?'تبدیل به کارمند':'ارتقا به مدیر')+'</button>':'')+(canRevoke?'<button type="button" data-member-revoke="'+esc(m.user_id)+'">لغو دسترسی</button>':'')+'</div></div>';
+  }).join('')||'هنوز عضوی ثبت نشده است.';
  }
  async function loadServices(){const d=await api('/businesses/'+businessId+'/services');const a=d.items||[];$('services').innerHTML=a.length?a.map(x=>'<div class="item"><b>'+esc(x.title)+'</b><small>'+esc(x.duration_minutes)+' دقیقه · '+(x.price_toman==null?'قیمت ثبت نشده':Number(x.price_toman).toLocaleString('fa-IR')+' تومان')+' · '+(x.is_active?'فعال':'غیرفعال')+'</small></div>').join(''):'هنوز خدمتی ثبت نشده است.';$('serviceSelect').innerHTML=a.filter(x=>x.is_active).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+'</option>').join('')}
  async function loadAvailability(){const d=await api('/businesses/'+businessId+'/availability');$('availability').innerHTML=(d.items||[]).map(x=>'<div class="item"><b>'+esc(x.service_title)+'</b><small>'+faDate(x.starts_at)+' تا '+faDate(x.ends_at)+' · ظرفیت '+esc(x.capacity)+' · رزرو '+esc(x.reserved_count)+' · '+esc(x.status)+'</small></div>').join('')||'ظرفیتی ثبت نشده است.'}
@@ -65,6 +89,13 @@ label{font-size:12px;font-weight:700}.grid{display:grid;grid-template-columns:re
  $('serviceForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.currentTarget);try{await api('/businesses/'+businessId+'/services','POST',{title:f.get('title'),durationMinutes:Number(f.get('durationMinutes')),priceToman:f.get('priceToman')===''?null:Number(f.get('priceToman')),description:f.get('description')});e.currentTarget.reset();await loadServices();note('خدمت ثبت شد.','ok')}catch(x){note(x.message,'error')}});
  $('availabilityForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const start=new Date(f.get('startsAt')),end=new Date(f.get('endsAt'));try{await api('/businesses/'+businessId+'/availability','POST',{serviceId:f.get('serviceId'),startsAt:start.toISOString(),endsAt:end.toISOString(),capacity:Number(f.get('capacity'))});e.currentTarget.reset();await loadAvailability();note('ظرفیت ثبت شد.','ok')}catch(x){note(x.message,'error')}});
  $('unitForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const num=k=>f.get(k)===''?null:Number(f.get(k));try{await api('/businesses/'+businessId+'/lodging-units','POST',{title:f.get('title'),unitType:f.get('unitType'),capacityGuests:num('capacityGuests'),quantity:num('quantity'),pricePerNightToman:num('pricePerNightToman'),province:f.get('province'),city:f.get('city'),address:f.get('address'),latitude:num('latitude'),longitude:num('longitude')});e.currentTarget.reset();await loadUnits();note('واحد اقامتی ثبت شد.','ok')}catch(x){note(x.message,'error')}});
+ $('memberForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const phone=String(f.get('phone')||'').replace(/[\\s()-]/g,'');try{await api('/businesses/'+businessId+'/members','POST',{phone,role:memberRole==='owner'?f.get('role'):'staff'});e.currentTarget.reset();await loadMembers();note('عضو به تیم اضافه شد.','ok')}catch(x){note(x.message,'error')}});
+ document.addEventListener('click',async e=>{
+  const revoke=e.target.closest('button[data-member-revoke]');
+  const change=e.target.closest('button[data-member-role]');
+  const target=revoke||change;
+  if(target){const reason=prompt('دلیل این تغییر را وارد کنید (حداقل ۵ نویسه):');if(!reason||reason.trim().length<5){note('برای ثبت تغییر، دلیل حداقل ۵ نویسه‌ای لازم است.','error');return}target.disabled=true;try{if(revoke)await api('/businesses/'+businessId+'/members/'+encodeURIComponent(revoke.dataset.memberRevoke),'PATCH',{action:'revoke',reason});else await api('/businesses/'+businessId+'/members/'+encodeURIComponent(change.dataset.memberRole),'PATCH',{action:'role',role:change.dataset.role,reason});await loadMembers();note('دسترسی عضو به‌روزرسانی شد.','ok')}catch(x){note(x.message,'error')}finally{target.disabled=false}return}
+ });
  document.addEventListener('click',async e=>{const b=e.target.closest('button[data-booking],button[data-unit]');if(!b)return;b.disabled=true;try{if(b.dataset.booking){await api('/bookings/'+b.dataset.booking+'/status','PATCH',{status:b.dataset.status});await Promise.all([loadBookings(),loadLodgingBookings()])}else{await api('/businesses/'+businessId+'/lodging-units/'+b.dataset.unit,'PATCH',{isActive:b.dataset.active!=='1'});await loadUnits()}note('تغییر ثبت شد.','ok')}catch(x){note(x.message,'error')}finally{b.disabled=false}});
  $('logout').addEventListener('click',async()=>{try{await api('/auth/logout','POST',{})}catch{}location.replace('/khalija-manager-login.html')});
  load().catch(e=>note('پنل هنوز آماده اتصال نیست: '+e.message,'error'));
