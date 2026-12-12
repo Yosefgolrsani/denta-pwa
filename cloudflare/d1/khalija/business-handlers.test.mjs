@@ -169,6 +169,15 @@ test("availability creation requires an active service belonging to the same bus
 
 test("availability creation rejects past times and invalid capacity", async () => {
   const db = new FakeD1();
+  const originalPrepare = db.prepare.bind(db);
+  db.prepare = sql => {
+    const stmt = originalPrepare(sql);
+    const first = stmt.first;
+    stmt.first = async () => sql.includes("FROM kh_businesses b")
+      ? { id: "business-1", owner_user_id: "user-1", status: "approved", role: null }
+      : first();
+    return stmt;
+  };
   const handlers = createKhalijaBusinessHandlers({ db, clock: fixedNow });
   const response = await handlers.business_collection_create({
     request: makeRequest({}),
