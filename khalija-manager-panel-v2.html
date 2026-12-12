@@ -20,7 +20,7 @@ label{font-size:12px;font-weight:700}.grid{display:grid;grid-template-columns:re
 #app{display:none}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.muted{font-size:12px}
 </style></head>
 <body>
-<header><div><h1>خالی‌جا · پنل مدیر کسب‌وکار</h1><small>نسخه آزمایشی متصل به API مستقل خالی‌جا</small></div><button id="logout" type="button">خروج امن</button></header>
+<header><div><h1>خالی‌جا · پنل مدیر کسب‌وکار</h1><small>نسخه آزمایشی؛ اتصال عملیاتی هنوز تأیید نشده</small></div><button id="logout" type="button">خروج امن</button></header>
 <main><div id="notice" role="status">در حال بررسی نشست امن…</div>
 <section id="app">
 <div class="card"><h2 id="businessName">کسب‌وکار</h2><div id="businessMeta" class="muted"></div></div>
@@ -66,7 +66,7 @@ label{font-size:12px;font-weight:700}.grid{display:grid;grid-template-columns:re
   $('app').style.display='block';
   await Promise.all([loadServices(),loadAvailability(),loadUnits(),loadBookings(),loadLodgingBookings(),staffView?Promise.resolve():loadMembers()]);
   if(staffView){$('serviceForm').style.display='none';$('availabilityForm').style.display='none';$('unitForm').style.display='none'}
-  note('اتصال پنل آزمایشی برقرار است. این صفحه هنوز به سایت اصلی متصل نشده است.','ok');
+  note('پنل آزمایشی باز شد؛ اتصال دیتابیس عملیاتی مستقل خالی‌جا هنوز راه‌اندازی و آزمایش نشده است.','ok');
  }
  async function loadMembers(){
   const d=await api('/businesses/'+encodeURIComponent(businessId)+'/members');members=d.items||[];memberRole=d.memberRole||memberRole;
