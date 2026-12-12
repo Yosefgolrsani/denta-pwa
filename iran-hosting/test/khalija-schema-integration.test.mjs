@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import Database from "better-sqlite3";
@@ -57,6 +59,50 @@ test("actual service-capacity trigger rejects the second booking for the last pl
     await assert.rejects(() => insert("booking-2").run(), /SERVICE_CAPACITY_UNAVAILABLE/);
     assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM kh_service_bookings").first()).n, 1);
   } finally { raw.close(); }
+});
+
+test("two independent SQLite connections cannot reserve the same final service place", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "khalija-race-"));
+  const file = join(directory, "khalija-test.sqlite");
+  const firstRaw = new Database(file);
+  const secondRaw = new Database(file);
+  firstRaw.pragma("busy_timeout = 5000");
+  secondRaw.pragma("busy_timeout = 5000");
+  firstRaw.exec(schema);
+  const firstDb = createD1SqliteAdapter(firstRaw);
+  const secondDb = createD1SqliteAdapter(secondRaw);
+  try {
+    firstRaw.prepare("INSERT INTO kh_users (id, display_name) VALUES (?, ?)").run("owner-1", "مالک آزمایشی");
+    firstRaw.prepare(
+      "INSERT INTO kh_businesses (id, owner_user_id, category_id, title, status) VALUES (?, ?, ?, ?, 'approved')"
+    ).run("business-1", "owner-1", "cat-beauty", "کسب‌وکار آزمایشی");
+    firstRaw.prepare(
+      "INSERT INTO kh_services (id, business_id, title, duration_minutes) VALUES (?, ?, ?, ?)"
+    ).run("service-1", "business-1", "خدمت آزمایشی", 30);
+    firstRaw.prepare(
+      "INSERT INTO kh_availability (id, business_id, service_id, starts_at, ends_at, capacity, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)"
+    ).run("slot-1", "business-1", "service-1", "2099-01-01T10:00:00.000Z",
+      "2099-01-01T10:30:00.000Z", 1, "owner-1");
+
+    const insert = (db, id) => db.prepare(
+      "INSERT INTO kh_service_bookings " +
+      "(id, booking_code, availability_id, business_id, customer_name, customer_phone, quantity) " +
+      "VALUES (?, ?, 'slot-1', 'business-1', ?, ?, 1)"
+    ).bind(id, "RACE-" + id, "مشتری آزمایشی", "09120000000").run();
+
+    const results = await Promise.allSettled([
+      insert(firstDb, "race-booking-a"),
+      insert(secondDb, "race-booking-b")
+    ]);
+    assert.equal(results.filter(result => result.status === "fulfilled").length, 1);
+    assert.equal(results.filter(result => result.status === "rejected").length, 1);
+    assert.equal(firstRaw.prepare("SELECT COUNT(*) AS n FROM kh_service_bookings").get().n, 1);
+    assert.equal(firstRaw.prepare("SELECT reserved_count FROM kh_availability WHERE id = 'slot-1'").get().reserved_count, 1);
+  } finally {
+    firstRaw.close();
+    secondRaw.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
 
 test("actual service cancellation restores capacity once", async () => {
