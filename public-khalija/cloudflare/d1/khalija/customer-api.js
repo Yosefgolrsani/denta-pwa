@@ -1,23 +1,22 @@
-// KHALIJA ONLY: guarded browser client for the dedicated Khalija API.
-// The origin is deliberately unconfigured until the independent Worker is deployed.
+// KHALIJA ONLY: same-origin browser client for the isolated Khalija Worker.
 export function resolveKhalijaApiOrigin(configuredOrigin, pageOrigin) {
-  if (typeof configuredOrigin !== "string" || !configuredOrigin.trim()) {
-    throw new Error("Khalija API origin is not configured.");
-  }
-  let api;
   let page;
+  let configured;
   try {
-    api = new URL(configuredOrigin);
     page = new URL(pageOrigin);
+    configured = configuredOrigin && String(configuredOrigin).trim()
+      ? new URL(configuredOrigin, page.origin)
+      : page;
   } catch {
     throw new Error("Khalija API origin is invalid.");
   }
-  if (api.protocol !== "https:" || api.username || api.password ||
-      api.pathname !== "/" || api.search || api.hash ||
-      api.origin === page.origin) {
-    throw new Error("Khalija API must use a separate HTTPS origin.");
+  if (page.protocol !== "https:" || configured.protocol !== "https:" ||
+      page.username || page.password || configured.username || configured.password ||
+      configured.pathname !== "/" || configured.search || configured.hash ||
+      configured.origin !== page.origin) {
+    throw new Error("Khalija API must use the same HTTPS origin as the page.");
   }
-  return api.origin;
+  return page.origin;
 }
 
 export function buildKhalijaApiUrl(origin, path, params = {}, pageOrigin) {
@@ -41,7 +40,7 @@ export async function khalijaGetJson(fetchImpl, origin, path, params = {}, pageO
     method: "GET",
     headers: { accept: "application/json" },
     cache: "no-store",
-    credentials: "omit",
+    credentials: "same-origin",
     redirect: "error"
   });
   const type = (response.headers.get("content-type") || "").toLowerCase();
