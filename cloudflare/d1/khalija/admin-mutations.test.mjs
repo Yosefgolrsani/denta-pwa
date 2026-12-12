@@ -276,3 +276,21 @@ test("super admin role change requires CSRF and audit reason", async () => {
   assert.equal(invalid.status, 400);
   assert.equal(db.batchStatements.length, 0);
 });
+
+
+test("one of two active super admins can be downgraded while the last-admin guard remains in SQL", async () => {
+  const { db, handlers, request } = await setup({
+    role: "super_admin",
+    targetAdmin: { user_id: "admin-2", role: "super_admin", is_active: 1, user_status: "active" },
+    updateChanges: 1
+  });
+  const response = await handlers.admin_item_update({
+    request, params: ["admins", "admin-2", "role"],
+    body: { role: "moderator", reason: "تقسیم مسئولیت مدیران پس از تأیید مدیر ارشد انجام شد." }
+  });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).role, "moderator");
+  assert.equal(db.batchStatements.length, 2);
+  assert.match(db.batchStatements[0].sql, /COUNT\\(\\*\\).*role = 'super_admin'.*is_active = 1/s);
+  assert.match(db.batchStatements[1].sql, /WHERE changes\\(\\) = 1/);
+});
