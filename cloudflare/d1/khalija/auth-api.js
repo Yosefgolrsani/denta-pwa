@@ -2,6 +2,7 @@
 // This module is testable but intentionally not imported by worker.js.
 import { createKhalijaApi } from "./api.js";
 import { createKhalijaAuthHandlers } from "./auth-handlers.js";
+import { createKhalijaBusinessHandlers } from "./business-handlers.js";
 
 export function createKhalijaAuthApi({
   db = null,
@@ -10,6 +11,9 @@ export function createKhalijaAuthApi({
   cryptoImpl = globalThis.crypto,
   clock = () => new Date()
 } = {}) {
-  const handlers = createKhalijaAuthHandlers({ db, sendOtp, env, cryptoImpl, clock });
+  const handlers = {
+    ...createKhalijaAuthHandlers({ db, sendOtp, env, cryptoImpl, clock }),
+    ...createKhalijaBusinessHandlers({ db, cryptoImpl, clock })
+  };
   return createKhalijaApi({ db, handlers });
 }
