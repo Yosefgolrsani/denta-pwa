@@ -28,6 +28,14 @@ Status: planning branch only. No provider has been selected, no hosting account 
 - Tests were added for repeatable schema migration, checksum drift rejection, migration rollback, safe migration names, backup creation, restore readability, and refusing to target the live database file.
 - These are local library utilities only. They are not wired to an HTTP server, scheduler, real database, host, or production service. The new tests still require a successful CI run before being considered validated.
 
+## Isolated Node.js host prototype (feature branch only)
+
+- `iran-hosting/src/server.js` serves only the Khalija public asset directory and forwards only `/api/khalija/*` to an explicitly injected API handler.
+- It enforces the 16 KiB request-body ceiling, method allowlists, basic browser security headers, no directory listings, and path traversal checks.
+- `iran-hosting/src/start.js` is an opt-in bootstrap. It requires an explicit dedicated database path and `KHALIJA_ALLOW_MIGRATIONS=1`; it binds to loopback by default and does not configure a public listener, reverse proxy, TLS, SMS, or Denta credentials.
+- Four HTTP-host tests cover static homepage serving, Khalija-only API forwarding, disallowed static methods, and missing files.
+- CI runs #723 and #724 passed. This validates the prototype in GitHub's test environment only; it is not deployed and does not prove suitability for a public production server.
+
 ## Proposed low-cost technical direction (remaining work)
 
 1. Retain the current Cloudflare/D1 branch unchanged as a reference and rollback point.
