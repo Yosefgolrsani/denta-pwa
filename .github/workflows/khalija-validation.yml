@@ -180,7 +180,7 @@ jobs:
           db.execute("""INSERT INTO kh_business_invites
             (id, business_id, phone, role, token_hash, invited_by, expires_at)
             VALUES ('inv3', 'b1', '+989120000004', 'staff', 'hash-three', 'u1', '2999-01-01T00:00:00Z')""")
-          assert db.execute("SELECT COUNT(*) FROM kh_business_invites WHERE accepted_at IS NULL AND revoked_at IS NULL").fetchone()[0] == 2
+          assert db.execute("SELECT COUNT(*) FROM kh_business_invites WHERE accepted_at IS NULL AND revoked_at IS NULL").fetchone()[0] == 1
           print("D1 SQLite schema, booking capacity, lodging overlap, and invitation uniqueness tests OK")
           PY
 
