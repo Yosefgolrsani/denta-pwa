@@ -57,7 +57,7 @@ test("handlers receive only the explicitly injected database", async () => {
   let received;
   const custom = createKhalijaApi({
     db: { label: "khalija-db-only" },
-    handlers: { "GET " + /^\\/api\\/khalija\\/categories$/.source: ({ db }) => {
+    handlers: { "GET /api/khalija/categories": ({ db }) => {
       received = db;
       return { ok: true };
     } }
