@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { createD1SqliteAdapter } from "../src/d1-sqlite-adapter.js";
 import { createKhalijaAuthApi } from "../../cloudflare/d1/khalija/auth-api.js";
-import { createSessionMaterial, createSessionCookie, sha256Hex } from "../../cloudflare/d1/khalija/auth-crypto.js";
+import { createSessionMaterial, createSessionCookie } from "../../cloudflare/d1/khalija/auth-crypto.js";
 
 async function fixture() {
   const raw = new Database(":memory:");
@@ -30,7 +30,7 @@ async function fixture() {
   }
 
   raw.prepare("INSERT INTO kh_users (id, display_name) VALUES ('owner', 'owner')").run();
-  raw.prepare("INSERT INTO kh_businesses (id, owner_user_id, category_id, title, status) VALUES ('business-1', 'owner', 'cat-beauty', 'کسب‌وکار آزمایشی', 'pending')");
+  raw.prepare("INSERT INTO kh_businesses (id, owner_user_id, category_id, title, status) VALUES ('business-1', 'owner', 'cat-beauty', 'کسب‌وکار آزمایشی', 'pending')").run();
   const api = createKhalijaAuthApi({ db, clock, cryptoImpl });
   return { raw, api, addUser };
 }
@@ -102,6 +102,11 @@ test("admin role escalation and self-demotion are limited to super admins and ca
     assert.equal((await f.api(request(path, { cookie: moderator.cookie, csrf: moderator.csrf, method: "PATCH", body: promote }))).status, 403);
     const promoted = await f.api(request(path, { cookie: superAdmin.cookie, csrf: superAdmin.csrf, method: "PATCH", body: promote }));
     assert.equal(promoted.status, 200);
+    const restoreModerator = await f.api(request(path, {
+      cookie: superAdmin.cookie, csrf: superAdmin.csrf, method: "PATCH",
+      body: { role: "moderator", reason: "بازگردانی سطح دسترسی آزمایشی" }
+    }));
+    assert.equal(restoreModerator.status, 200);
     const lastRoot = await f.api(request("/api/khalija/admin/admins/root/role", {
       cookie: superAdmin.cookie, csrf: superAdmin.csrf, method: "PATCH",
       body: { role: "moderator", reason: "آزمایش جلوگیری از حذف مدیر ارشد" }
