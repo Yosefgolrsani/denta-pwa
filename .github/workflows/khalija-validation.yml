@@ -30,11 +30,11 @@ jobs:
           assert pages, "No Khalija public HTML pages found"
           for page in pages:
               source = page.read_text(encoding="utf-8")
-              for index, match in enumerate(re.finditer(r"<script\\b([^>]*)>([\\s\\S]*?)</script>", source, re.I), 1):
+              for index, match in enumerate(re.finditer(r"<script\b([^>]*)>([\s\S]*?)</script>", source, re.I), 1):
                   attrs, code = match.group(1), match.group(2).strip()
                   if not code:
                       continue
-                  suffix = ".mjs" if re.search(r"""type\\s*=\\s*["']module["']""", attrs, re.I) else ".js"
+                  suffix = ".mjs" if re.search(r"""type\s*=\s*["']module["']""", attrs, re.I) else ".js"
                   with tempfile.NamedTemporaryFile("w", suffix=suffix, encoding="utf-8") as tmp:
                       tmp.write(code)
                       tmp.flush()
