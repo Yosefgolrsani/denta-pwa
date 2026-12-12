@@ -46,6 +46,17 @@ test("isolated Worker permits GET only from the explicitly configured Khalija cu
   assert.equal((await denied.json()).error, "origin_not_allowed");
 });
 
+test("isolated Worker blocks cross-origin booking writes even from the allowlisted customer origin", async () => {
+  const origin = "https://khalija-preview.example";
+  const response = await worker.fetch(new Request("https://khalija-api.test/api/khalija/bookings/service", {
+    method: "POST",
+    headers: { origin, "content-type": "application/json" },
+    body: JSON.stringify({ availabilityId: "slot" })
+  }), { KHALIJA_CUSTOMER_ORIGINS: origin });
+  assert.equal(response.status, 405);
+  assert.equal((await response.json()).error, "cross_origin_method_not_allowed");
+});
+
 test("isolated Worker answers allowed public GET preflight without enabling writes", async () => {
   const origin = "https://khalija-preview.example";
   const response = await worker.fetch(new Request("https://khalija-api.test/api/khalija/categories", {
