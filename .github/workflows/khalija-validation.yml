@@ -58,6 +58,24 @@ jobs:
           node --check sw.js
           node --check khalija-sw.js
           node --input-type=module --check < worker.js
+
+      - name: Check isolated Khalija Worker entrypoint and configuration
+        run: |
+          node --input-type=module --check < cloudflare/khalija-worker.js
+          python - <<'PY'
+          import json, pathlib
+          config = json.loads(pathlib.Path("wrangler.khalija.jsonc").read_text(encoding="utf-8"))
+          worker = pathlib.Path("cloudflare/khalija-worker.js").read_text(encoding="utf-8")
+          assert config["main"] == "./cloudflare/khalija-worker.js"
+          assert config["name"] == "khalija-api-isolated"
+          assert config["d1_databases"][0]["binding"] == "KHALIJA_DB"
+          assert config["d1_databases"][0]["database_id"].startswith("REPLACE_ONLY_AFTER_APPROVED")
+          assert 'env.KHALIJA_DB' in worker
+          assert 'from "./d1/khalija/auth-api.js"' in worker
+          assert 'from "./worker.js"' not in worker
+          assert "SUPABASE_URL" not in worker and "ARIANET_API_TOKEN" not in worker
+          print("Independent Khalija Worker isolation checks OK (template only; no D1 ID)")
+          PY
       - name: Test isolated Khalija API and authentication
         run: node --test cloudflare/d1/khalija/*.test.mjs
       - name: Validate manifest and mascot SVG
