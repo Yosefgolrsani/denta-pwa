@@ -92,3 +92,27 @@ test("handlers receive only the explicitly injected database", async () => {
   assert.equal(response.status, 200);
   assert.deepEqual(received, { label: "khalija-db-only" });
 });
+
+
+test("admin item mutations dispatch to the shared admin handler", async () => {
+  let received;
+  const custom = createKhalijaApi({
+    handlers: {
+      admin_item_update: ({ params, body }) => {
+        received = { params, body };
+        return { ok: true };
+      }
+    }
+  });
+  const response = await custom(request(
+    "/api/khalija/admin/businesses/biz_123/review",
+    "PATCH",
+    { "content-type": "application/json" },
+    JSON.stringify({ status: "approved", reason: "Reviewed by platform staff" })
+  ));
+  assert.equal(response.status, 200);
+  assert.deepEqual(received, {
+    params: ["businesses", "biz_123", "review"],
+    body: { status: "approved", reason: "Reviewed by platform staff" }
+  });
+});
