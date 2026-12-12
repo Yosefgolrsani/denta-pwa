@@ -24,9 +24,9 @@ Status: planning branch only. No provider has been selected, no hosting account 
 
 - `iran-hosting/src/d1-sqlite-adapter.js` provides the tested D1-style SQLite statement surface (`prepare`, `bind`, `first`, `all`, `run`, `batch`).
 - `iran-hosting/src/migration-runner.js` applies numbered SQL migrations in transactions, stores SHA-256 checksums, skips unchanged migrations, and rejects edits to already-applied migrations.
-- `iran-hosting/src/backup.js` creates a SQLite online backup and verifies the backup with `PRAGMA integrity_check` before reporting success.
-- Tests were added for repeatable schema migration, checksum drift rejection, migration rollback, safe migration names, backup creation, restore readability, and refusing to target the live database file.
-- These are local library utilities only. They are not wired to an HTTP server, scheduler, real database, host, or production service. The new tests still require a successful CI run before being considered validated.
+- `iran-hosting/src/backup.js` creates a SQLite online backup and verifies it with `PRAGMA integrity_check`. It also provides a conservative retention helper that considers only regular files matching the generated Khalija backup filename format, keeps the newest configured number, and leaves unrelated files, symlinks, and protected paths untouched.
+- Tests cover backup creation, restore readability, refusal to target the live database file, retention ordering, unrelated-file preservation, protected-path rejection, and symlink handling.
+- These are local library utilities only. They are not wired to an HTTP server, scheduler, real database, host, or production service. Retention runs only when explicitly called; no automatic backup schedule or deletion policy is active.
 
 ## Isolated Node.js host prototype (feature branch only)
 
