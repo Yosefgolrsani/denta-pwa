@@ -227,9 +227,21 @@ export function createKhalijaAuthHandlers({
     await db.prepare(
       "UPDATE kh_sessions SET csrf_token_hash = ?, last_seen_at = ? WHERE id = ? AND revoked_at IS NULL"
     ).bind(csrfMaterial.csrfTokenHash, clock().toISOString(), session.id).run();
+    const business = await db.prepare(
+      "SELECT b.id, b.title, b.status, m.role " +
+      "FROM kh_businesses b LEFT JOIN kh_business_members m " +
+      "ON m.business_id = b.id AND m.user_id = ? " +
+      "WHERE b.owner_user_id = ? OR m.user_id = ? ORDER BY b.created_at LIMIT 1"
+    ).bind(session.user_id, session.user_id, session.user_id).first();
     return json({
       authenticated: true,
       user: { id: session.user_id, phone: session.phone, displayName: session.display_name || "" },
+      business: business ? {
+        id: business.id,
+        title: business.title,
+        status: business.status,
+        role: business.role || "owner"
+      } : null,
       csrfToken: csrfMaterial.csrfToken
     });
   }
