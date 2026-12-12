@@ -181,6 +181,25 @@ export function createKhalijaBookingHandlers({ db, cryptoImpl = globalThis.crypt
     return json({ items: result.results || [], staffView: isStaff });
   }
 
+  async function getBusinessLodgingBookings({ request, params }) {
+    if (!ready()) return json({ error: "booking_unavailable" }, 503);
+    const [businessId] = params;
+    const auth = await managerFor(request, businessId, false, true);
+    if (auth.error) return auth.error;
+    const isStaff = auth.member.owner_user_id !== auth.session.user_id && auth.member.role === "staff";
+    const result = isStaff
+      ? await db.prepare(
+          "SELECT id, status, check_in, check_out, guests, units_count, created_at " +
+          "FROM kh_lodging_bookings WHERE business_id = ? ORDER BY created_at DESC LIMIT 100"
+        ).bind(businessId).all()
+      : await db.prepare(
+          "SELECT id, booking_code, status, customer_name, customer_phone, check_in, check_out, " +
+          "guests, units_count, customer_note, hold_expires_at, created_at " +
+          "FROM kh_lodging_bookings WHERE business_id = ? ORDER BY created_at DESC LIMIT 100"
+        ).bind(businessId).all();
+    return json({ items: result.results || [], staffView: isStaff });
+  }
+
   async function updateBookingStatus({ request, body, params }) {
     if (!ready()) return json({ error: "booking_unavailable" }, 503);
     const [bookingId] = params;
@@ -188,32 +207,52 @@ export function createKhalijaBookingHandlers({ db, cryptoImpl = globalThis.crypt
     if (!["confirmed", "cancelled", "rejected", "completed"].includes(status)) {
       return json({ error: "invalid_booking_status" }, 400);
     }
-    const booking = await db.prepare(
+    const service = await db.prepare(
       "SELECT id, business_id, status FROM kh_service_bookings WHERE id = ? LIMIT 1"
     ).bind(bookingId).first();
-    if (!booking) return json({ error: "booking_not_found" }, 404);
-    const auth = await managerFor(request, booking.business_id, true, false);
-    if (auth.error) return auth.error;
-    if (booking.status !== "pending" && !(booking.status === "confirmed" && status === "cancelled")) {
-      return json({ error: "booking_status_conflict" }, 409);
-    }
-    try {
+    if (service) {
+      const auth = await managerFor(request, service.business_id, true, false);
+      if (auth.error) return auth.error;
+      if (service.status !== "pending" && !(service.status === "confirmed" && status === "cancelled")) {
+        return json({ error: "booking_status_conflict" }, 409);
+      }
       const updated = await db.prepare(
         "UPDATE kh_service_bookings SET status = ?, updated_at = ? " +
         "WHERE id = ? AND business_id = ? AND status = ?"
-      ).bind(status, clock().toISOString(), bookingId, booking.business_id, booking.status).run();
+      ).bind(status, clock().toISOString(), bookingId, service.business_id, service.status).run();
       if ((updated?.meta?.changes ?? updated?.changes ?? 0) !== 1) return json({ error: "booking_status_conflict" }, 409);
-    } catch {
+      return json({ ok: true, bookingType: "service", status });
+    }
+
+    const lodging = await db.prepare(
+      "SELECT id, business_id, status, hold_expires_at FROM kh_lodging_bookings WHERE id = ? LIMIT 1"
+    ).bind(bookingId).first();
+    if (!lodging) return json({ error: "booking_not_found" }, 404);
+    const auth = await managerFor(request, lodging.business_id, true, false);
+    if (auth.error) return auth.error;
+    if (lodging.status !== "pending" && !(lodging.status === "confirmed" && status === "cancelled")) {
       return json({ error: "booking_status_conflict" }, 409);
     }
-    return json({ ok: true, status });
+    if (status === "confirmed" && (!lodging.hold_expires_at || lodging.hold_expires_at <= clock().toISOString())) {
+      return json({ error: "lodging_hold_expired" }, 409);
+    }
+    try {
+      const updated = await db.prepare(
+        "UPDATE kh_lodging_bookings SET status = ?, updated_at = ? " +
+        "WHERE id = ? AND business_id = ? AND status = ?"
+      ).bind(status, clock().toISOString(), bookingId, lodging.business_id, lodging.status).run();
+      if ((updated?.meta?.changes ?? updated?.changes ?? 0) !== 1) return json({ error: "booking_status_conflict" }, 409);
+    } catch {
+      return json({ error: "lodging_capacity_unavailable" }, 409);
+    }
+    return json({ ok: true, bookingType: "lodging", status });
   }
 
   return {
     service_booking_create: createServiceBooking,
     lodging_booking_create: createLodgingBooking,
-    business_collection_get: async context => context.params[1] === "bookings"
-      ? getBusinessBookings(context) : json({ error: "collection_not_supported_yet" }, 501),
+    business_collection_get_bookings: getBusinessBookings,
+    business_collection_get_lodging-bookings: getBusinessLodgingBookings,
     booking_status_update: updateBookingStatus
   };
 }
