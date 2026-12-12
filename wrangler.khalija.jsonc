@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "khalija-api-isolated",
+  "main": "./cloudflare/khalija-worker.js",
+  "compatibility_date": "2026-12-12",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "KHALIJA_DB",
+      "database_name": "khalija-independent",
+      "database_id": "REPLACE_ONLY_AFTER_APPROVED_DEDICATED_D1_CREATION",
+      "migrations_dir": "./cloudflare/d1/khalija"
+    }
+  ]
+}
