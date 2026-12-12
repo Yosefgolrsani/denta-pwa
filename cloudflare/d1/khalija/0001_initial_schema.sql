@@ -258,6 +258,16 @@ BEGIN
   WHERE id = NEW.availability_id;
 END;
 
+-- A booking is tied to the slot/business it was created for. Moving it to another
+-- slot would make the capacity counter ambiguous; cancel and create a new booking instead.
+CREATE TRIGGER IF NOT EXISTS kh_service_booking_identity_immutable
+BEFORE UPDATE OF availability_id, business_id ON kh_service_bookings
+WHEN NEW.availability_id <> OLD.availability_id
+  OR NEW.business_id <> OLD.business_id
+BEGIN
+  SELECT RAISE(ABORT, 'SERVICE_BOOKING_IDENTITY_IMMUTABLE');
+END;
+
 CREATE TRIGGER IF NOT EXISTS kh_service_booking_capacity_before_update
 BEFORE UPDATE OF status, quantity ON kh_service_bookings
 WHEN NEW.status IN ('pending','confirmed')
