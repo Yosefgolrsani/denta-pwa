@@ -7,6 +7,9 @@
   "observability": {
     "enabled": true
   },
+  "vars": {
+    "KHALIJA_CUSTOMER_ORIGINS": "https://khalija-complete-admin-and-platform-denta-pwa.yosefgolrsani.workers.dev"
+  },
   "d1_databases": [
     {
       "binding": "KHALIJA_DB",
