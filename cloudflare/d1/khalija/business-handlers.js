@@ -146,6 +146,7 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
       const reason = cleanText(body?.reason, 300);
       try {
         await db.batch([
+          db.prepare("UPDATE kh_business_invites SET revoked_at = ? WHERE business_id = ? AND phone = ? AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at <= ?").bind(clock().toISOString(), businessId, phone, clock().toISOString()),
           db.prepare("INSERT INTO kh_business_invites (id, business_id, phone, role, token_hash, invited_by, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(inviteId, businessId, phone, role, tokenHash, auth.session.user_id, expiresAt),
           db.prepare("INSERT INTO kh_admin_audit_logs (id, actor_user_id, action, target_type, target_id, reason, metadata_json) VALUES (?, ?, 'business_member_invited', 'business_invite', ?, ?, ?)").bind(cryptoImpl.randomUUID(), auth.session.user_id, inviteId, reason.length >= 5 ? reason : "دعوت عضو کسب‌وکار", JSON.stringify({ businessId, role }))
         ]);
