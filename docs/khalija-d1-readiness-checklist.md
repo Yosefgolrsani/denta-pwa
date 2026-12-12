@@ -22,16 +22,19 @@ Status: STAGE A COMPLETE. The owner approved and created an empty dedicated Clou
 - Schema file: `cloudflare/d1/khalija/0001_initial_schema.sql`; it is SQLite/D1, not PostgreSQL.
 - Worker serves only `/api/khalija/*`; it has no fallback to Denta Worker, Supabase, or Denta/Arianet credentials.
 - The isolated Worker has not been deployed. A successful `SELECT 1` would prove connectivity only, not that the schema, OTP, booking, or admin flows are ready.
+- Public discovery handlers for active categories, approved-business service slots, and lodging availability are now wired into the isolated API. Report submission is wired for authenticated users with CSRF validation; anonymous complaints are not supported yet and need a deliberate privacy/abuse design before launch.
+- CI run #544 passed after adding the discovery/report handlers and tests. CI also runs SQLite simulations; this is not a live Cloudflare D1 test.
 - OTP delivery is intentionally not connected. The Worker currently passes no `sendOtp` adapter; OTP request must remain unavailable until a separate Khalija-only SMS provider and secret are approved and tested.
 - The first-super-admin runbook is a separate, one-time controlled operation and must not be run as part of database creation.
 
 ## Remaining gates before applying the schema
 
-1. Review the complete migration `cloudflare/d1/khalija/0001_initial_schema.sql` before execution.
-2. Confirm the intended data-location and legal/privacy implications. Cloudflare currently shows Eastern North America and no jurisdiction restriction. Do not store real Iranian customer data until this is reviewed.
-3. Apply only the D1/SQLite migration to the verified `khalija-db`; never run it against Supabase/PostgreSQL.
-4. Verify the expected tables, indexes, triggers, and nine seed categories using read-only queries.
-5. Confirm the database contains no real customer or business records yet.
+1. Finish the end-to-end UI/API contract review for public search, map pins, lodging filters, and authenticated complaint submission; decide whether anonymous complaint intake is required.
+2. Review the complete migration `cloudflare/d1/khalija/0001_initial_schema.sql` before execution.
+3. Confirm the intended data-location and legal/privacy implications. Cloudflare currently shows Eastern North America and no jurisdiction restriction. Do not store real Iranian customer data until this is reviewed.
+4. Apply only the D1/SQLite migration to the verified `khalija-db`; never run it against Supabase/PostgreSQL.
+5. Verify the expected tables, indexes, triggers, and nine seed categories using read-only queries.
+6. Confirm the database contains no real customer or business records yet.
 
 ## Staged activation sequence — each later stage requires its own approval
 
