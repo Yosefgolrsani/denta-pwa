@@ -74,3 +74,32 @@ export async function pruneKhalijaBackups(directory, { keepLast = 7, protectedPa
     removed,
   };
 }
+
+
+/**
+ * Explicit one-shot backup operation: create and verify first, then prune old
+ * generated backups. This function does not schedule itself.
+ */
+export async function createAndRotateKhalijaBackup(database, backupDirectory, DatabaseConstructor, {
+  keepLast = 7,
+  now = new Date(),
+} = {}) {
+  if (!database || typeof database.name !== "string" || database.name === ":memory:") {
+    throw new TypeError("A persistent Khalija database file is required.");
+  }
+  if (!(now instanceof Date) || !Number.isFinite(now.getTime())) {
+    throw new TypeError("now must be a valid Date.");
+  }
+  if (!Number.isSafeInteger(keepLast) || keepLast < 1) {
+    throw new RangeError("keepLast must be a positive safe integer.");
+  }
+
+  const stamp = now.toISOString().replace(/[-:]/g, "").replace(/\\.\\d{3}Z$/, "Z");
+  const destination = join(resolve(backupDirectory), `khalija-backup-${stamp}.sqlite`);
+  const backup = await createVerifiedBackup(database, destination, DatabaseConstructor);
+  const retention = await pruneKhalijaBackups(backupDirectory, {
+    keepLast,
+    protectedPaths: [database.name],
+  });
+  return { ...backup, kept: retention.kept, removed: retention.removed };
+}
