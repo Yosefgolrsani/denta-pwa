@@ -22,7 +22,7 @@ const ROUTES = [
   { id: "business_create", method: "POST", pattern: /^\/api\/khalija\/businesses$/ },
   { id: "business_get", method: "GET", pattern: /^\/api\/khalija\/businesses\/([A-Za-z0-9_-]+)$/ },
   { id: "business_update", method: "PATCH", pattern: /^\/api\/khalija\/businesses\/([A-Za-z0-9_-]+)$/ },
-  { id: "business_collection_get", method: "GET", pattern: /^\/api\/khalija\/businesses\/([A-Za-z0-9_-]+)\/(services|availability|lodging-units|bookings|members)$/ },
+  { id: "business_collection_get", method: "GET", pattern: /^\/api\/khalija\/businesses\/([A-Za-z0-9_-]+)\/(services|availability|lodging-units|bookings|lodging-bookings|members)$/ },
   { id: "business_collection_create", method: "POST", pattern: /^\/api\/khalija\/businesses\/([A-Za-z0-9_-]+)\/(services|availability|lodging-units|members)$/ },
   { id: "business_item_update", method: "PATCH", pattern: /^\/api\/khalija\/businesses\/([A-Za-z0-9_-]+)\/(services|availability|lodging-units|members)\/([A-Za-z0-9_-]+)$/ },
   { id: "business_location_update", method: "PATCH", pattern: /^\/api\/khalija\/businesses\/([A-Za-z0-9_-]+)\/location$/ },
@@ -118,7 +118,7 @@ export function createKhalijaApi({ db = null, handlers = {}, maxBodyBytes = MAX_
     }
 
     const params = match.slice(1);
-    const handler = handlers[method + " " + path] || handlers[route.id];
+    const handler = handlers[method + " " + path] || handlers[route.id + (params[1] ? "_" + params[1] : "")] || handlers[route.id];
     if (!handler) {
       if (path === "/api/khalija/health" && method === "GET") {
         return json({ ok: true, service: "khalija-api", state: "skeleton_only" });
