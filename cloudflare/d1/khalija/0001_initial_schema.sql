@@ -204,6 +204,16 @@ CREATE INDEX IF NOT EXISTS kh_lodging_bookings_dates_idx ON kh_lodging_bookings(
 CREATE INDEX IF NOT EXISTS kh_lodging_bookings_customer_idx ON kh_lodging_bookings(customer_user_id, created_at);
 CREATE INDEX IF NOT EXISTS kh_lodging_bookings_business_idx ON kh_lodging_bookings(business_id, status, created_at);
 
+-- Privacy-preserving public booking throttles. Only one-way hashes are stored.
+CREATE TABLE IF NOT EXISTS kh_public_booking_attempts (
+  id TEXT PRIMARY KEY,
+  ip_hash TEXT NOT NULL,
+  phone_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS kh_public_booking_attempts_ip_idx ON kh_public_booking_attempts(ip_hash, created_at);
+CREATE INDEX IF NOT EXISTS kh_public_booking_attempts_phone_idx ON kh_public_booking_attempts(phone_hash, created_at);
+
 CREATE TABLE IF NOT EXISTS kh_reports (
   id TEXT PRIMARY KEY,
   reporter_user_id TEXT REFERENCES kh_users(id),
