@@ -24,7 +24,10 @@ test("manager service and availability routes dispatch to their dedicated handle
     ["POST", "/api/khalija/businesses/biz_123/services", "business_collection_create", ["biz_123", "services"]],
     ["POST", "/api/khalija/businesses/biz_123/availability", "business_collection_create", ["biz_123", "availability"]],
     ["PATCH", "/api/khalija/businesses/biz_123/services/svc_456", "business_item_update", ["biz_123", "services", "svc_456"]],
-    ["PATCH", "/api/khalija/businesses/biz_123/availability/slot_789", "business_item_update", ["biz_123", "availability", "slot_789"]]
+    ["PATCH", "/api/khalija/businesses/biz_123/availability/slot_789", "business_item_update", ["biz_123", "availability", "slot_789"]],
+    ["GET", "/api/khalija/businesses/biz_123/members", "business_collection_get", ["biz_123", "members"]],
+    ["POST", "/api/khalija/businesses/biz_123/members", "business_collection_create", ["biz_123", "members"]],
+    ["PATCH", "/api/khalija/businesses/biz_123/members/user_456", "business_item_update", ["biz_123", "members", "user_456"]]
   ];
 
   for (const [method, path, handlerId, expectedParams] of cases) {
