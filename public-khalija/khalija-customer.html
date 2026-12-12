@@ -110,7 +110,7 @@ function closeBooking(){$('modal').style.display='none';selectedSlot=null;select
 async function init(){
  // Public search is prepared for the independent D1 API only.
  // Keep this blank until the isolated Worker is deployed and its CORS origin is configured.
- const configuredOrigin='';
+ const configuredOrigin=location.origin;
  const [api,adapters]=await Promise.all([
   import('./cloudflare/d1/khalija/customer-api.js'),
   import('./cloudflare/d1/khalija/customer-adapters.js')
