@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createKhalijaBookingHandlers } from "./booking-handlers.js";
+import { createKhalijaBookingHandlers, isAllowedBookingTransition } from "./booking-handlers.js";
 
 const request = (path, method = "POST", body = {}) => new Request("https://khalija.test" + path, {
   method,
@@ -44,4 +44,18 @@ test("booking status changes fail closed when no dedicated D1 database is inject
   });
   assert.equal(response.status, 503);
   assert.equal((await response.json()).error, "booking_unavailable");
+});
+
+
+test("booking state machine only permits safe reservation transitions", () => {
+  assert.equal(isAllowedBookingTransition("pending", "confirmed"), true);
+  assert.equal(isAllowedBookingTransition("pending", "cancelled"), true);
+  assert.equal(isAllowedBookingTransition("pending", "rejected"), true);
+  assert.equal(isAllowedBookingTransition("pending", "completed"), false);
+  assert.equal(isAllowedBookingTransition("confirmed", "cancelled"), true);
+  assert.equal(isAllowedBookingTransition("confirmed", "completed"), true);
+  assert.equal(isAllowedBookingTransition("confirmed", "rejected"), false);
+  assert.equal(isAllowedBookingTransition("cancelled", "confirmed"), false);
+  assert.equal(isAllowedBookingTransition("rejected", "completed"), false);
+  assert.equal(isAllowedBookingTransition("completed", "cancelled"), false);
 });
