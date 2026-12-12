@@ -468,10 +468,26 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
     ).bind(categorySlug).first();
     if (!category) return json({ error: "category_unavailable" }, 400);
 
-    const existing = await db.prepare(
-      "SELECT id FROM kh_businesses WHERE owner_user_id = ? LIMIT 1"
+    const entitlement = await db.prepare(
+      "SELECT plan_code, business_limit FROM kh_owner_entitlements " +
+      "WHERE owner_user_id = ? AND plan_code = 'vip' " +
+      "AND starts_at <= ? AND (expires_at IS NULL OR expires_at > ?) LIMIT 1"
+    ).bind(session.user_id, nowIso, nowIso).first();
+    const planCode = entitlement ? "vip" : "free";
+    const businessLimit = entitlement ? Number(entitlement.business_limit) : 1;
+    const currentCount = await db.prepare(
+      "SELECT COUNT(*) AS total FROM kh_businesses WHERE owner_user_id = ?"
     ).bind(session.user_id).first();
-    if (existing) return json({ error: "business_already_registered" }, 409);
+    const businessCount = Number(currentCount?.total || 0);
+    if (!Number.isInteger(businessLimit) || businessLimit < 0 ||
+        (businessLimit > 0 && businessCount >= businessLimit)) {
+      return json({
+        error: "business_limit_reached",
+        plan: planCode,
+        current: businessCount,
+        limit: businessLimit
+      }, 409);
+    }
 
     const businessId = cryptoImpl.randomUUID();
     try {
@@ -487,8 +503,11 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
           "INSERT INTO kh_business_members (business_id, user_id, role, invited_by) VALUES (?, ?, 'manager', ?)"
         ).bind(businessId, session.user_id, session.user_id)
       ]);
-    } catch {
-      // The unique owner index is the final guard against parallel duplicate submissions.
+    } catch (error) {
+      // The database trigger is the final guard against concurrent registrations exceeding the plan.
+      if (String(error?.message || "").includes("BUSINESS_LIMIT_REACHED")) {
+        return json({ error: "business_limit_reached", plan: planCode, limit: businessLimit }, 409);
+      }
       return json({ error: "business_registration_conflict" }, 409);
     }
 
