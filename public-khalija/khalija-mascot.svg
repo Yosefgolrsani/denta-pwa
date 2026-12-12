@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 460" role="img" aria-labelledby="title desc">
+<title id="title">عروسک بنفش خالی‌جا</title><desc id="desc">شخصیت خیالی بنفش و دوستانه با بدنه‌ای شبیه جای خالی، چشم‌های درشت و ستاره‌ای کوچک</desc>
+<defs>
+ <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c9a5ff"/><stop offset=".52" stop-color="#9562e8"/><stop offset="1" stop-color="#7042c4"/></linearGradient>
+ <linearGradient id="belly" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".96"/><stop offset="1" stop-color="#eee5ff"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="15" stdDeviation="13" flood-color="#211044" flood-opacity=".28"/></filter>
+</defs>
+<ellipse cx="211" cy="425" rx="112" ry="17" fill="#28134f" opacity=".18"/>
+<g filter="url(#shadow)" stroke="#5b35a4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M125 284 Q83 311 72 355 Q67 374 85 380 Q101 386 111 368 L151 322" fill="none" stroke="#9b6ce9" stroke-width="23"/>
+ <path d="M294 282 Q339 303 352 346 Q360 366 344 376 Q327 384 317 365 L278 323" fill="none" stroke="#9b6ce9" stroke-width="23"/>
+ <path d="M161 365 L148 405 Q144 420 160 424 L194 424 Q210 422 202 405 L197 369" fill="#8050d2"/>
+ <path d="M242 369 L239 405 Q236 422 253 424 L286 424 Q303 420 293 403 L278 364" fill="#8050d2"/>
+ <path d="M113 159 Q113 91 180 77 Q226 53 273 85 Q322 117 313 190 L302 303 Q298 348 256 357 L160 357 Q117 349 113 305 Z" fill="url(#body)"/>
+ <path d="M155 204 Q157 173 185 173 L240 173 Q267 173 270 204 L270 279 Q268 305 242 306 L183 306 Q155 304 155 278 Z" fill="url(#belly)" stroke="#d9c8fb" stroke-width="7"/>
+ <path d="M178 225 Q178 211 190 211 Q202 211 202 225 Q202 239 190 239 Q178 239 178 225Z" fill="#3b2865" stroke="none"/>
+ <path d="M224 225 Q224 211 236 211 Q248 211 248 225 Q248 239 236 239 Q224 239 224 225Z" fill="#3b2865" stroke="none"/>
+ <path d="M198 260 Q213 276 229 260" fill="none" stroke="#7446bd" stroke-width="7"/>
+ <path d="M146 146 Q166 116 198 116" fill="none" stroke="#e9dcff" stroke-width="10" opacity=".8"/>
+</g>
+<g fill="#ffd47d" stroke="#fff0c8" stroke-width="4" stroke-linejoin="round">
+ <path d="M324 76 L337 104 L367 109 L345 130 L350 160 L324 145 L298 160 L303 130 L281 109 L311 104Z"/>
+ <circle cx="92" cy="143" r="9"/><circle cx="342" cy="210" r="7"/>
+</g>
+<path d="M107 255 Q85 245 81 225" fill="none" stroke="#c6a4ff" stroke-width="9" stroke-linecap="round"/>
+<path d="M315 256 Q337 246 340 226" fill="none" stroke="#c6a4ff" stroke-width="9" stroke-linecap="round"/>
+</svg>
