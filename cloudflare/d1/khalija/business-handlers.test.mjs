@@ -253,6 +253,35 @@ test("manager can add an existing account only when its phone is verified", asyn
   assert.match(db.batches[0][1].sql, /business_member_added/);
 });
 
+test("manager creates a seven-day invite without storing or sending a raw SMS token", async () => {
+  const db = new FakeMemberD1({ target: null });
+  const handlers = createKhalijaBusinessHandlers({ db, clock: fixedNow });
+  const body = { action: "invite", phone: "+989123456789", role: "staff" };
+  const response = await handlers.business_collection_create({
+    request: makeRequest(body), body, params: ["business-1", "members"]
+  });
+  const result = await response.json();
+  assert.equal(response.status, 201);
+  assert.equal(result.delivery, "manual_link_only");
+  assert.match(result.inviteToken, /^[a-f0-9]{64}$/);
+  assert.equal(result.invite.expiresAt, "2026-12-19T10:00:00.000Z");
+  assert.equal(db.batches.length, 1);
+  assert.equal(db.batches[0].length, 3);
+  assert.match(db.batches[0][1].sql, /INSERT INTO kh_business_invites/);
+  assert.doesNotMatch(db.batches[0][1].sql, /inviteToken/);
+});
+
+test("manager cannot invite another manager", async () => {
+  const db = new FakeMemberD1({ target: null });
+  const handlers = createKhalijaBusinessHandlers({ db, clock: fixedNow });
+  const body = { action: "invite", phone: "+989123456789", role: "manager" };
+  const response = await handlers.business_collection_create({
+    request: makeRequest(body), body, params: ["business-1", "members"]
+  });
+  assert.equal(response.status, 403);
+  assert.equal(db.batches.length, 0);
+});
+
 test("unverified phone accounts cannot be added to a business team", async () => {
   const db = new FakeMemberD1({ target: null });
   const handlers = createKhalijaBusinessHandlers({ db, clock: fixedNow });
