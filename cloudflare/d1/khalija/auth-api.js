@@ -16,6 +16,23 @@ export function createKhalijaAuthApi({
   clock = () => new Date()
 } = {}) {
   const handlers = {
+    health: async () => {
+      if (!db || typeof db.prepare !== "function") {
+        return new Response(JSON.stringify({ ok: false, service: "khalija-api", state: "database_unavailable" }), {
+          status: 503, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+        });
+      }
+      try {
+        await db.prepare("SELECT 1 AS ready").first();
+        return new Response(JSON.stringify({ ok: true, service: "khalija-api", state: "database_reachable" }), {
+          headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+        });
+      } catch {
+        return new Response(JSON.stringify({ ok: false, service: "khalija-api", state: "database_unavailable" }), {
+          status: 503, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+        });
+      }
+    },
     ...createKhalijaAuthHandlers({ db, sendOtp, env, cryptoImpl, clock }),
     ...createKhalijaBusinessHandlers({ db, cryptoImpl, clock }),
     ...createKhalijaBookingHandlers({ db, cryptoImpl, clock }),
