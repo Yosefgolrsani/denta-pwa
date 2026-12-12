@@ -92,3 +92,17 @@ test("dashboard summary combines service and lodging counts after server-side au
   assert.equal(body.summary.openFutureCapacities, 7);
   assert.equal(body.summary.reportsAwaitingReview, 4);
 });
+
+test("composed Khalija D1 API dispatches admin dashboard through the isolated router", async () => {
+  const { createKhalijaAuthApi } = await import("./auth-api.js");
+  const db = new AdminD1({ role: "moderator", active: 1 });
+  const material = await createSessionMaterial();
+  const api = createKhalijaAuthApi({ db });
+  const response = await api(new Request("https://khalija.test/api/khalija/admin/dashboard", {
+    headers: { cookie: createSessionCookie(material.sessionToken) }
+  }));
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.role, "moderator");
+  assert.equal(body.summary.bookings.total, 8);
+});
