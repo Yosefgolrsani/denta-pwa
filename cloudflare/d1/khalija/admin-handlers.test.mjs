@@ -107,3 +107,29 @@ test("composed Khalija D1 API dispatches admin dashboard through the isolated ro
   assert.equal(body.role, "moderator");
   assert.equal(body.summary.bookings.total, 8);
 });
+
+
+test("active support admins can read the privacy-limited admin directory", async () => {
+  const { db, handlers, request } = await requestWithSession("/api/khalija/admin/admins?limit=20", "support");
+  const response = await handlers.admin_collection({
+    request, url: new URL(request.url), params: ["admins"]
+  });
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.items.length, 1);
+  assert.match(db.lastSql, /FROM kh_admins a JOIN kh_users u/);
+  assert.match(db.lastSql, /display_name/);
+  assert.doesNotMatch(db.lastSql, /phone|email|password_hash/);
+});
+
+test("composed D1 API routes the admin directory through authenticated handler", async () => {
+  const { createKhalijaAuthApi } = await import("./auth-api.js");
+  const db = new AdminD1({ role: "support", active: 1 });
+  const material = await createSessionMaterial();
+  const api = createKhalijaAuthApi({ db });
+  const response = await api(new Request("https://khalija.test/api/khalija/admin/admins", {
+    headers: { cookie: createSessionCookie(material.sessionToken) }
+  }));
+  assert.equal(response.status, 200);
+  assert.match(db.lastSql, /FROM kh_admins a JOIN kh_users u/);
+});
