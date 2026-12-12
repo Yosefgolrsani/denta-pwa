@@ -9,6 +9,7 @@ on:
       - 'public-khalija/**'
       - 'wrangler.khalija.jsonc'
       - 'docs/khalija-d1-*.md'
+      - 'iran-hosting/**'
       - '.github/workflows/khalija-validation.yml'
   push:
     branches: ['khalija/**']
@@ -78,6 +79,12 @@ jobs:
 
       - name: Test Khalija API, booking, auth, and static assets
         run: node --test cloudflare/d1/khalija/*.test.mjs
+
+      - name: Test isolated Iran-hosting SQLite adapter
+        working-directory: iran-hosting
+        run: |
+          npm install --no-audit --no-fund
+          npm test
 
       - name: Parse and exercise the D1 schema with SQLite
         run: |
