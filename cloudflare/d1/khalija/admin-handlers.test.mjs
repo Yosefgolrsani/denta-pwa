@@ -10,6 +10,7 @@ class AdminD1 {
     this.lastSql = "";
     this.lastArgs = [];
   }
+  async batch(statements) { return statements.map(() => ({ meta: { changes: 1 } })); }
   prepare(sql) {
     const db = this;
     return {
