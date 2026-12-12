@@ -95,32 +95,29 @@ export function createKhalijaAuthHandlers({
     const nowIso = now.toISOString();
     const ip = request.headers.get("cf-connecting-ip") || "unknown";
     const ipHash = await sha256Hex(ip + ":" + secret, cryptoImpl);
-    const phoneRecent = await db.prepare(
-      "SELECT COUNT(*) AS n FROM kh_otp_challenges WHERE phone = ? AND created_at > ?"
-    ).bind(phone, isoAfter(now, -3600)).first();
-    const phoneCooldown = await db.prepare(
-      "SELECT COUNT(*) AS n FROM kh_otp_challenges WHERE phone = ? AND created_at > ?"
-    ).bind(phone, isoAfter(now, -OTP_RESEND_SECONDS)).first();
-    const ipRecent = await db.prepare(
-      "SELECT COUNT(*) AS n FROM kh_otp_challenges WHERE request_ip_hash = ? AND created_at > ?"
-    ).bind(ipHash, isoAfter(now, -3600)).first();
-
-    if ((phoneRecent?.n || 0) >= OTP_PHONE_HOURLY_LIMIT ||
-        (phoneCooldown?.n || 0) > 0 ||
-        (ipRecent?.n || 0) >= OTP_IP_HOURLY_LIMIT) {
-      return json({ ok: true, message: GENERIC_OTP_MESSAGE });
-    }
-
     const challengeId = cryptoImpl.randomUUID();
     const code = randomOtp(cryptoImpl);
     const codeHash = await createOtpCodeHash({
       challengeId, phone, purpose, code, secret, cryptoImpl
     });
     const expiresAt = isoAfter(now, OTP_TTL_SECONDS);
-    await db.prepare(
+    // Keep throttling and challenge creation in one conditional INSERT so parallel
+    // requests cannot all pass a separate preflight count check.
+    const inserted = await db.prepare(
       "INSERT INTO kh_otp_challenges (id, phone, purpose, code_hash, max_attempts, expires_at, request_ip_hash) " +
-      "VALUES (?, ?, ?, ?, 5, ?, ?)"
-    ).bind(challengeId, phone, purpose, codeHash, expiresAt, ipHash).run();
+      "SELECT ?, ?, ?, ?, 5, ?, ? " +
+      "WHERE (SELECT COUNT(*) FROM kh_otp_challenges WHERE phone = ? AND created_at > ?) < ? " +
+      "AND (SELECT COUNT(*) FROM kh_otp_challenges WHERE phone = ? AND created_at > ?) = 0 " +
+      "AND (SELECT COUNT(*) FROM kh_otp_challenges WHERE request_ip_hash = ? AND created_at > ?) < ?"
+    ).bind(
+      challengeId, phone, purpose, codeHash, expiresAt, ipHash,
+      phone, isoAfter(now, -3600), OTP_PHONE_HOURLY_LIMIT,
+      phone, isoAfter(now, -OTP_RESEND_SECONDS),
+      ipHash, isoAfter(now, -3600), OTP_IP_HOURLY_LIMIT
+    ).run();
+    if ((inserted?.meta?.changes ?? inserted?.changes ?? 0) !== 1) {
+      return json({ ok: true, message: GENERIC_OTP_MESSAGE });
+    }
 
     try {
       await sendOtp({ phone, code, purpose });
