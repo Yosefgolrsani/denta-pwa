@@ -63,6 +63,10 @@ const adminInsert = db.prepare(`
     AND u.status = 'active'
     AND u.phone_verified_at IS NOT NULL
     AND NOT EXISTS (SELECT 1 FROM kh_admins)
+    AND NOT EXISTS (
+      SELECT 1 FROM kh_admin_audit_logs
+      WHERE action = 'initial_super_admin_bootstrap'
+    )
 `).bind(now, verifiedPhone);
 
 const auditInsert = db.prepare(`
