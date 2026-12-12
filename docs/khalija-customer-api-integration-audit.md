@@ -26,6 +26,13 @@ Status: implementation in progress. This document does not authorize applying SQ
 - The customer page, manager login, registration, manager panel, bookings, admin, invite, mascot, icon, manifest, and service worker have been copied into the isolated static directory.
 - The root app entry is the live customer search page, not the sample-data preview page. The preview remains clearly marked noindex/nofollow and must not be presented as live inventory.
 
+## API route review
+- Customer search routes are wired to the public handlers: categories, service search, and lodging search.
+- Manager login, business registration, profile, service/availability/lodging-unit/member management, booking lists and status changes have corresponding route patterns and handler factories.
+- Admin dashboard, collections, and item mutations have corresponding route patterns and admin handlers.
+- SMS OTP remains deliberately unavailable: the Worker does not inject a delivery provider, so OTP requests fail closed with 503. Admin and manager login cannot be used until isolated OTP delivery is configured and tested.
+- The router also contains reserved `auth_login` and `business_location_update` route patterns without active handler implementations. They return 501 and are not used by the current public pages; do not treat them as ready features.
+
 ## Booking and reporting blockers
 - D1 service booking route: `POST /api/khalija/bookings/service`; fields: `availabilityId`, `customerName`, `customerPhone`, optional `customerNote`, optional `quantity`.
 - D1 lodging booking route: `POST /api/khalija/bookings/lodging`; fields: `unitId`, `customerName`, `customerPhone`, `checkIn`, `checkOut`, `guests`, optional `unitsCount`, optional `customerNote`.
