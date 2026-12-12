@@ -77,7 +77,7 @@ test("manager booking lists include customer contact fields", async () => {
 test("staff lodging booking lists omit guest personal information", async () => {
   const db = new BookingReadDb("staff");
   const handlers = createKhalijaManagerBookingHandlers({ db, clock: now });
-  const response = await handlers.business_collection_get_lodging-bookings({
+  const response = await handlers["business_collection_get_lodging-bookings"]({
     request: request("/api/khalija/businesses/business-1/lodging-bookings"),
     params: ["business-1", "lodging-bookings"]
   });
