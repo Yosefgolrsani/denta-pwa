@@ -231,6 +231,41 @@ export function createKhalijaAdminHandlers({
         "SELECT ?, ?, ?, 'booking', ?, ?, ?, ? WHERE changes() = 1"
       ).bind(auditId, auth.session.user_id, actionName, targetId, reason,
         JSON.stringify({ before: { status: before.status, bookingType }, after }), now);
+    } else if (kind === "admins" && action === "role") {
+      if (auth.admin.role !== "super_admin") {
+        return json({ error: "admin_permission_denied" }, 403);
+      }
+      const nextRole = body?.role;
+      const nextActive = body?.is_active === undefined ? null : body.is_active;
+      if (nextRole !== undefined && !["super_admin", "moderator", "support"].includes(nextRole)) {
+        return json({ error: "invalid_admin_role" }, 400);
+      }
+      if (nextActive !== null && typeof nextActive !== "boolean" && nextActive !== 0 && nextActive !== 1) {
+        return json({ error: "invalid_admin_active_flag" }, 400);
+      }
+      before = await db.prepare(
+        "SELECT a.user_id, a.role, a.is_active, u.status AS user_status FROM kh_admins a " +
+        "JOIN kh_users u ON u.id = a.user_id WHERE a.user_id = ? LIMIT 1"
+      ).bind(targetId).first();
+      if (!before) return json({ error: "admin_not_found" }, 404);
+      if (before.user_status !== "active") return json({ error: "admin_user_inactive" }, 409);
+      const finalRole = nextRole === undefined ? before.role : nextRole;
+      const finalActive = nextActive === null ? before.is_active : Number(nextActive);
+      if (finalRole === before.role && finalActive === before.is_active) {
+        return json({ error: "admin_no_change" }, 400);
+      }
+      update = db.prepare(
+        "UPDATE kh_admins SET role = ?, is_active = ? WHERE user_id = ? AND role = ? AND is_active = ? " +
+        "AND (role <> 'super_admin' OR is_active <> 1 OR (? = 'super_admin' AND ? = 1) OR " +
+        "(SELECT COUNT(*) FROM kh_admins WHERE role = 'super_admin' AND is_active = 1) > 1)"
+      ).bind(finalRole, finalActive, targetId, before.role, before.is_active, finalRole, finalActive);
+      actionName = "admin_access_updated";
+      after = { role: finalRole, is_active: finalActive };
+      audit = db.prepare(
+        "INSERT INTO kh_admin_audit_logs (id, actor_user_id, action, target_type, target_id, reason, metadata_json, created_at) " +
+        "SELECT ?, ?, ?, 'admin', ?, ?, ?, ? WHERE changes() = 1"
+      ).bind(auditId, auth.session.user_id, actionName, targetId, reason,
+        JSON.stringify({ before: { role: before.role, is_active: before.is_active }, after }), now);
     } else {
       return json({ error: "admin_operation_not_implemented" }, 501);
     }
@@ -243,7 +278,7 @@ export function createKhalijaAdminHandlers({
     } catch {
       return json({ error: "admin_update_failed" }, 409);
     }
-    return json({ ok: true, targetType: kind === "businesses" ? "business" : kind === "reports" ? "report" : "booking",
+    return json({ ok: true, targetType: kind === "businesses" ? "business" : kind === "reports" ? "report" : kind === "admins" ? "admin" : "booking",
       targetId, status: after.status, auditId });
   }
 
