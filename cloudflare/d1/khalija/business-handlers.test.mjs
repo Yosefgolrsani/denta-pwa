@@ -187,3 +187,123 @@ test("availability creation rejects past times and invalid capacity", async () =
   assert.equal(response.status, 400);
   assert.equal((await response.json()).error, "invalid_availability_details");
 });
+
+
+class FakeMemberD1 {
+  constructor({ actorRole = "manager", target = { id: "user-2", phone: "+989123456789", display_name: "کارمند", phone_verified_at: "2026-12-01T00:00:00Z" }, member = { user_id: "user-2", role: "staff" } } = {}) {
+    this.actorRole = actorRole;
+    this.target = target;
+    this.member = member;
+    this.batches = [];
+    this.reads = [];
+  }
+  prepare(sql) {
+    const db = this;
+    const stmt = {
+      sql, args: [],
+      bind(...args) { this.args = args; return this; },
+      async first() {
+        db.reads.push({ sql, args: this.args });
+        if (sql.includes("FROM kh_sessions s")) return {
+          user_id: "manager-1",
+          csrf_token_hash: await sha256Hex(csrfToken),
+          status: "active"
+        };
+        if (sql.includes("FROM kh_businesses b")) return {
+          id: "business-1", owner_user_id: "owner-1", status: "approved", role: db.actorRole
+        };
+        if (sql.includes("FROM kh_users WHERE phone")) return db.target;
+        if (sql.includes("COUNT(*) AS total FROM kh_business_members")) return { total: 2 };
+        if (sql.includes("SELECT role FROM kh_business_members")) return null;
+        if (sql.includes("SELECT m.user_id, m.role FROM kh_business_members")) return db.member;
+        return null;
+      },
+      async all() { db.reads.push({ sql, args: this.args }); return { results: [] }; },
+      async run() { db.reads.push({ sql, args: this.args }); return { success: true }; }
+    };
+    return stmt;
+  }
+  async batch(statements) {
+    this.batches.push(statements.map(s => ({ sql: s.sql, args: s.args })));
+    return [];
+  }
+}
+
+test("staff cannot read the business team directory", async () => {
+  const db = new FakeMemberD1({ actorRole: "staff" });
+  const handlers = createKhalijaBusinessHandlers({ db, clock: fixedNow });
+  const response = await handlers.business_collection_get({
+    request: makeRequest({}), params: ["business-1", "members"]
+  });
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).error, "owner_or_manager_required");
+  assert.equal(db.reads.some(x => x.sql.includes("FROM kh_business_members m JOIN")), false);
+});
+
+test("manager can add an existing account only when its phone is verified", async () => {
+  const db = new FakeMemberD1();
+  const handlers = createKhalijaBusinessHandlers({ db, clock: fixedNow });
+  const body = { phone: "+989123456789", role: "staff" };
+  const response = await handlers.business_collection_create({
+    request: makeRequest(body), body, params: ["business-1", "members"]
+  });
+  assert.equal(response.status, 201);
+  assert.equal(db.batches.length, 1);
+  assert.match(db.batches[0][0].sql, /INSERT INTO kh_business_members/);
+  assert.match(db.batches[0][1].sql, /business_member_added/);
+});
+
+test("unverified phone accounts cannot be added to a business team", async () => {
+  const db = new FakeMemberD1({ target: null });
+  const handlers = createKhalijaBusinessHandlers({ db, clock: fixedNow });
+  const body = { phone: "+989123456789", role: "staff" };
+  const response = await handlers.business_collection_create({
+    request: makeRequest(body), body, params: ["business-1", "members"]
+  });
+  assert.equal(response.status, 404);
+  assert.equal((await response.json()).error, "verified_account_not_found");
+  assert.equal(db.batches.length, 0);
+});
+
+test("a manager cannot add another manager or change a member role", async () => {
+  const db = new FakeMemberD1();
+  const handlers = createKhalijaBusinessHandlers({ db, clock: fixedNow });
+  const addBody = { phone: "+989123456789", role: "manager" };
+  const addResponse = await handlers.business_collection_create({
+    request: makeRequest(addBody), body: addBody, params: ["business-1", "members"]
+  });
+  assert.equal(addResponse.status, 403);
+  assert.equal(db.batches.length, 0);
+
+  const roleBody = { action: "role", role: "manager", reason: "تغییر نقش آزمایشی" };
+  const roleResponse = await handlers.business_item_update({
+    request: makeRequest(roleBody), body: roleBody, params: ["business-1", "members", "user-2"]
+  });
+  assert.equal(roleResponse.status, 403);
+  assert.equal(db.batches.length, 0);
+});
+
+test("a manager can revoke staff access and the action is audited", async () => {
+  const db = new FakeMemberD1({ member: { user_id: "user-2", role: "staff" } });
+  const handlers = createKhalijaBusinessHandlers({ db, clock: fixedNow });
+  const body = { action: "revoke", reason: "پایان همکاری کارمند" };
+  const response = await handlers.business_item_update({
+    request: makeRequest(body), body, params: ["business-1", "members", "user-2"]
+  });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).revoked, true);
+  assert.equal(db.batches.length, 1);
+  assert.match(db.batches[0][0].sql, /DELETE FROM kh_business_members/);
+  assert.match(db.batches[0][1].sql, /business_member_revoked/);
+});
+
+test("a manager cannot revoke another manager", async () => {
+  const db = new FakeMemberD1({ member: { user_id: "user-2", role: "manager" } });
+  const handlers = createKhalijaBusinessHandlers({ db, clock: fixedNow });
+  const body = { action: "revoke", reason: "پایان همکاری مدیر" };
+  const response = await handlers.business_item_update({
+    request: makeRequest(body), body, params: ["business-1", "members", "user-2"]
+  });
+  assert.equal(response.status, 403);
+  assert.equal(db.batches.length, 0);
+});
