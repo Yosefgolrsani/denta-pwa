@@ -14,11 +14,11 @@ test("real Khalija API serves seeded categories through Node HTTP and SQLite ada
   const file = join(dir, "khalija-test.sqlite");
   const database = new Database(file);
   database.pragma("foreign_keys = ON");
-  const schema = await readFile(resolve("cloudflare/d1/khalija/0001_initial_schema.sql"), "utf8");
+  const schema = await readFile(resolve("../cloudflare/d1/khalija/0001_initial_schema.sql"), "utf8");
   applyMigrations(database, [{ name: "0001_initial_schema.sql", sql: schema }]);
   const db = createD1SqliteAdapter(database);
   const api = createKhalijaAuthApi({ db, sendOtp: undefined });
-  const server = createKhalijaNodeServer({ api, staticDir: resolve("public-khalija") });
+  const server = createKhalijaNodeServer({ api, staticDir: resolve("../public-khalija") });
   await new Promise(resolveListen => server.listen(0, "127.0.0.1", resolveListen));
   const address = server.address();
   const base = "http://127.0.0.1:" + address.port;
