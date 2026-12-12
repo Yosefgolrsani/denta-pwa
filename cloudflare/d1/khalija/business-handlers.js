@@ -125,7 +125,7 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
     const role = body?.role === undefined ? "staff" : body.role;
 
     if (body?.action === "invite") {
-      if (!/^\\+989\\d{9}$/.test(phone) || !["staff", "manager"].includes(role)) return json({ error: "invalid_invite_details" }, 400);
+      if (!/^\+989\d{9}$/.test(phone) || !["staff", "manager"].includes(role)) return json({ error: "invalid_invite_details" }, 400);
       if (role === "manager" && actorRole !== "owner") return json({ error: "owner_only_role_change" }, 403);
       const account = await db.prepare("SELECT id FROM kh_users WHERE phone = ? AND status = 'active' AND phone_verified_at IS NOT NULL LIMIT 1").bind(phone).first();
       if (account && (account.id === auth.session.user_id || account.id === auth.business.owner_user_id)) return json({ error: "cannot_invite_business_owner" }, 409);
@@ -497,7 +497,46 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
     }, 201);
   }
 
+
+  async function acceptBusinessInvite({ request, body }) {
+    if (!ready()) return json({ error: "database_unavailable" }, 503);
+    const rawToken = cleanText(body?.token, 128);
+    if (!/^[a-f0-9]{64}$/.test(rawToken)) return json({ error: "invalid_invite_token" }, 400);
+    const sessionToken = readSessionCookie(request);
+    if (!sessionToken) return json({ error: "authentication_required" }, 401);
+    const sessionHash = await sha256Hex(sessionToken, cryptoImpl);
+    const now = clock().toISOString();
+    const session = await db.prepare(
+      "SELECT s.user_id, s.csrf_token_hash, u.phone, u.phone_verified_at, u.status FROM kh_sessions s " +
+      "JOIN kh_users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.revoked_at IS NULL AND s.expires_at > ? LIMIT 1"
+    ).bind(sessionHash, now).first();
+    if (!session || session.status !== "active") return json({ error: "authentication_required" }, 401);
+    if (!session.phone || !session.phone_verified_at) return json({ error: "verified_phone_required" }, 403);
+    const csrf = request.headers.get("x-khalija-csrf") || "";
+    if (!await verifyCsrfToken(csrf, session.csrf_token_hash, cryptoImpl)) return json({ error: "csrf_failed" }, 403);
+    const tokenHash = await sha256Hex(rawToken, cryptoImpl);
+    const invite = await db.prepare(
+      "SELECT id, business_id, phone, role FROM kh_business_invites WHERE token_hash = ? " +
+      "AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at > ? LIMIT 1"
+    ).bind(tokenHash, now).first();
+    if (!invite) return json({ error: "invite_invalid_or_expired" }, 404);
+    if (invite.phone !== session.phone) return json({ error: "invite_phone_mismatch" }, 403);
+    const current = await db.prepare("SELECT user_id FROM kh_business_members WHERE business_id = ? AND user_id = ? LIMIT 1").bind(invite.business_id, session.user_id).first();
+    if (current) return json({ error: "member_already_exists" }, 409);
+    const count = await db.prepare("SELECT COUNT(*) AS total FROM kh_business_members WHERE business_id = ?").bind(invite.business_id).first();
+    if (Number(count?.total || 0) >= 20) return json({ error: "business_member_limit_reached" }, 409);
+    try {
+      await db.batch([
+        db.prepare("UPDATE kh_business_invites SET accepted_at = ?, accepted_by = ? WHERE id = ? AND token_hash = ? AND accepted_at IS NULL AND revoked_at IS NULL AND expires_at > ?").bind(now, session.user_id, invite.id, tokenHash, now),
+        db.prepare("INSERT INTO kh_business_members (business_id, user_id, role, invited_by) SELECT ?, ?, ?, invited_by FROM kh_business_invites WHERE id = ? AND accepted_at = ? AND accepted_by = ?").bind(invite.business_id, session.user_id, invite.role, invite.id, now, session.user_id),
+        db.prepare("INSERT INTO kh_admin_audit_logs (id, actor_user_id, action, target_type, target_id, reason, metadata_json) VALUES (?, ?, 'business_invite_accepted', 'business_invite', ?, ?, ?)").bind(cryptoImpl.randomUUID(), session.user_id, invite.id, "پذیرش دعوت عضویت", JSON.stringify({ businessId: invite.business_id, role: invite.role }))
+      ]);
+    } catch { return json({ error: "invite_accept_conflict" }, 409); }
+    return json({ ok: true, businessId: invite.business_id, role: invite.role });
+  }
+
   return {
+    member_invite_accept: acceptBusinessInvite,
     business_create: createBusiness,
     business_get: getBusinessProfile,
     business_collection_get: getBusinessCollection,
