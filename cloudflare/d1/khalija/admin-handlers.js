@@ -194,6 +194,41 @@ export function createKhalijaAdminHandlers({
         "VALUES (?, ?, ?, 'report', ?, ?, ?, ?)"
       ).bind(auditId, auth.session.user_id, actionName, targetId, reason,
         JSON.stringify({ before: { status: before.status }, after }), now);
+    } else if (kind === "bookings" && action === "status") {
+      if (auth.admin.role !== "super_admin") {
+        return json({ error: "admin_permission_denied" }, 403);
+      }
+      const next = body?.status;
+      if (!["confirmed", "cancelled", "rejected", "completed"].includes(next)) {
+        return json({ error: "invalid_booking_status" }, 400);
+      }
+      const service = await db.prepare(
+        "SELECT id, status FROM kh_service_bookings WHERE id = ? LIMIT 1"
+      ).bind(targetId).first();
+      const lodging = service ? null : await db.prepare(
+        "SELECT id, status, hold_expires_at FROM kh_lodging_bookings WHERE id = ? LIMIT 1"
+      ).bind(targetId).first();
+      before = service || lodging;
+      if (!before) return json({ error: "booking_not_found" }, 404);
+      const allowed = (before.status === "pending" && ["confirmed", "cancelled", "rejected"].includes(next)) ||
+        (before.status === "confirmed" && ["cancelled", "completed"].includes(next));
+      if (!allowed) return json({ error: "booking_status_conflict" }, 409);
+      if (lodging && next === "confirmed" &&
+          (!before.hold_expires_at || before.hold_expires_at <= now)) {
+        return json({ error: "lodging_hold_expired" }, 409);
+      }
+      const bookingType = service ? "service" : "lodging";
+      const table = service ? "kh_service_bookings" : "kh_lodging_bookings";
+      update = db.prepare(
+        "UPDATE " + table + " SET status = ?, updated_at = ? WHERE id = ? AND status = ?"
+      ).bind(next, now, targetId, before.status);
+      actionName = bookingType + "_booking_" + before.status + "_to_" + next;
+      after = { status: next, bookingType };
+      audit = db.prepare(
+        "INSERT INTO kh_admin_audit_logs (id, actor_user_id, action, target_type, target_id, reason, metadata_json, created_at) " +
+        "VALUES (?, ?, ?, 'booking', ?, ?, ?, ?)"
+      ).bind(auditId, auth.session.user_id, actionName, targetId, reason,
+        JSON.stringify({ before: { status: before.status, bookingType }, after }), now);
     } else {
       return json({ error: "admin_operation_not_implemented" }, 501);
     }
@@ -206,7 +241,7 @@ export function createKhalijaAdminHandlers({
     } catch {
       return json({ error: "admin_update_failed" }, 409);
     }
-    return json({ ok: true, targetType: kind === "businesses" ? "business" : "report",
+    return json({ ok: true, targetType: kind === "businesses" ? "business" : kind === "reports" ? "report" : "booking",
       targetId, status: after.status, auditId });
   }
 
