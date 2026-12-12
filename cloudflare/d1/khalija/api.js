@@ -31,7 +31,7 @@ const ROUTES = [
   { id: "booking_status_update", method: "PATCH", pattern: /^\/api\/khalija\/bookings\/([A-Za-z0-9_-]+)\/status$/ },
   { id: "report_create", method: "POST", pattern: /^\/api\/khalija\/reports$/ },
   { id: "admin_dashboard", method: "GET", pattern: /^\/api\/khalija\/admin\/dashboard$/ },
-  { id: "admin_collection", method: "GET", pattern: /^\/api\/khalija\/admin\/(businesses|bookings|availability|members|reports|audit-logs)$/ },
+  { id: "admin_collection", method: "GET", pattern: /^\/api\/khalija\/admin\/(businesses|bookings|availability|members|reports|audit-logs|admins)$/ },
   { id: "admin_item_update", method: "PATCH", pattern: /^\/api\/khalija\/admin\/(businesses|bookings|members|reports)\/([A-Za-z0-9_-]+)\/(review|status|role)$/ }
 ];
 
