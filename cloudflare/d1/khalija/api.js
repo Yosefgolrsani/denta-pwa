@@ -1,5 +1,5 @@
-// KHALIJA ONLY: isolated API router skeleton for Cloudflare Workers.
-// Not imported by worker.js yet. No D1 binding, auth provider, or production route is connected.
+// KHALIJA ONLY: isolated API router for the dedicated Khalija Worker.
+// It receives only the explicitly injected KHALIJA_DB binding; missing handlers fail closed with 501.
 const MAX_BODY_BYTES = 16 * 1024;
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
