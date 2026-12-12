@@ -108,7 +108,7 @@ if (insertedAdmin !== 1 || insertedAudit !== 1) {
 }
 ```
 
-Important: the preflight SELECT is a safety check for the operator, not the concurrency control. The audit INSERT deliberately uses a NOT NULL primary-key value only when the immediately preceding admin INSERT changed exactly one row and all audit guards pass. If any guard fails, it attempts to insert NULL into the primary key, causing a constraint error; D1 then rolls back the entire batch, including the admin INSERT. The post-batch affected-row checks are an additional verification, not the rollback mechanism. Do not retry after any error until read-only inspection establishes the exact database state.
+Important: the preflight SELECT is a safety check for the operator, not the concurrency control. SQLite permits NULL in some TEXT PRIMARY KEY columns unless NOT NULL is stated explicitly, so the Khalija schema now declares both `kh_admins.user_id` and `kh_admin_audit_logs.id` as `PRIMARY KEY NOT NULL`. The audit INSERT deliberately uses a NULL audit ID only when the immediately preceding admin INSERT did not change exactly one row or another guard fails. The explicit NOT NULL constraint then causes a constraint error; D1 rolls back the entire batch, including the admin INSERT. The post-batch affected-row checks are an additional verification, not the rollback mechanism. Do not retry after any error until read-only inspection establishes the exact database state.
 
 ## Post-checks
 
