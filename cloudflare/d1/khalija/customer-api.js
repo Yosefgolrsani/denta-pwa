@@ -20,8 +20,8 @@ export function resolveKhalijaApiOrigin(configuredOrigin, pageOrigin) {
   return api.origin;
 }
 
-export function buildKhalijaApiUrl(origin, path, params = {}) {
-  const base = resolveKhalijaApiOrigin(origin, "https://customer.invalid");
+export function buildKhalijaApiUrl(origin, path, params = {}, pageOrigin) {
+  const base = resolveKhalijaApiOrigin(origin, pageOrigin);
   if (typeof path !== "string" || !/^\/(?:api\/khalija\/(?:categories|search\/(?:services|lodging)))$/.test(path)) {
     throw new Error("Khalija public endpoint is not allowed.");
   }
@@ -34,9 +34,9 @@ export function buildKhalijaApiUrl(origin, path, params = {}) {
   return url.toString();
 }
 
-export async function khalijaGetJson(fetchImpl, origin, path, params = {}) {
+export async function khalijaGetJson(fetchImpl, origin, path, params = {}, pageOrigin) {
   if (typeof fetchImpl !== "function") throw new TypeError("A fetch implementation is required.");
-  const url = buildKhalijaApiUrl(origin, path, params);
+  const url = buildKhalijaApiUrl(origin, path, params, pageOrigin);
   const response = await fetchImpl(url, {
     method: "GET",
     headers: { accept: "application/json" },
