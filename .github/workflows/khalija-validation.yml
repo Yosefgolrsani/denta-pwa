@@ -37,6 +37,7 @@ jobs:
               "khalija-customer.html",
               "khalija-manager-login.html",
               "khalija-manager-panel-v2.html",
+              "khalija-invite.html",
               "khalija-sms-test.html",
               "khalija-preview.html",
           ]
@@ -165,7 +166,22 @@ jobs:
               raise AssertionError("Overlapping lodging booking exceeded inventory")
           except sqlite3.IntegrityError as exc:
               assert "LODGING_CAPACITY_UNAVAILABLE" in str(exc)
-          print("D1 SQLite schema, service capacity, immutable slot, cancellation, and lodging overlap tests OK")
+          db.execute("""INSERT INTO kh_business_invites
+            (id, business_id, phone, role, token_hash, invited_by, expires_at)
+            VALUES ('inv1', 'b1', '+989120000004', 'staff', 'hash-one', 'u1', '2999-01-01T00:00:00Z')""")
+          try:
+              db.execute("""INSERT INTO kh_business_invites
+                (id, business_id, phone, role, token_hash, invited_by, expires_at)
+                VALUES ('inv2', 'b1', '+989120000004', 'staff', 'hash-two', 'u1', '2999-01-01T00:00:00Z')""")
+              raise AssertionError("Duplicate pending invite for same phone was allowed")
+          except sqlite3.IntegrityError:
+              pass
+          db.execute("UPDATE kh_business_invites SET revoked_at='2999-01-01T00:00:00Z' WHERE id='inv1'")
+          db.execute("""INSERT INTO kh_business_invites
+            (id, business_id, phone, role, token_hash, invited_by, expires_at)
+            VALUES ('inv3', 'b1', '+989120000004', 'staff', 'hash-three', 'u1', '2999-01-01T00:00:00Z')""")
+          assert db.execute("SELECT COUNT(*) FROM kh_business_invites WHERE accepted_at IS NULL AND revoked_at IS NULL").fetchone()[0] == 2
+          print("D1 SQLite schema, booking capacity, lodging overlap, and invitation uniqueness tests OK")
           PY
 
       - name: Ensure Khalija PWA never caches private pages or API data
