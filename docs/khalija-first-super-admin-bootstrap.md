@@ -37,7 +37,7 @@ This is a template for a controlled one-shot operator script, not a public API r
 if (!db || typeof db.batch !== "function") {
   throw new Error("Dedicated Khalija D1 binding is required");
 }
-if (!/^\\+989\\d{9}$/.test(verifiedPhone)) {
+if (!/\+989\d{9}$/.test(verifiedPhone)) {
   throw new Error("Verified Iranian mobile number is required");
 }
 if (typeof approvalReason !== "string" ||
