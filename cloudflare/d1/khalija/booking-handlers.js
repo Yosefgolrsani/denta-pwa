@@ -23,6 +23,12 @@ const validDate = value => {
   const ms = Date.parse(value);
   return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
 };
+// Explicit state machine: pending reservations must never jump directly to completed.
+export function isAllowedBookingTransition(current, next) {
+  return (current === "pending" && ["confirmed", "cancelled", "rejected"].includes(next)) ||
+    (current === "confirmed" && ["cancelled", "completed"].includes(next));
+}
+
 const makeCode = cryptoImpl => {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const bytes = cryptoImpl.getRandomValues(new Uint8Array(8));
@@ -233,7 +239,7 @@ export function createKhalijaBookingHandlers({ db, cryptoImpl = globalThis.crypt
     if (service) {
       const auth = await managerFor(request, service.business_id, true, false);
       if (auth.error) return auth.error;
-      if (service.status !== "pending" && !(service.status === "confirmed" && status === "cancelled")) {
+      if (!isAllowedBookingTransition(service.status, status)) {
         return json({ error: "booking_status_conflict" }, 409);
       }
       const updated = await db.prepare(
@@ -250,7 +256,7 @@ export function createKhalijaBookingHandlers({ db, cryptoImpl = globalThis.crypt
     if (!lodging) return json({ error: "booking_not_found" }, 404);
     const auth = await managerFor(request, lodging.business_id, true, false);
     if (auth.error) return auth.error;
-    if (lodging.status !== "pending" && !(lodging.status === "confirmed" && status === "cancelled")) {
+    if (!isAllowedBookingTransition(lodging.status, status)) {
       return json({ error: "booking_status_conflict" }, 409);
     }
     if (status === "confirmed" && (!lodging.hold_expires_at || lodging.hold_expires_at <= clock().toISOString())) {
