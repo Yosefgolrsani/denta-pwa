@@ -108,7 +108,10 @@ jobs:
           for page in pages:
               source = pathlib.Path(page).read_text(encoding="utf-8")
               assert "/api/config" not in source, f"{page} must not use shared Denta config"
-              if page in api_migrated_pages:
+              if page == "khalija-customer.html":
+                  assert "customer-api.js" in source and "customer-adapters.js" in source, "customer search must use isolated API modules"
+                  assert "supabase" not in source.lower(), "customer page must not use shared Supabase client"
+              elif page in api_migrated_pages:
                   assert "/api/khalija/" in source, f"{page} must use the isolated Khalija API"
                   assert "supabase" not in source.lower(), f"{page} must not use the shared Supabase client"
               else:
