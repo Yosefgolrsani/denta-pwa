@@ -5,7 +5,7 @@
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS kh_users (
-  id TEXT PRIMARY KEY,
+  id TEXT PRIMARY KEY NOT NULL,
   phone TEXT,
   email TEXT,
   password_hash TEXT,
@@ -22,7 +22,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS kh_users_phone_uq ON kh_users(phone) WHERE pho
 CREATE UNIQUE INDEX IF NOT EXISTS kh_users_email_uq ON kh_users(lower(email)) WHERE email IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS kh_sessions (
-  id TEXT PRIMARY KEY,
+  id TEXT PRIMARY KEY NOT NULL,
   user_id TEXT NOT NULL REFERENCES kh_users(id) ON DELETE CASCADE,
   token_hash TEXT NOT NULL UNIQUE,
   csrf_token_hash TEXT NOT NULL,
@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS kh_sessions (
 CREATE INDEX IF NOT EXISTS kh_sessions_user_expiry_idx ON kh_sessions(user_id, expires_at);
 
 CREATE TABLE IF NOT EXISTS kh_otp_challenges (
-  id TEXT PRIMARY KEY,
+  id TEXT PRIMARY KEY NOT NULL,
   phone TEXT NOT NULL,
   purpose TEXT NOT NULL CHECK (purpose IN ('login','register','verify_phone','reset_password')),
   code_hash TEXT NOT NULL,
@@ -49,7 +49,7 @@ CREATE INDEX IF NOT EXISTS kh_otp_phone_created_idx ON kh_otp_challenges(phone, 
 CREATE INDEX IF NOT EXISTS kh_otp_ip_created_idx ON kh_otp_challenges(request_ip_hash, created_at);
 
 CREATE TABLE IF NOT EXISTS kh_categories (
-  id TEXT PRIMARY KEY,
+  id TEXT PRIMARY KEY NOT NULL,
   parent_id TEXT REFERENCES kh_categories(id),
   slug TEXT NOT NULL UNIQUE,
   title_fa TEXT NOT NULL,
@@ -71,7 +71,7 @@ INSERT INTO kh_categories (id, slug, title_fa, kind, sort_order) VALUES
 ON CONFLICT(slug) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS kh_businesses (
-  id TEXT PRIMARY KEY,
+  id TEXT PRIMARY KEY NOT NULL,
   owner_user_id TEXT NOT NULL REFERENCES kh_users(id),
   category_id TEXT REFERENCES kh_categories(id),
   title TEXT NOT NULL,
@@ -114,7 +114,7 @@ CREATE INDEX IF NOT EXISTS kh_business_members_user_idx ON kh_business_members(u
 
 -- Pending team invitations. Only a SHA-256 token hash is persisted; raw tokens are shown once.
 CREATE TABLE IF NOT EXISTS kh_business_invites (
-  id TEXT PRIMARY KEY,
+  id TEXT PRIMARY KEY NOT NULL,
   business_id TEXT NOT NULL REFERENCES kh_businesses(id) ON DELETE CASCADE,
   phone TEXT NOT NULL,
   role TEXT NOT NULL CHECK (role IN ('manager','staff')),
@@ -132,7 +132,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS kh_business_invites_pending_phone_uq ON kh_bus
   WHERE accepted_at IS NULL AND revoked_at IS NULL;
 
 CREATE TABLE IF NOT EXISTS kh_services (
-  id TEXT PRIMARY KEY,
+  id TEXT PRIMARY KEY NOT NULL,
   business_id TEXT NOT NULL REFERENCES kh_businesses(id) ON DELETE CASCADE,
   title TEXT NOT NULL,
   description TEXT NOT NULL DEFAULT '',
@@ -145,7 +145,7 @@ CREATE TABLE IF NOT EXISTS kh_services (
 CREATE INDEX IF NOT EXISTS kh_services_business_active_idx ON kh_services(business_id, is_active);
 
 CREATE TABLE IF NOT EXISTS kh_availability (
-  id TEXT PRIMARY KEY,
+  id TEXT PRIMARY KEY NOT NULL,
   business_id TEXT NOT NULL REFERENCES kh_businesses(id) ON DELETE CASCADE,
   service_id TEXT NOT NULL REFERENCES kh_services(id) ON DELETE CASCADE,
   starts_at TEXT NOT NULL,
@@ -160,7 +160,7 @@ CREATE TABLE IF NOT EXISTS kh_availability (
 CREATE INDEX IF NOT EXISTS kh_availability_search_idx ON kh_availability(status, starts_at, business_id, service_id);
 
 CREATE TABLE IF NOT EXISTS kh_service_bookings (
-  id TEXT PRIMARY KEY,
+  id TEXT PRIMARY KEY NOT NULL,
   booking_code TEXT NOT NULL UNIQUE,
   availability_id TEXT NOT NULL REFERENCES kh_availability(id),
   business_id TEXT NOT NULL REFERENCES kh_businesses(id),
@@ -180,7 +180,7 @@ CREATE INDEX IF NOT EXISTS kh_service_bookings_business_idx ON kh_service_bookin
 CREATE INDEX IF NOT EXISTS kh_service_bookings_slot_idx ON kh_service_bookings(availability_id, status);
 
 CREATE TABLE IF NOT EXISTS kh_lodging_units (
-  id TEXT PRIMARY KEY,
+  id TEXT PRIMARY KEY NOT NULL,
   business_id TEXT NOT NULL REFERENCES kh_businesses(id) ON DELETE CASCADE,
   title TEXT NOT NULL,
   unit_type TEXT NOT NULL DEFAULT 'room',
@@ -200,7 +200,7 @@ CREATE TABLE IF NOT EXISTS kh_lodging_units (
 CREATE INDEX IF NOT EXISTS kh_lodging_units_search_idx ON kh_lodging_units(is_active, province, city, business_id);
 
 CREATE TABLE IF NOT EXISTS kh_lodging_bookings (
-  id TEXT PRIMARY KEY,
+  id TEXT PRIMARY KEY NOT NULL,
   booking_code TEXT NOT NULL UNIQUE,
   unit_id TEXT NOT NULL REFERENCES kh_lodging_units(id),
   business_id TEXT NOT NULL REFERENCES kh_businesses(id),
@@ -226,7 +226,7 @@ CREATE INDEX IF NOT EXISTS kh_lodging_bookings_business_idx ON kh_lodging_bookin
 
 -- Privacy-preserving public booking throttles. Only one-way hashes are stored.
 CREATE TABLE IF NOT EXISTS kh_public_booking_attempts (
-  id TEXT PRIMARY KEY,
+  id TEXT PRIMARY KEY NOT NULL,
   ip_hash TEXT NOT NULL,
   phone_hash TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
@@ -235,7 +235,7 @@ CREATE INDEX IF NOT EXISTS kh_public_booking_attempts_ip_idx ON kh_public_bookin
 CREATE INDEX IF NOT EXISTS kh_public_booking_attempts_phone_idx ON kh_public_booking_attempts(phone_hash, created_at);
 
 CREATE TABLE IF NOT EXISTS kh_reports (
-  id TEXT PRIMARY KEY,
+  id TEXT PRIMARY KEY NOT NULL,
   reporter_user_id TEXT REFERENCES kh_users(id),
   business_id TEXT REFERENCES kh_businesses(id),
   service_booking_id TEXT REFERENCES kh_service_bookings(id),
