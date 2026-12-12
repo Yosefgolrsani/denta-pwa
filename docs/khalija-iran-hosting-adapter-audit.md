@@ -36,6 +36,14 @@ Status: planning branch only. No provider has been selected, no hosting account 
 - Four HTTP-host tests cover static homepage serving, Khalija-only API forwarding, disallowed static methods, and missing files.
 - CI runs #723 and #724 passed. This validates the prototype in GitHub's test environment only; it is not deployed and does not prove suitability for a public production server.
 
+### Real API-to-Node integration validation
+
+- Added a Node HTTP integration test that opens a temporary on-disk SQLite database, applies the actual Khalija schema, wraps it with the D1-compatible adapter, composes the actual Khalija API handlers, and serves requests through the isolated Node HTTP host.
+- The test verifies a database-backed health response, all 9 seeded public categories, and delivery of the actual Khalija homepage.
+- The server's Fetch request bridge was corrected to provide Node's required `duplex: "half"` for streamed request bodies; static host URL construction now uses the validated Host header so same-origin checks compare against the request host.
+- Startup now requires an explicit absolute database path containing a Khalija-specific path segment, plus the separate migration opt-in. The API receives the D1-compatible adapter rather than the raw better-sqlite3 connection.
+- CI run #734 passed: 23 Iran-hosting tests, including the end-to-end API/Node/SQLite integration; the existing Khalija suite also passed 129 tests. This remains a CI-only integration test, not a deployed service or proof of production readiness.
+
 ## Proposed low-cost technical direction (remaining work)
 
 1. Retain the current Cloudflare/D1 branch unchanged as a reference and rollback point.
