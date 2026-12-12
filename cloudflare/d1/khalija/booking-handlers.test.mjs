@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { webcrypto } from "node:crypto";
-import { createKhalijaBookingHandlers, iranCalendarDate, isAllowedBookingTransition, normalizeBookingDate, normalizeLodgingDate } from "./booking-handlers.js";
+import { createKhalijaBookingHandlers, iranCalendarDate, isAllowedBookingTransition, isLodgingHoldActive, normalizeBookingDate, normalizeLodgingDate } from "./booking-handlers.js";
 
 const request = (path, method = "POST", body = {}) => new Request("https://khalija.test" + path, {
   method,
@@ -80,6 +80,16 @@ test("lodging parser keeps valid calendar days as date-only strings", () => {
 test("lodging today boundary follows Tehran local date, not UTC date", () => {
   assert.equal(iranCalendarDate(new Date("2026-12-11T20:29:59.000Z")), "2026-12-11");
   assert.equal(iranCalendarDate(new Date("2026-12-11T20:30:00.000Z")), "2026-12-12");
+});
+
+
+test("lodging hold expires at the exact deadline and invalid expiry values fail closed", () => {
+  const now = new Date("2026-12-11T20:30:00.000Z");
+  assert.equal(isLodgingHoldActive("2026-12-11T20:45:00.000Z", now), true);
+  assert.equal(isLodgingHoldActive("2026-12-11T20:30:00.000Z", now), false);
+  assert.equal(isLodgingHoldActive("2026-12-11T20:29:59.999Z", now), false);
+  assert.equal(isLodgingHoldActive(null, now), false);
+  assert.equal(isLodgingHoldActive("not-a-date", now), false);
 });
 
 test("lodging calendar parser accepts leap day only in leap years", () => {
