@@ -5,12 +5,45 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
+import { Worker } from "node:worker_threads";
 import Database from "better-sqlite3";
 import { createD1SqliteAdapter } from "../src/d1-sqlite-adapter.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const schemaPath = resolve(here, "../../cloudflare/d1/khalija/0001_initial_schema.sql");
 const schema = readFileSync(schemaPath, "utf8");
+
+
+async function runConcurrentSqliteInserts(file, attempts) {
+  const gate = new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT);
+  const workers = attempts.map(({ sql, params }) => new Worker(
+    new URL("./sqlite-race-worker.cjs", import.meta.url),
+    { workerData: { file, gate, sql, params } }
+  ));
+  const ready = workers.map(worker => new Promise((resolve, reject) => {
+    worker.once("message", message => {
+      if (message.type === "ready") resolve();
+      else reject(new Error(message.error || "SQLite race worker failed before readiness"));
+    });
+    worker.once("error", reject);
+    worker.once("exit", code => {
+      if (code !== 0) reject(new Error("SQLite race worker exited with code " + code));
+    });
+  }));
+  await Promise.all(ready);
+  Atomics.store(new Int32Array(gate), 0, 1);
+  Atomics.notify(new Int32Array(gate), 0, workers.length);
+  return Promise.all(workers.map(worker => new Promise((resolve, reject) => {
+    worker.once("message", message => {
+      if (message.type === "result") resolve(message.result);
+      else reject(new Error(message.error || "SQLite race worker failed"));
+    });
+    worker.once("error", reject);
+    worker.once("exit", code => {
+      if (code !== 0) reject(new Error("SQLite race worker exited with code " + code));
+    });
+  })));
+}
 
 function seeded() {
   const raw = new Database(":memory:");
@@ -65,12 +98,8 @@ test("two independent SQLite connections cannot reserve the same final service p
   const directory = mkdtempSync(join(tmpdir(), "khalija-race-"));
   const file = join(directory, "khalija-test.sqlite");
   const firstRaw = new Database(file);
-  const secondRaw = new Database(file);
   firstRaw.pragma("busy_timeout = 5000");
-  secondRaw.pragma("busy_timeout = 5000");
   firstRaw.exec(schema);
-  const firstDb = createD1SqliteAdapter(firstRaw);
-  const secondDb = createD1SqliteAdapter(secondRaw);
   try {
     firstRaw.prepare("INSERT INTO kh_users (id, display_name) VALUES (?, ?)").run("owner-1", "مالک آزمایشی");
     firstRaw.prepare(
@@ -84,15 +113,12 @@ test("two independent SQLite connections cannot reserve the same final service p
     ).run("slot-1", "business-1", "service-1", "2099-01-01T10:00:00.000Z",
       "2099-01-01T10:30:00.000Z", 1, "owner-1");
 
-    const insert = (db, id) => db.prepare(
-      "INSERT INTO kh_service_bookings " +
+    const sql = "INSERT INTO kh_service_bookings " +
       "(id, booking_code, availability_id, business_id, customer_name, customer_phone, quantity) " +
-      "VALUES (?, ?, 'slot-1', 'business-1', ?, ?, 1)"
-    ).bind(id, "RACE-" + id, "مشتری آزمایشی", "09120000000").run();
-
-    const results = await Promise.allSettled([
-      insert(firstDb, "race-booking-a"),
-      insert(secondDb, "race-booking-b")
+      "VALUES (?, ?, 'slot-1', 'business-1', ?, ?, 1)";
+    const results = await runConcurrentSqliteInserts(file, [
+      { sql, params: ["race-booking-a", "RACE-race-booking-a", "مشتری آزمایشی", "09120000000"] },
+      { sql, params: ["race-booking-b", "RACE-race-booking-b", "مشتری آزمایشی", "09120000000"] }
     ]);
     assert.equal(results.filter(result => result.status === "fulfilled").length, 1);
     assert.equal(results.filter(result => result.status === "rejected").length, 1);
@@ -100,7 +126,6 @@ test("two independent SQLite connections cannot reserve the same final service p
     assert.equal(firstRaw.prepare("SELECT reserved_count FROM kh_availability WHERE id = 'slot-1'").get().reserved_count, 1);
   } finally {
     firstRaw.close();
-    secondRaw.close();
     rmSync(directory, { recursive: true, force: true });
   }
 });
@@ -109,12 +134,8 @@ test("two independent SQLite connections cannot book the same final lodging unit
   const directory = mkdtempSync(join(tmpdir(), "khalija-lodging-race-"));
   const file = join(directory, "khalija-test.sqlite");
   const firstRaw = new Database(file);
-  const secondRaw = new Database(file);
   firstRaw.pragma("busy_timeout = 5000");
-  secondRaw.pragma("busy_timeout = 5000");
   firstRaw.exec(schema);
-  const firstDb = createD1SqliteAdapter(firstRaw);
-  const secondDb = createD1SqliteAdapter(secondRaw);
   try {
     firstRaw.prepare("INSERT INTO kh_users (id, display_name) VALUES (?, ?)").run("owner-1", "مالک آزمایشی");
     firstRaw.prepare(
@@ -124,15 +145,12 @@ test("two independent SQLite connections cannot book the same final lodging unit
       "INSERT INTO kh_lodging_units (id, business_id, title, quantity) VALUES (?, ?, ?, ?)"
     ).run("unit-1", "business-1", "اتاق آزمایشی", 1);
 
-    const insert = (db, id) => db.prepare(
-      "INSERT INTO kh_lodging_bookings " +
+    const sql = "INSERT INTO kh_lodging_bookings " +
       "(id, booking_code, unit_id, business_id, customer_name, customer_phone, check_in, check_out, guests, units_count, hold_expires_at) " +
-      "VALUES (?, ?, 'unit-1', 'business-1', 'مهمان آزمایشی', '09120000000', '2099-07-01', '2099-07-04', 1, 1, '2099-06-30T23:59:59.000Z')"
-    ).bind(id, "RACE-ROOM-" + id);
-
-    const results = await Promise.allSettled([
-      insert(firstDb, "race-stay-a").run(),
-      insert(secondDb, "race-stay-b").run()
+      "VALUES (?, ?, 'unit-1', 'business-1', 'مهمان آزمایشی', '09120000000', '2099-07-01', '2099-07-04', 1, 1, '2099-06-30T23:59:59.000Z')";
+    const results = await runConcurrentSqliteInserts(file, [
+      { sql, params: ["race-stay-a", "RACE-ROOM-race-stay-a"] },
+      { sql, params: ["race-stay-b", "RACE-ROOM-race-stay-b"] }
     ]);
     assert.equal(results.filter(result => result.status === "fulfilled").length, 1);
     assert.equal(results.filter(result => result.status === "rejected").length, 1);
@@ -142,7 +160,6 @@ test("two independent SQLite connections cannot book the same final lodging unit
     ).get().n, 1);
   } finally {
     firstRaw.close();
-    secondRaw.close();
     rmSync(directory, { recursive: true, force: true });
   }
 });
