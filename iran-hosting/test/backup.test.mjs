@@ -88,3 +88,65 @@ test("restores a real Khalija schema backup into a separate writable database", 
     await rm(directory, { recursive: true, force: true });
   }
 });
+
+
+test("retains only the newest matching Khalija backups and leaves unrelated files untouched", async () => {
+  const { mkdir, writeFile, readdir, access } = await import("node:fs/promises");
+  const directory = await mkdtemp(join(tmpdir(), "khalija-retention-"));
+  try {
+    await writeFile(join(directory, "khalija-backup-20261201T010000Z.sqlite"), "old");
+    await writeFile(join(directory, "khalija-backup-20261202T010000Z.sqlite"), "middle");
+    await writeFile(join(directory, "khalija-backup-20261203T010000Z.sqlite"), "new");
+    await writeFile(join(directory, "notes.txt"), "keep");
+    await writeFile(join(directory, "khalija-backup-not-a-timestamp.sqlite"), "keep");
+
+    const { pruneKhalijaBackups } = await import("../src/backup.js");
+    const result = await pruneKhalijaBackups(directory, { keepLast: 2 });
+    assert.equal(result.kept.length, 2);
+    assert.equal(result.removed.length, 1);
+    await assert.rejects(() => access(join(directory, "khalija-backup-20261201T010000Z.sqlite")));
+    await access(join(directory, "khalija-backup-20261202T010000Z.sqlite"));
+    await access(join(directory, "khalija-backup-20261203T010000Z.sqlite"));
+    await access(join(directory, "notes.txt"));
+    await access(join(directory, "khalija-backup-not-a-timestamp.sqlite"));
+    assert.equal((await readdir(directory)).length, 4);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("refuses invalid retention counts and never deletes a protected matching database path", async () => {
+  const { writeFile } = await import("node:fs/promises");
+  const directory = await mkdtemp(join(tmpdir(), "khalija-retention-"));
+  const protectedFile = join(directory, "khalija-backup-20261201T010000Z.sqlite");
+  try {
+    await writeFile(protectedFile, "protected");
+    const { pruneKhalijaBackups } = await import("../src/backup.js");
+    await assert.rejects(() => pruneKhalijaBackups(directory, { keepLast: 0 }), /positive/);
+    await assert.rejects(
+      () => pruneKhalijaBackups(directory, { keepLast: 1, protectedPaths: [protectedFile] }),
+      /protected database path/
+    );
+    await access(protectedFile);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("does not follow or remove symbolic links that resemble Khalija backup names", async () => {
+  const { writeFile, symlink, access, lstat } = await import("node:fs/promises");
+  const directory = await mkdtemp(join(tmpdir(), "khalija-retention-"));
+  const outside = join(directory, "outside.txt");
+  const link = join(directory, "khalija-backup-20261201T010000Z.sqlite");
+  try {
+    await writeFile(outside, "keep");
+    await symlink(outside, link);
+    const { pruneKhalijaBackups } = await import("../src/backup.js");
+    const result = await pruneKhalijaBackups(directory, { keepLast: 1 });
+    assert.deepEqual(result.removed, []);
+    assert.equal((await lstat(link)).isSymbolicLink(), true);
+    await access(outside);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
