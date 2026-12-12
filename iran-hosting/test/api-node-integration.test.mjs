@@ -33,6 +33,13 @@ test("real Khalija API serves seeded categories through Node HTTP and SQLite ada
     const data = await categories.json();
     assert.equal(data.items.length, 9);
     assert.ok(data.items.some(item => item.slug === "beauty"));
+    const otpRequest = await fetch(base + "/api/khalija/auth/otp/request", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: base },
+      body: JSON.stringify({ phone: "09123456789", purpose: "login" })
+    });
+    assert.equal(otpRequest.status, 503);
+    assert.deepEqual(await otpRequest.json(), { error: "auth_unavailable" });
     const homepage = await fetch(base + "/");
     assert.equal(homepage.status, 200);
     assert.match(await homepage.text(), /خالی‌جا|KHALIJA/i);
