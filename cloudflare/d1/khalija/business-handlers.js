@@ -111,9 +111,9 @@ export function createKhalijaBusinessHandlers({ db, cryptoImpl = globalThis.cryp
     const auth = await authorizeManager(request, businessId, true);
     if (auth.error) return auth.error;
     const actorRole = auth.business.owner_user_id === auth.session.user_id ? "owner" : auth.business.role;
-    const phone = cleanText(body?.phone, 20).replace(/[\\s()-]/g, "");
+    const phone = cleanText(body?.phone, 20).replace(/[\s()-]/g, "");
     const role = body?.role === undefined ? "staff" : body.role;
-    if (!/^\\+989\\d{9}$/.test(phone) || !["staff", "manager"].includes(role)) {
+    if (!/^\+989\d{9}$/.test(phone) || !["staff", "manager"].includes(role)) {
       return json({ error: "invalid_member_details" }, 400);
     }
     if (role === "manager" && actorRole !== "owner") return json({ error: "owner_only_role_change" }, 403);
