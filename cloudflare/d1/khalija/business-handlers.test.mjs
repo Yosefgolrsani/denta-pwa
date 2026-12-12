@@ -8,10 +8,11 @@ const csrfToken = "B".repeat(43);
 const fixedNow = () => new Date("2026-12-12T10:00:00.000Z");
 
 class FakeD1 {
-  constructor({ session = true, category = true, existing = null } = {}) {
+  constructor({ session = true, category = true, businessCount = 0, entitlement = null } = {}) {
     this.sessionEnabled = session;
     this.categoryEnabled = category;
-    this.existing = existing;
+    this.businessCount = businessCount;
+    this.entitlement = entitlement;
     this.batchStatements = [];
   }
   prepare(sql) {
@@ -32,7 +33,8 @@ class FakeD1 {
         if (sql.includes("FROM kh_categories")) {
           return db.categoryEnabled ? { id: "category-1" } : null;
         }
-        if (sql.includes("FROM kh_businesses WHERE owner_user_id")) return db.existing;
+        if (sql.includes("FROM kh_owner_entitlements")) return db.entitlement;
+        if (sql.includes("COUNT(*) AS total FROM kh_businesses WHERE owner_user_id")) return { total: db.businessCount };
         return null;
       }
     };
@@ -88,12 +90,41 @@ test("business registration rejects inactive or unknown categories", async () =>
   assert.equal((await response.json()).error, "category_unavailable");
 });
 
-test("business registration enforces one business per owner", async () => {
-  const db = new FakeD1({ existing: { id: "existing-business" } });
+test("free owners are limited to one business", async () => {
+  const db = new FakeD1({ businessCount: 1 });
   const handlers = createKhalijaBusinessHandlers({ db, clock: fixedNow });
   const response = await handlers.business_create({ request: makeRequest(validBody), body: validBody });
+  const result = await response.json();
   assert.equal(response.status, 409);
-  assert.equal((await response.json()).error, "business_already_registered");
+  assert.equal(result.error, "business_limit_reached");
+  assert.equal(result.plan, "free");
+  assert.equal(result.limit, 1);
+  assert.equal(db.batchStatements.length, 0);
+});
+
+test("active VIP owners can register additional businesses within their entitlement", async () => {
+  const db = new FakeD1({
+    businessCount: 1,
+    entitlement: { plan_code: "vip", business_limit: 5 }
+  });
+  const handlers = createKhalijaBusinessHandlers({ db, clock: fixedNow });
+  const response = await handlers.business_create({ request: makeRequest(validBody), body: validBody });
+  assert.equal(response.status, 201);
+  assert.equal(db.batchStatements.length, 3);
+});
+
+test("active VIP owners are blocked at their configured business limit", async () => {
+  const db = new FakeD1({
+    businessCount: 3,
+    entitlement: { plan_code: "vip", business_limit: 3 }
+  });
+  const handlers = createKhalijaBusinessHandlers({ db, clock: fixedNow });
+  const response = await handlers.business_create({ request: makeRequest(validBody), body: validBody });
+  const result = await response.json();
+  assert.equal(response.status, 409);
+  assert.equal(result.error, "business_limit_reached");
+  assert.equal(result.plan, "vip");
+  assert.equal(result.limit, 3);
   assert.equal(db.batchStatements.length, 0);
 });
 
