@@ -37,7 +37,7 @@
 
 ### Service slots
 
-The SQLite schema installs triggers that atomically validate capacity and maintain `reserved_count` whenever a booking is inserted, changed, or deleted. The Worker must still use an atomic D1 operation/batch, check the result, and handle the explicit `SERVICE_CAPACITY_UNAVAILABLE` error. Do not manually increment the counter in application code. Pending and confirmed bookings consume capacity; cancellation/rejection/expiry releases it exactly once by changing status. Never report success based only on a browser-side availability check.
+The SQLite schema installs triggers that atomically validate capacity and maintain `reserved_count` whenever a booking is inserted, changed, or deleted. A service booking's `availability_id` and `business_id` are immutable after creation; to move a customer, cancel the old booking and create a new one so the two slot counters cannot drift. The Worker must still use an atomic D1 operation/batch, check the result, and handle the explicit `SERVICE_CAPACITY_UNAVAILABLE` error. Do not manually increment the counter in application code. Pending and confirmed bookings consume capacity; cancellation/rejection/expiry releases it exactly once by changing status. Never report success based only on a browser-side availability check.
 
 ### Lodging
 
