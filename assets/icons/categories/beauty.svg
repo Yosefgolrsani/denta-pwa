@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">زیبایی</title>
+  <desc id="desc">آیکون دسته‌بندی زیبایی در سبک یکپارچه خالی‌جا</desc>
+  <rect x="3" y="3" width="58" height="58" rx="18" fill="#F0E8FF"/>
+  <g stroke="#7139D7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 25c0-6 4-10 10-10s10 4 10 10"/><path d="M20 27h24l-3 23H23z"/><path d="M27 34h10M27 41h10"/><path d="M18 12l-4-4M46 12l4-4"/></g>
+  <circle cx="50" cy="14" r="3" fill="#F8D77A"/>
+</svg>
