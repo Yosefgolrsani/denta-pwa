@@ -62,3 +62,46 @@ export function applyMigrations(database, migrations) {
   }
   return { applied, unchanged };
 }
+
+
+/**
+ * Verify that every required migration is already applied and unchanged.
+ * Unlike applyMigrations, this never creates tables or writes to the database.
+ */
+export function verifyMigrations(database, migrations) {
+  if (!database || typeof database.prepare !== "function" ||
+      typeof database.exec !== "function" || typeof database.transaction !== "function") {
+    throw new TypeError("A better-sqlite3 Database instance is required.");
+  }
+  if (!Array.isArray(migrations)) throw new TypeError("migrations must be an array.");
+
+  const sorted = [...migrations].sort((a, b) => a.name.localeCompare(b.name));
+  const seen = new Set();
+  for (const item of sorted) {
+    if (!item || typeof item.name !== "string" || !VERSION_PATTERN.test(item.name) ||
+        typeof item.sql !== "string" || !item.sql.trim()) {
+      throw new TypeError("Each migration needs a numbered .sql name and non-empty SQL.");
+    }
+    if (seen.has(item.name)) throw new Error(`Duplicate migration: ${item.name}`);
+    seen.add(item.name);
+  }
+
+  const table = database.prepare(
+    "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'khalija_schema_migrations'"
+  ).get();
+  if (!table) throw new Error("Khalija database is not initialized; approve and run the initial migration first.");
+
+  const read = database.prepare(
+    "SELECT sha256 FROM khalija_schema_migrations WHERE name = ?"
+  );
+  const verified = [];
+  for (const item of sorted) {
+    const existing = read.get(item.name);
+    if (!existing) throw new Error(`Required migration has not been applied: ${item.name}`);
+    if (existing.sha256 !== sha256(item.sql)) {
+      throw new Error(`Applied migration was modified: ${item.name}`);
+    }
+    verified.push(item.name);
+  }
+  return { verified };
+}
