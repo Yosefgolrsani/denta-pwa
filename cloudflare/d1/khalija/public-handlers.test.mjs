@@ -68,6 +68,24 @@ test("lodging search filters overlapping confirmed and live pending stays", asyn
   assert.match(db.calls[0].sql, /x\.hold_expires_at > \?/);
 });
 
+test("lodging search supports groups across multiple rooms and binds date placeholders in SQL order", async () => {
+  const db = fakeDb([]);
+  const now = "2026-12-12T12:00:00.000Z";
+  const handlers = createKhalijaPublicHandlers({ db, clock: () => new Date(now) });
+  const url = "https://khalija.test/api/khalija/search/lodging?province=" +
+    encodeURIComponent("خراسان رضوی") + "&city=" + encodeURIComponent("مشهد") +
+    "&check_in=2026-12-20&check_out=2026-12-22&guests=5";
+  const response = await handlers.search_lodging(context(url));
+  assert.equal(response.status, 200);
+  assert.match(db.calls[0].sql, /available\.capacity_guests \* available\.units_remaining\) >= \?/);
+  assert.doesNotMatch(db.calls[0].sql, /u\.capacity_guests >= \?/);
+  assert.deepEqual(db.calls[0].args, [
+    "2026-12-22", "2026-12-20", now,
+    "خراسان رضوی", "مشهد", "2026-12-22", "2026-12-20", now,
+    5, 20, 0
+  ]);
+});
+
 test("report creation requires an authenticated session", async () => {
   const db = fakeDb([]);
   const handlers = createKhalijaPublicHandlers({ db });
