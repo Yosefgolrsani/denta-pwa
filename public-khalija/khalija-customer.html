@@ -176,11 +176,11 @@ $('bookingForm').addEventListener('submit',async e=>{
  err.style.display='none';result.style.display='none';
  if(!selectedSlot&&!selectedStay){announceBookingError('ظرفیت موردنظر انتخاب نشده است.');return}
  const customerName=$('customerName').value.trim(),customerPhone=normalizePhone($('customerPhone').value),customerNote=$('customerNote').value.trim();
- if(customerName.length<2||!/^\+989\d{9}$/.test(customerPhone)){err.textContent='نام و شماره موبایل معتبر وارد کن.';err.style.display='block';return}
+ if(customerName.length<2||!/^\+989\d{9}$/.test(customerPhone)){announceBookingError('نام و شماره موبایل معتبر وارد کن؛ شماره را با ۰۹ شروع کن.');return}
  let endpoint,payload;
  if(selectedStay){
   const checkIn=$('stayBookingIn').value,checkOut=$('stayBookingOut').value,guests=Number($('stayBookingGuests').value),unitsCount=Number($('stayBookingQty').value);
-  if(!checkIn||!checkOut||checkOut<=checkIn||!Number.isInteger(guests)||guests<1||!Number.isInteger(unitsCount)||unitsCount<1||unitsCount>20||guests>Number(selectedStay.capacity_guests)*unitsCount){err.textContent='تاریخ، تعداد مهمان یا تعداد اتاق را بررسی کن.';err.style.display='block';return}
+  const todayLocal=new Date();todayLocal.setHours(0,0,0,0);const checkInDate=checkIn?new Date(checkIn+'T00:00:00'):null;const stayNights=checkIn&&checkOut?Math.round((new Date(checkOut+'T00:00:00')-new Date(checkIn+'T00:00:00'))/86400000):0;if(!checkIn||!checkOut||!checkInDate||checkInDate<todayLocal||!Number.isFinite(stayNights)||stayNights<1||stayNights>90||!Number.isInteger(guests)||guests<1||guests>30||!Number.isInteger(unitsCount)||unitsCount<1||unitsCount>20||guests>Number(selectedStay.capacity_guests)*unitsCount){announceBookingError('تاریخ ورود باید از امروز به بعد باشد؛ خروج باید بعد از ورود و حداکثر ۹۰ شب بعد باشد. تعداد مهمان و واحد را هم بررسی کن.');return}
   endpoint=bookingPaths.lodging;payload={unitId:selectedStay.unit_id,customerName,customerPhone,customerNote,checkIn,checkOut,guests,unitsCount};
  }else{
   endpoint=bookingPaths.service;payload={availabilityId:selectedSlot.id,customerName,customerPhone,customerNote,quantity:1};
