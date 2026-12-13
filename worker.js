@@ -251,7 +251,7 @@ export default {
       headers.delete("ETag");
       headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
       headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
-      headers.set("Referrer-Policy", "no-referrer");
+      headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
       return new Response(updated, { status: response.status, statusText: response.statusText, headers });
     };
 
