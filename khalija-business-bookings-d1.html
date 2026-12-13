@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#6427A8">
+<link rel="manifest" href="/khalija-manifest.webmanifest"><link rel="icon" href="/khalija-icon.svg" type="image/svg+xml">
+<title>مدیریت رزروها | خالی‌جا</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--p:#6427A8;--lav:#F1E8FF;--line:#E5D8F5;--ink:#43206B;--muted:#806F91}*{box-sizing:border-box}
+body{margin:0;background:var(--lav);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.8}
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.brand{font-weight:900;color:var(--p)}.brand small{display:block;font-size:9px;letter-spacing:2px;direction:ltr}
+button{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}main{max-width:900px;margin:22px auto;padding:0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+h1{font-size:21px;color:var(--p);margin:0}h2{font-size:16px;color:var(--p);margin:0}
+.muted,small{color:var(--muted);font-size:11px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{font-size:10px;padding:4px 9px;border-radius:20px;background:var(--lav);color:var(--p)}
+.approved{background:#eaf5ef;color:#28785e}.bad{background:#faecea;color:#a64e47}
+.item{padding:12px 0;border-top:1px solid #f0eaf6;font-size:12px}.item:first-child{border-top:0}
+.item small{display:block;margin-top:3px}.empty{padding:16px;text-align:center;border:1px dashed var(--line);border-radius:11px;color:var(--muted);font-size:12px}
+.notice{background:var(--lav);padding:11px;border-radius:10px;font-size:11px;margin-top:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.confirm{background:#eaf5ef;color:#28785e}.cancel{background:#faecea;color:#a64e47}
+#loading{text-align:center;padding:35px;color:var(--muted)}#error{display:none;background:#fff0ef;color:#a64e47;padding:14px;border-radius:12px}
+@media(max-width:600px){h1{font-size:18px}.card{padding:13px}}
+</style>
+</head>
+<body>
+<header><div class="brand">خالی‌جا<small>K H A L I J A</small></div><div class="row"><button id="refreshAll">به‌روزرسانی</button><button id="logout">خروج</button></div></header>
+<main>
+<h1>مرکز مدیریت رزروها</h1><p class="muted">اطلاعات این صفحه فقط از API مستقل خالی‌جا دریافت می‌شود.</p>
+<div id="loading">در حال بررسی ورود امن…</div><div id="error" role="alert"></div>
+<section id="content" hidden>
+<article class="card"><div class="row"><div><h2 id="businessTitle">کسب‌وکار</h2><div id="businessMeta" class="muted"></div></div><span id="role" class="pill"></span></div>
+<div class="notice">تأیید یا لغو رزرو به معنی دریافت یا بازپرداخت وجه نیست. هرگونه پرداخت باید جداگانه و شفاف با مشتری هماهنگ شود.</div></article>
+<article class="card"><div class="row"><h2>رزرو خدمات</h2><button id="refreshServices">به‌روزرسانی</button></div><div id="serviceBookings"><div class="empty">در حال دریافت…</div></div></article>
+<article class="card"><div class="row"><h2>رزرو اتاق و اقامتگاه</h2><button id="refreshLodging">به‌روزرسانی</button></div><div id="lodgingBookings"><div class="empty">در حال دریافت…</div></div></article>
+<article class="card"><h2>خدمات و ظرفیت‌های فعال</h2><div id="serviceSummary" class="muted">در حال دریافت…</div><div id="availabilitySummary" class="muted"></div></article>
+</section>
+<footer class="muted" style="text-align:center;padding:20px">خالی‌جا · پنل آزمایشی مستقل D1</footer>
+</main>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+let csrfToken='',businessId='',memberRole='owner';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dt=v=>{try{return new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium',timeStyle:'short'}).format(new Date(v))}catch{return String(v||'—')}};
+const labels={pending:'در انتظار بررسی',confirmed:'تأیید شده',cancelled:'لغو شده',rejected:'رد شده',completed:'تکمیل‌شده'};
+async function api(path,options={}){
+ const headers={'accept':'application/json',...(options.body?{'content-type':'application/json'}:{}),...(options.method&&options.method!=='GET'?{'x-khalija-csrf':csrfToken}:{}),...(options.headers||{})};
+ const response=await fetch('/api/khalija'+path,{method:options.method||'GET',credentials:'same-origin',cache:'no-store',headers,body:options.body?JSON.stringify(options.body):undefined});
+ let data={};try{data=await response.json()}catch{}
+ if(!response.ok){const error=new Error(data.message||data.error||'درخواست ناموفق بود');error.status=response.status;throw error}
+ return data;
+}
+function showError(message){$('loading').hidden=true;$('error').style.display='block';$('error').textContent=message}
+function statePill(status){return '<span class="pill '+(status==='confirmed'?'approved':(['cancelled','rejected','expired'].includes(status)?'bad':'') )+'">'+esc(labels[status]||status||'—')+'</span>'}
+function renderBooking(x,type,staff){
+ const when=type==='service'?(dt(x.starts_at)+(x.ends_at?' تا '+dt(x.ends_at):'')):(dt(x.check_in)+' تا '+dt(x.check_out));
+ const title=type==='service'?(x.service_title||'خدمت'):(x.unit_title||'اقامتگاه');
+ const name=staff?'':(x.customer_name||'');
+ const phone=staff?'':(x.customer_phone||'');
+ const note=staff?'':(x.customer_note||'');
+ const canAct=!staff&&(x.status==='pending'||x.status==='confirmed');
+ const actions=canAct?'<div class="actions">'+(x.status==='pending'?'<button class="confirm" data-status="confirmed" data-id="'+esc(x.id)+'">تأیید رزرو</button><button class="cancel" data-status="rejected" data-id="'+esc(x.id)+'">رد درخواست</button>':'')+'<button class="cancel" data-status="cancelled" data-id="'+esc(x.id)+'">لغو رزرو</button></div>':'';
+ return '<div class="item"><div class="row"><strong>'+esc(title)+'</strong>'+statePill(x.status)+'</div>'+
+ (name?'<small>نام مشتری: '+esc(name)+'</small>':'')+
+ (phone?'<small>تماس: <a href="tel:'+esc(phone)+'">'+esc(phone)+'</a></small>':'')+
+ '<small>زمان: '+esc(when)+'</small>'+
+ (type==='lodging'?'<small>تعداد واحد: '+esc(x.units_count??'—')+' · مهمان: '+esc(x.guests??'—')+'</small>':'<small>تعداد ظرفیت: '+esc(x.quantity??1)+'</small>')+
+ (x.created_at?'<small>ثبت درخواست: '+esc(dt(x.created_at))+'</small>':'')+
+ (x.hold_expires_at?'<small>پایان مهلت نگهداری: '+esc(dt(x.hold_expires_at))+'</small>':'')+
+ (note?'<small>توضیحات: '+esc(note)+'</small>':'')+actions+'</div>';
+}
+async function loadBookings(){
+ const [service,lodging]=await Promise.all([
+  api('/businesses/'+encodeURIComponent(businessId)+'/bookings'),
+  api('/businesses/'+encodeURIComponent(businessId)+'/lodging-bookings')
+ ]);
+ const staff=memberRole==='staff'||service.staffView===true||lodging.staffView===true;
+ $('serviceBookings').innerHTML=service.items?.length?service.items.map(x=>renderBooking(x,'service',staff)).join(''):'<div class="empty">درخواستی برای رزرو خدمات ثبت نشده است.</div>';
+ $('lodgingBookings').innerHTML=lodging.items?.length?lodging.items.map(x=>renderBooking(x,'lodging',staff)).join(''):'<div class="empty">درخواستی برای رزرو اقامتگاه ثبت نشده است.</div>';
+ if(staff){document.querySelectorAll('[data-status]').forEach(el=>el.remove());}
+}
+async function updateBooking(id,status,button){
+ if(!confirm(status==='confirmed'?'این رزرو را تأیید می‌کنی؟':status==='rejected'?'این درخواست را رد می‌کنی؟':'این رزرو را لغو می‌کنی؟'))return;
+ button.disabled=true;
+ try{await api('/bookings/'+encodeURIComponent(id)+'/status',{method:'PATCH',body:{status}});await loadBookings()}
+ catch(e){alert('عملیات انجام نشد: '+e.message);button.disabled=false}
+}
+async function loadCatalog(){
+ const [services,availability]=await Promise.all([
+  api('/businesses/'+encodeURIComponent(businessId)+'/services'),
+  api('/businesses/'+encodeURIComponent(businessId)+'/availability')
+ ]);
+ $('serviceSummary').innerHTML=services.items?.length?services.items.map(x=>'<div class="item"><strong>'+esc(x.title)+'</strong><small>'+esc(x.duration_minutes)+' دقیقه · '+(x.price_toman==null?'قیمت ثبت نشده':Number(x.price_toman).toLocaleString('fa-IR')+' تومان')+' · '+(x.is_active?'فعال':'غیرفعال')+'</small></div>').join(''):'<div class="empty">خدمتی ثبت نشده است.</div>';
+ $('availabilitySummary').innerHTML=availability.items?.length?'<h3>ظرفیت‌های اخیر</h3>'+availability.items.slice(0,30).map(x=>'<div class="item">'+esc(x.service_title)+' · '+esc(dt(x.starts_at))+' · '+esc(x.reserved_count)+' از '+esc(x.capacity)+' رزرو شده</div>').join(''):'<div class="empty">ظرفیتی ثبت نشده است.</div>';
+}
+async function refresh(){await Promise.all([loadBookings(),loadCatalog()])}
+async function init(){
+ try{
+  const me=await api('/auth/me');
+  if(!me.authenticated||!me.business){location.replace('/khalija-manager-login.html');return}
+  csrfToken=me.csrfToken||'';businessId=me.business.id;memberRole=me.business.role||'owner';
+  if(!csrfToken)throw Error('توکن امنیتی دریافت نشد؛ دوباره وارد حساب شو.');
+  const profile=await api('/businesses/'+encodeURIComponent(businessId));
+  const b=profile.business||{};
+  $('businessTitle').textContent=b.title||me.business.title||'کسب‌وکار من';
+  $('businessMeta').textContent=[b.province,b.city,b.address].filter(Boolean).join(' · ');
+  $('role').textContent=memberRole==='staff'?'دسترسی کارمند':memberRole==='manager'?'مدیر':'مالک';
+  await refresh();$('loading').hidden=true;$('content').hidden=false;
+ }catch(e){if(e.status===401){location.replace('/khalija-manager-login.html');return}showError('دریافت اطلاعات پنل ناموفق بود: '+e.message)}
+}
+$('refreshAll').addEventListener('click',()=>refresh().catch(e=>alert(e.message)));
+$('refreshServices').addEventListener('click',()=>loadBookings().catch(e=>alert(e.message)));
+$('refreshLodging').addEventListener('click',()=>loadBookings().catch(e=>alert(e.message)));
+$('serviceBookings').addEventListener('click',e=>{const b=e.target.closest('[data-status]');if(b)updateBooking(b.dataset.id,b.dataset.status,b)});
+$('lodgingBookings').addEventListener('click',e=>{const b=e.target.closest('[data-status]');if(b)updateBooking(b.dataset.id,b.dataset.status,b)});
+$('logout').addEventListener('click',async()=>{try{await api('/auth/logout',{method:'POST'})}catch{}location.href='/khalija-manager-login.html'});
+init();
+})();
+</script>
+</body></html>

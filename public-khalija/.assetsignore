@@ -1,0 +1,7 @@
+# Only reviewed static Khalija frontend files are kept in this directory.
+# Never publish tests, database migrations, Wrangler configs, source maps or docs.
+**/*.test.*
+*.sql
+*.jsonc
+*.md
+*.map

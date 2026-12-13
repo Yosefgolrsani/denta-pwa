@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#6427A8"><link rel="manifest" href="/khalija-manifest.webmanifest"><link rel="icon" href="/khalija-icon.svg" type="image/svg+xml"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="خالی‌جا">
+<title>پیدا کردن ظرفیت خالی | خالی‌جا</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--n:#6427A8;--g:#9B65E8;--c:#F1E8FF;--ink:#43206B;--m:#806F91;--l:#E5D8F5;--green:#28785e;--red:#a64e47}
+*{box-sizing:border-box} :focus-visible{outline:3px solid #6427A8;outline-offset:3px} body{margin:0;background:var(--c);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.9}
+header{background:#FCFAFF;border-bottom:1px solid var(--l);padding:13px 18px;position:sticky;top:0;z-index:5}
+.nav{max-width:1000px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:21px;font-weight:900;color:var(--n)}.brand small{display:block;font-size:9px;letter-spacing:3px;color:#9a8b78;direction:ltr}
+a{color:inherit;text-decoration:none}#installApp{display:inline-block;background:#9B65E8;color:#43206B;border:0;border-radius:10px;padding:8px 12px;font:inherit;font-size:11px;font-weight:800}.manager{font-size:11px;color:var(--n);border:1px solid var(--l);padding:8px 12px;border-radius:10px;background:white}
+main{max-width:1000px;margin:26px auto;padding:0 14px}
+.hero{background:linear-gradient(125deg,#4D1D80,#6427A8);color:white;border-radius:22px;padding:24px 22px;margin-bottom:18px}
+.hero h1{font-size:23px;margin:0 0 5px}.hero p{font-size:12px;color:#d5dfeb;margin:0}
+.card{background:white;border:1px solid var(--l);border-radius:16px;padding:16px;margin:14px 0}
+.filters{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:9px;align-items:end}
+label{display:block;font-size:11px;color:var(--m);margin-bottom:5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--l);border-radius:10px;background:#fffdfa;font:inherit;font-size:12px;color:var(--ink);outline-color:var(--g)}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 15px;font-size:12px;font-weight:800}
+.primary{background:var(--n);color:white}.gold{background:var(--g);color:#43206B}.secondary{background:white;color:var(--n);border:1px solid var(--l)}
+#message{font-size:11px;color:var(--m);padding:8px 2px}
+#results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.slot{background:white;border:1px solid var(--l);border-radius:15px;padding:15px;min-width:0}
+.slot h2{font-size:16px;color:var(--n);margin:0 0 2px}.muted{font-size:11px;color:var(--m)}
+.chip{display:inline-block;background:#fff3e3;color:#98652d;padding:3px 9px;border-radius:30px;font-size:10px;margin:5px 0}
+.time{font-size:13px;font-weight:800;color:var(--n);margin:8px 0 2px}
+.price{font-size:12px;font-weight:800;color:var(--green)}
+.note{font-size:11px;background:#fbf8f2;padding:7px 9px;border-radius:9px;margin:9px 0;color:#78664f}
+.slot button{width:100%;margin-top:10px}
+.empty{grid-column:1/-1;text-align:center;padding:25px;border:1px dashed #ded8cc;border-radius:13px;color:var(--m);font-size:12px;background:#fff}
+#modal{display:none;position:fixed;inset:0;background:#101d31a8;z-index:10;padding:18px;overflow:auto}
+.dialog{max-width:470px;margin:5vh auto;background:#fff;border-radius:18px;padding:18px}
+.dialog h2{font-size:18px;color:var(--n);margin:0}.dialog p{font-size:11px;color:var(--m)}
+.dialog input,.dialog textarea{margin-bottom:11px}.dialog textarea{min-height:75px;resize:vertical}
+.actions{display:flex;gap:8px}.actions button{flex:1}
+#bookingResult{display:none;background:#eef7f1;color:var(--green);padding:12px;border-radius:11px;font-size:12px;overflow-wrap:anywhere}
+#bookingError{display:none;background:#faecea;color:var(--red);padding:10px;border-radius:10px;font-size:11px;margin:8px 0}
+footer{text-align:center;color:#9aa2ad;font-size:10px;padding:22px}
+@media(max-width:700px){.filters{grid-template-columns:1fr 1fr}.filters .wide{grid-column:1/-1}.filters button{width:100%}#results{grid-template-columns:1fr}.hero{padding:20px 17px}.hero h1{font-size:20px}}
+@import url("https://unpkg.com/leaflet@1.9.4/dist/leaflet.css");
+#serviceMap{height:360px;border-radius:14px;z-index:1}.map-fullscreen{position:fixed!important;inset:0!important;z-index:1000!important;margin:0!important;border-radius:0!important;padding:10px!important;overflow-y:auto!important;background:#FCFAFF!important}.map-fullscreen #serviceMap{height:calc(100dvh - 235px);min-height:280px}.map-fullscreen .map-fullscreen-hint{display:none}.map-fullscreen .service-map-tools{gap:6px}.map-fullscreen .service-map-tools button{padding:8px 10px}.service-map-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.service-map-tools button{background:#fff;border:1px solid var(--l);color:var(--n)}.stay-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}.stay-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stay-result{border:1px solid var(--l);border-radius:12px;padding:12px;margin:8px 0;background:#fff}.stay-result h3{font-size:14px;margin:0;color:var(--n)}.stay-result small{color:var(--m)}.stay-result strong{color:var(--green)}@media(max-width:700px){.stay-grid{grid-template-columns:1fr}#serviceMap{height:300px}}
+/* خوانایی بهتر در موبایل، بزرگ‌نمایی متن و لمس آسان‌تر */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-wrap:anywhere}
+label{font-size:13px;color:#675579}
+input,select,textarea{font-size:16px;min-height:44px}
+button{font-size:14px;min-height:44px}
+#installApp,.manager{font-size:13px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.muted,#message,.dialog p{font-size:13px;color:#675579}
+.hero p{font-size:14px;color:#F1E8FF}
+.brand small{color:#675579}
+.gold{background:#B98AF0;color:#32134F}
+#serviceMap{max-width:100%;touch-action:pan-x pan-y}
+.slot,.stay-result,.card{min-width:0;overflow-wrap:anywhere}
+@media(max-width:700px){
+ header .nav{align-items:flex-start;flex-wrap:wrap}
+ header .nav>div{width:100%;display:flex;flex-wrap:wrap}
+ header .nav>div>*{flex:1 1 130px;text-align:center}
+ main{margin:14px auto;padding:0 10px}
+ .card{padding:13px}
+ .service-map-tools>*{max-width:100%}
+ .service-map-tools button{flex:1 1 130px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"></head>
+<body>
+<header><nav class="nav"><a class="brand" href="/khalija-customer.html"><img src="/khalija-mascot.svg" alt="عروسک خالی‌جا" style="width:48px;height:48px;object-fit:contain;vertical-align:middle;margin-left:7px">خالی‌جا<small>K H A L I J A</small></a><div style="display:flex;gap:7px;align-items:center"><button id="installApp" type="button">نصب خالی‌جا</button><a class="manager" href="/khalija-install.html">راهنمای نصب</a><a class="manager" href="/khalija-manager-login.html">ورود مدیر کسب‌وکار</a></div></nav></header>
+<main>
+<section class="hero"><h1>ظرفیت خالی مناسب خودت را پیدا کن</h1><p>بدون ساخت حساب، خدمات و زمان‌های آزاد کسب‌وکارهای تأییدشده را جستجو و درخواست رزرو ثبت کن.</p></section>
+<section class="card">
+<form id="searchForm" class="filters">
+<div class="wide"><label for="q">نام کسب‌وکار یا خدمت</label><input id="q" maxlength="100" placeholder="مثلاً آرایشگاه، صافکاری، نقاشی خودرو، مکانیکی، هتل…"></div>
+<div><label for="province">استان</label><input id="province" maxlength="60" placeholder="مثلاً تهران"></div>
+<div><label for="city">شهر</label><input id="city" maxlength="60" placeholder="مثلاً اندیشه"></div>
+<div><label for="category">دسته‌بندی</label><select id="category"><option value="">همه دسته‌ها</option></select></div>
+<div><button class="primary" type="submit">جستجو</button></div>
+</form>
+<div id="message" role="status">در حال دریافت ظرفیت‌های آزاد…</div>
+</section>
+<section class="card" id="staySearch"><h2 style="font-size:17px;color:var(--n);margin:0 0 5px">اقامتگاه و اتاق خالی در مقصد</h2><p class="muted">شهر مقصد و تاریخ سفر را وارد کن؛ فقط اتاق‌های دارای موجودی واقعی نمایش داده می‌شوند.</p><form id="stayForm" class="stay-controls"><div><label for="stayCity">شهر مقصد</label><input id="stayCity" required maxlength="60" placeholder="مثلاً مشهد یا رامسر"></div><div><label for="stayGuests">تعداد مهمان</label><input id="stayGuests" type="number" min="1" max="30" value="2" required></div><div><label for="stayIn">تاریخ ورود</label><input id="stayIn" type="date" required></div><div><label for="stayOut">تاریخ خروج</label><input id="stayOut" type="date" required></div><button class="gold" type="submit" style="grid-column:1/-1">جستجوی اتاق‌های خالی روی نقشه</button></form><div id="stayMessage" class="muted" role="status" style="margin:10px 0">برای شروع، شهر مقصد و تاریخ سفر را وارد کن.</div><div class="stay-grid"><div id="stayResults" role="list" aria-label="فهرست متنی اقامتگاه‌های دارای ظرفیت" aria-live="polite"><div class="empty" role="listitem">نتایج اقامتگاه‌ها اینجا نمایش داده می‌شود.</div></div><div class="muted" style="border:1px dashed var(--l);border-radius:12px;padding:14px;align-self:start">نتایج اقامتگاه پس از جستجو روی نقشه یکپارچه خالی‌جا در پایین همین بخش نمایش داده می‌شوند. فقط مکان‌هایی که مختصات واقعی دارند نشانگر خواهند داشت.</div></div></section><section class="card" id="serviceMapCard"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2 style="font-size:17px;color:var(--n);margin:0">نقشه یکپارچه خالی‌جا</h2><p class="muted" style="margin:3px 0">خدمات، آرایشگاه، کلینیک، باشگاه، هتل، اتاق، سوئیت و ویلا</p></div><button type="button" id="toggleMapFullscreen" class="primary" aria-pressed="false">⛶ نمایش تمام‌صفحه نقشه</button></div><form id="mapPlaceForm" class="service-map-tools" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0"><label for="mapPlaceQuery" style="margin:0">رفتن به شهر یا محله</label><input id="mapPlaceQuery" maxlength="120" placeholder="مثلاً مشهد، اندیشه یا میدان آزادی" style="flex:1;min-width:190px" autocomplete="off"><button type="submit" id="mapPlaceSearch" class="secondary">پیدا کردن روی نقشه</button><span id="mapPlaceStatus" class="muted" role="status" aria-live="polite">نام شهر یا محله را وارد کن تا نقشه به آنجا برود.</span></form><div class="service-map-tools"><button type="button" id="locateMe">فیلتر فاصله خدمات با GPS</button><label for="radiusSelect" style="margin:0">شعاع خدمات</label><select id="radiusSelect" style="width:auto;min-width:90px"><option value="5">۵ کیلومتر</option><option value="10" selected>۱۰ کیلومتر</option><option value="20">۲۰ کیلومتر</option><option value="50">۵۰ کیلومتر</option></select><button type="button" id="clearNearby">لغو جستجوی نزدیک</button><span class="muted" id="serviceMapMessage" role="status" aria-live="polite">برای دیدن مکان‌های ثبت‌شده، جستجو کن.</span></div><p id="mapKeyboardHelp" class="muted">راهنمای دسترس‌پذیری نقشه: با کلید Tab بین نقشه، نشانگرها و کنترل‌ها حرکت کن؛ با کلیدهای جهت‌نما نقشه را جابه‌جا کن؛ با + و − بزرگ‌نمایی کن؛ روی نشانگر Enter یا فاصله را بزن. اگر استفاده از نقشه تصویری دشوار است، فهرست متنی نتایج خدمات و اقامتگاه‌ها در همین صفحه در دسترس است.</p><div class="service-map-tools" style="border:1px dashed var(--l);border-radius:12px;padding:10px"><label for="neshanMapKey" style="margin:0">آزمایش نقشهٔ تعاملی نشان (کلید وب)</label><input id="neshanMapKey" type="password" inputmode="text" autocomplete="off" spellcheck="false" placeholder="کلید وب نشان را فقط همین‌جا وارد کن" style="flex:1;min-width:190px"><button type="button" id="activateNeshanMap" class="gold">آزمایش نقشه نشان</button><span id="neshanMapTestStatus" class="muted" role="status" aria-live="polite">کلید فقط در حافظه همین صفحه استفاده می‌شود و ذخیره یا ارسال به خالی‌جا نمی‌شود.</span></div><div id="serviceMap" role="region" tabindex="0" aria-label="نقشه تعاملی ظرفیت‌های خالی خالی‌جا" aria-describedby="mapKeyboardHelp serviceMapMessage"></div><div class="muted" style="margin-top:6px">مکان شما فقط با زدن دکمه و اجازه مرورگر دریافت می‌شود. فیلتر فاصله روی خدمات اعمال می‌شود و جستجوی اقامتگاه در شهر مقصد مستقل می‌ماند. نشانگرها فقط با مختصات واقعی ثبت‌شده نمایش داده می‌شوند.</div></section><section class="card" aria-labelledby="serviceResultsHeading"><h2 id="serviceResultsHeading" style="font-size:17px;color:var(--n);margin:0 0 10px">فهرست متنی ظرفیت‌های خدماتی</h2><div id="results" role="list" aria-label="فهرست متنی ظرفیت‌های خدماتی" aria-live="polite"></div></section>
+</main>
+<footer>خالی‌جا · هر ظرفیت خالی، یک فرصت تازه!</footer>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<div class="dialog">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="modalTitle">درخواست رزرو</h2><button class="secondary" type="button" id="closeModal">بستن</button></div>
+<p id="selectedInfo"></p>
+<form id="bookingForm">
+<div id="stayBookingFields" style="display:none;background:#fbf8f2;padding:12px;border-radius:12px;margin:10px 0"><div class="muted" id="stayBookingSummary"></div><label for="stayBookingIn">تاریخ ورود</label><input id="stayBookingIn" type="date"><label for="stayBookingOut">تاریخ خروج</label><input id="stayBookingOut" type="date"><label for="stayBookingGuests">تعداد مهمان</label><input id="stayBookingGuests" type="number" min="1" max="30" value="2"><label for="stayBookingQty">تعداد اتاق/واحد</label><input id="stayBookingQty" type="number" min="1" max="20" value="1"><div id="stayBookingEstimate" class="price" style="margin-top:8px"></div><div class="muted">مبلغ برآوردی بر اساس قیمت هر شب است؛ هزینه‌های احتمالی دیگر جداگانه اعلام می‌شوند.</div></div><label for="customerName">نام و نام خانوادگی</label><input id="customerName" maxlength="100" required autocomplete="name" placeholder="نام شما">
+<label for="customerPhone">شماره موبایل</label><input id="customerPhone" type="tel" inputmode="tel" maxlength="16" required autocomplete="tel" placeholder="09123456789">
+<label for="customerNote">توضیحات (اختیاری)</label><textarea id="customerNote" maxlength="500" placeholder="در صورت نیاز توضیح کوتاهی بنویس…"></textarea>
+<div id="bookingError" role="alert" aria-live="assertive" aria-atomic="true" tabindex="-1"></div><div id="bookingResult" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div>
+<div class="actions" style="margin-top:12px"><button class="gold" type="submit" id="submitBooking">ثبت درخواست رزرو</button><button class="secondary" type="button" id="cancelBooking">انصراف</button></div>
+</form>
+</div></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+let apiGet=null,apiPost=null,bookingPaths=null,apiPaths=null,adaptItems=null,adaptCategory=null,adaptServiceSearchItem=null,adaptLodgingSearchItem=null,apiOrigin='',allSlots=[],selectedSlot=null,selectedStay=null,stayRows=[],allStayRows=[],serviceMap=null,serviceLayer=null,lodgingLayer=null,routeLayer=null,userMarker=null,userLocation=null,nearbyMode=false,radiusKm=10,serviceMarkerIndex=new Map(),stayMarkerIndex=new Map();
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const faDate=v=>new Intl.DateTimeFormat('fa-IR',{dateStyle:'full',timeStyle:'short'}).format(new Date(v));
+const digits=s=>String(s||'').replace(/[۰-۹٠-٩]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)>=0?'۰۱۲۳۴۵۶۷۸۹'.indexOf(d):'0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]);
+function normalizePhone(v){let n=digits(v).replace(/[^0-9+]/g,'');if(n.startsWith('0098'))n='+98'+n.slice(4);else if(n.startsWith('98'))n='+98'+n.slice(2);return n}
+function showMessage(t){$('message').textContent=t}
+function priceText(slot){const p=slot.price_amount??slot.service?.price_amount;if(p===null||p===undefined)return 'قیمت توافقی یا اعلام‌نشده';return Number(p).toLocaleString('fa-IR')+' '+(slot.service?.price_unit||'تومان')}
+function render(){
+ const term=$('q').value.trim().toLocaleLowerCase(),province=$('province').value.trim().toLocaleLowerCase(),city=$('city').value.trim().toLocaleLowerCase(),cat=$('category').value;
+ let found=allSlots.filter(s=>{
+  const b=s.business||{},sv=s.service||{},c=b.category||{};
+  const hay=[b.name,sv.title,b.city,b.province,b.neighborhood,c.name_fa].join(' ').toLocaleLowerCase();
+  return (!term||hay.includes(term))&&(!province||(b.province||'').toLocaleLowerCase().includes(province))&&(!city||(b.city||'').toLocaleLowerCase().includes(city))&&(!cat||c.slug===cat);
+ });
+ if(nearbyMode&&userLocation)found=found.filter(s=>distanceKm(userLocation,s.business?.location_lat,s.business?.location_lng)<=radiusKm).sort((a,b)=>distanceKm(userLocation,a.business?.location_lat,a.business?.location_lng)-distanceKm(userLocation,b.business?.location_lat,b.business?.location_lng));
+ updateServiceMap(found);
+ $('results').innerHTML=found.length?found.map((s,i)=>{
+  const b=s.business||{},sv=s.service||{};
+  return '<article class="slot" role="listitem" aria-label="ظرفیت '+esc(b.name||'کسب‌وکار')+'، خدمت '+esc(sv.title||'خدمت')+'"><span class="chip">'+esc(b.category?.name_fa||'خدمات')+'</span><h2>'+esc(b.name||'کسب‌وکار')+'</h2><div class="muted">'+esc([b.province,b.city,b.neighborhood].filter(Boolean).join(' · '))+'</div>'+(nearbyMode&&userLocation?'<div class="muted">فاصله مستقیم: '+(Number.isFinite(distanceKm(userLocation,b.location_lat,b.location_lng))?distanceKm(userLocation,b.location_lat,b.location_lng).toFixed(1).replace('.', '٫')+' کیلومتر':'موقعیت ثبت نشده')+'</div>':'')+'<div class="muted">خدمت: '+esc(sv.title||'خدمت')+'</div><div class="time">'+esc(faDate(s.starts_at))+'</div><div class="muted">تا '+esc(faDate(s.ends_at))+'</div><div class="price">'+esc(priceText(s))+'</div><div class="muted">ظرفیت باقی‌مانده: '+esc(s.capacity_remaining??1)+' نفر</div>'+(s.note?'<div class="note">'+esc(s.note)+'</div>':'')+(Number.isFinite(Number(b.location_lat))&&Number.isFinite(Number(b.location_lng))&&b.location_lat!==null&&b.location_lng!==null?'<button class="secondary" type="button" data-preview-route data-route-lat="'+Number(b.location_lat)+'" data-route-lng="'+Number(b.location_lng)+'">نمایش مسیر روی نقشه خالی‌جا</button><button class="gold" type="button" data-route-lat="'+Number(b.location_lat)+'" data-route-lng="'+Number(b.location_lng)+'">راهنمای مسیر با نشان</button>':'')+'<button class="secondary" type="button" data-map-business="'+esc(b.id)+'">نمایش روی نقشه</button><button class="primary" type="button" data-slot="'+i+'">درخواست این ظرفیت</button></article>';
+ }).join(''):'<div class="empty" role="listitem">در حال حاضر ظرفیت آزاد و قابل رزرو مطابق جستجوی شما پیدا نشد.</div>';
+ [...$('results').querySelectorAll('[data-slot]')].forEach(btn=>btn.addEventListener('click',()=>openBooking(found[Number(btn.dataset.slot)])));
+ [...$('results').querySelectorAll('[data-map-business]')].forEach(btn=>btn.addEventListener('click',()=>{const marker=serviceMarkerIndex.get(btn.dataset.mapBusiness);$('serviceMapCard').scrollIntoView({behavior:'smooth',block:'center'});if(marker&&serviceMap){serviceMap.setView(marker.getLatLng(),16);focusAccessibleMapMarker(marker,'نشانگر کسب‌وکار انتخاب‌شده')}else{$('serviceMapMessage').textContent='برای این کسب‌وکار مختصات واقعی ثبت نشده است.';$('serviceMapCard').scrollIntoView({behavior:'smooth',block:'center'})}}));
+}
+let bookingReturnFocus=null;
+function showBookingDialog(){bookingReturnFocus=document.activeElement;$('modal').style.display='block';$('closeModal').focus()}
+function openBooking(slot){selectedSlot=slot;selectedStay=null;$('bookingForm').reset();$('stayBookingFields').style.display='none';$('customerName').style.display='';$('customerPhone').style.display='';$('customerNote').style.display='';$('bookingError').style.display='none';$('bookingResult').style.display='none';$('submitBooking').disabled=false;$('submitBooking').style.display='';$('cancelBooking').textContent='انصراف';$('selectedInfo').textContent=(slot.business?.name||'')+' · '+(slot.service?.title||'')+' · '+faDate(slot.starts_at);showBookingDialog()}
+function openStayBooking(row){selectedSlot=null;selectedStay=row;$('bookingForm').reset();$('stayBookingFields').style.display='block';$('customerName').style.display='block';$('customerPhone').style.display='block';$('customerNote').style.display='block';$('stayBookingIn').value=$('stayIn').value;$('stayBookingOut').value=$('stayOut').value;$('stayBookingGuests').value=$('stayGuests').value;$('stayBookingQty').value='1';$('stayBookingIn').min=$('stayIn').min;$('stayBookingOut').min=$('stayBookingIn').value;$('stayBookingSummary').textContent=row.business_name+' · '+row.unit_title+' · '+Number(row.nightly_rate).toLocaleString('fa-IR')+' تومان / شب · ظرفیت هر واحد '+row.capacity_guests+' نفر';$('bookingError').style.display='none';$('bookingResult').style.display='none';$('submitBooking').disabled=false;$('submitBooking').style.display='';$('cancelBooking').textContent='انصراف';$('selectedInfo').textContent='درخواست رزرو اقامتگاه';updateStayEstimate();showBookingDialog()}
+function updateStayEstimate(){if(!selectedStay)return;const ci=new Date($('stayBookingIn').value+'T00:00:00'),co=new Date($('stayBookingOut').value+'T00:00:00'),qty=Number($('stayBookingQty').value),guests=Number($('stayBookingGuests').value),nights=Math.round((co-ci)/86400000);const valid=Number.isFinite(nights)&&nights>0&&nights<=90&&Number.isInteger(qty)&&qty>0&&Number.isInteger(guests)&&guests>0&&guests<=Number(selectedStay.capacity_guests)*qty;$('stayBookingEstimate').textContent=valid?'مبلغ برآوردی '+(Number(selectedStay.nightly_rate)*nights*qty).toLocaleString('fa-IR')+' تومان · '+nights.toLocaleString('fa-IR')+' شب':'تاریخ یا تعداد اتاق و مهمان را بررسی کن.';$('stayBookingOut').min=$('stayBookingIn').value}
+function closeBooking(){$('modal').style.display='none';selectedSlot=null;selectedStay=null;if(bookingReturnFocus&&bookingReturnFocus.isConnected){bookingReturnFocus.focus()}bookingReturnFocus=null}
+async function init(){
+ // Public search is prepared for the independent D1 API only.
+ // Keep this blank until the isolated Worker is deployed and its CORS origin is configured.
+ const configuredOrigin=location.origin;
+ const [api,adapters]=await Promise.all([
+  import('./cloudflare/d1/khalija/customer-api.js'),
+  import('./cloudflare/d1/khalija/customer-adapters.js')
+ ]);
+ apiGet=api.khalijaGetJson;apiPost=api.khalijaPostJson;bookingPaths=api.KHALIJA_BOOKING_PATHS;apiPaths=api.KHALIJA_API_PATHS;
+ adaptItems=adapters.adaptItems;adaptCategory=adapters.adaptCategory;
+ adaptServiceSearchItem=adapters.adaptServiceSearchItem;
+ adaptLodgingSearchItem=adapters.adaptLodgingSearchItem;
+ if(!configuredOrigin)throw Error('آدرس Worker مستقل خالی‌جا هنوز پس از راه‌اندازی تنظیم نشده است.');
+ apiOrigin=configuredOrigin;
+ const categoryData=await apiGet(fetch,apiOrigin,apiPaths.categories,{},location.origin);
+ const categories=adaptItems(categoryData.items,adaptCategory);
+ $('category').innerHTML='<option value="">همه دسته‌ها</option>'+categories.map(x=>'<option value="'+esc(x.slug)+'">'+esc(x.name_fa)+'</option>').join('');
+ await loadSlots();
+ $('searchForm').querySelectorAll('input,select,button').forEach(el=>el.disabled=false);
+ $('stayForm').querySelectorAll('input,button').forEach(el=>el.disabled=false);
+}
+async function loadSlots(){
+ showMessage('در حال دریافت ظرفیت‌های آزاد…');
+ const params={q:$('q').value.trim(),province:$('province').value.trim(),city:$('city').value.trim(),category:$('category').value};
+ const result=await apiGet(fetch,apiOrigin,apiPaths.services,params,location.origin);
+ allSlots=adaptItems(result.items,adaptServiceSearchItem);
+ showMessage(allSlots.length?'ظرفیت‌های آزاد کسب‌وکارهای تأییدشده نمایش داده می‌شوند.':'هنوز ظرفیت آزاد عمومی مطابق جستجو ثبت نشده است.');
+ render();
+}
+$('searchForm').addEventListener('submit',e=>{e.preventDefault();loadSlots().catch(error=>showMessage('جستجو انجام نشد: '+(error.message||'خطای ارتباط')))});
+$('category').addEventListener('change',()=>loadSlots().catch(error=>showMessage('جستجو انجام نشد: '+(error.message||'خطای ارتباط'))));
+$('closeModal').addEventListener('click',closeBooking);$('cancelBooking').addEventListener('click',closeBooking);
+$('modal').addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.preventDefault();closeBooking();return}if(ev.key!=='Tab')return;const items=[...$('modal').querySelectorAll('button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetParent!==null);if(!items.length){ev.preventDefault();return}const first=items[0],last=items[items.length-1];if(ev.shiftKey&&document.activeElement===first){ev.preventDefault();last.focus()}else if(!ev.shiftKey&&document.activeElement===last){ev.preventDefault();first.focus()}});
+
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeBooking()});
+const announceBookingError=message=>{const box=$('bookingError');box.textContent=message;box.style.display='block';box.focus()};
+$('bookingForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const err=$('bookingError'),result=$('bookingResult'),btn=$('submitBooking');
+ err.style.display='none';result.style.display='none';
+ if(!selectedSlot&&!selectedStay){announceBookingError('ظرفیت موردنظر انتخاب نشده است.');return}
+ const customerName=$('customerName').value.trim(),customerPhone=normalizePhone($('customerPhone').value),customerNote=$('customerNote').value.trim();
+ if(customerName.length<2||!/^\+989\d{9}$/.test(customerPhone)){announceBookingError('نام و شماره موبایل معتبر وارد کن؛ شماره را با ۰۹ شروع کن.');return}
+ let endpoint,payload;
+ if(selectedStay){
+  const checkIn=$('stayBookingIn').value,checkOut=$('stayBookingOut').value,guests=Number($('stayBookingGuests').value),unitsCount=Number($('stayBookingQty').value);
+  const todayLocal=new Date();todayLocal.setHours(0,0,0,0);const checkInDate=checkIn?new Date(checkIn+'T00:00:00'):null;const stayNights=checkIn&&checkOut?Math.round((new Date(checkOut+'T00:00:00')-new Date(checkIn+'T00:00:00'))/86400000):0;if(!checkIn||!checkOut||!checkInDate||checkInDate<todayLocal||!Number.isFinite(stayNights)||stayNights<1||stayNights>90||!Number.isInteger(guests)||guests<1||guests>30||!Number.isInteger(unitsCount)||unitsCount<1||unitsCount>20||guests>Number(selectedStay.capacity_guests)*unitsCount){announceBookingError('تاریخ ورود باید از امروز به بعد باشد؛ خروج باید بعد از ورود و حداکثر ۹۰ شب بعد باشد. تعداد مهمان و واحد را هم بررسی کن.');return}
+  endpoint=bookingPaths.lodging;payload={unitId:selectedStay.unit_id,customerName,customerPhone,customerNote,checkIn,checkOut,guests,unitsCount};
+ }else{
+  endpoint=bookingPaths.service;payload={availabilityId:selectedSlot.id,customerName,customerPhone,customerNote,quantity:1};
+ }
+ btn.disabled=true;btn.textContent='در حال ثبت درخواست…';
+ try{
+  const response=await apiPost(fetch,apiOrigin,endpoint,payload,location.origin);
+  const booking=response.booking||{};
+  result.innerHTML='<strong>درخواست رزرو ثبت شد.</strong><br>کد پیگیری: <b>'+esc(booking.bookingCode||'')+'</b><br>وضعیت: در انتظار تأیید کسب‌وکار';
+  result.style.display='block';btn.style.display='none';$('cancelBooking').textContent='بستن';
+ }catch(error){
+  const messages={booking_rate_limited:'تعداد درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کن.',capacity_unavailable:'این ظرفیت در همین لحظه تکمیل شده است.',lodging_capacity_unavailable:'این اتاق برای تاریخ انتخابی دیگر موجود نیست.',availability_unavailable:'این زمان دیگر قابل رزرو نیست.',lodging_unavailable:'این اقامتگاه در حال حاضر قابل رزرو نیست.',guest_capacity_exceeded:'ظرفیت مهمانان از ظرفیت اتاق بیشتر است.'};
+  err.textContent=messages[error.message]||(error.status===503?'سامانه رزرو هنوز آماده نیست. کمی بعد دوباره تلاش کن.':'ثبت درخواست انجام نشد؛ اطلاعات را بررسی و دوباره تلاش کن.');
+  err.style.display='block';
+ }finally{btn.disabled=false;if(btn.style.display!=='none')btn.textContent='ثبت درخواست رزرو'}
+});
+
+let neshanSdkPromise=null;
+function loadNeshanLeafletSdk(){
+ if(neshanSdkPromise)return neshanSdkPromise;
+ neshanSdkPromise=new Promise((resolve,reject)=>{
+  if(!document.getElementById('neshan-sdk-css')){
+   const css=document.createElement('link');css.id='neshan-sdk-css';css.rel='stylesheet';css.href='https://static.neshan.org/sdk/leaflet/v1.9.4/neshan-sdk/v1.0.8/index.css';document.head.appendChild(css);
+  }
+  const script=document.createElement('script');script.src='https://static.neshan.org/sdk/leaflet/v1.9.4/neshan-sdk/v1.0.8/index.js';script.async=true;
+  script.onload=()=>{if(window.L&&window.L.Map){window.L.__khalijaNeshanSdk=true;resolve()}else reject(new Error('کتابخانه نقشه نشان بارگذاری شد اما آماده نیست.'))};
+  script.onerror=()=>reject(new Error('بارگذاری SDK نشان ناموفق بود؛ دسترسی اینترنت به static.neshan.org را بررسی کن.'));
+  document.head.appendChild(script);
+ });
+ return neshanSdkPromise;
+}
+$('activateNeshanMap').addEventListener('click',async()=>{
+ const input=$('neshanMapKey'),status=$('neshanMapTestStatus'),btn=$('activateNeshanMap');
+ const key=input.value.trim();
+ if(!key){status.textContent='ابتدا کلید وب نشان را وارد کن.';input.focus();return}
+ input.value='';
+ btn.disabled=true;status.textContent='در حال بارگذاری نقشهٔ تعاملی نشان…';
+ try{
+  if(serviceMap){serviceMap.remove();serviceMap=null}
+  serviceLayer=null;lodgingLayer=null;routeLayer=null;serviceMarkerIndex.clear();stayMarkerIndex.clear();
+  await loadNeshanLeafletSdk();
+  serviceMap=new L.Map('serviceMap',{key,maptype:'dreamy',center:[32.4,53.7],zoom:5,maxBounds:[[24,43],[40,64]],maxBoundsViscosity:1});
+  serviceLayer=L.layerGroup().addTo(serviceMap);lodgingLayer=L.layerGroup().addTo(serviceMap);routeLayer=L.layerGroup().addTo(serviceMap);
+  updateServiceMap(allSlots);
+  status.textContent='SDK نشان راه‌اندازی شد. اگر نقشه یا کاشی‌ها نمایش داده نشدند، خطای مجوز کلید، دامنه یا اعتبار را بررسی می‌کنیم.';
+  $('serviceMapMessage').textContent='نقشه تعاملی نشان فعال شد؛ جابه‌جایی و بزرگ‌نمایی را امتحان کن.';
+  setTimeout(()=>serviceMap.invalidateSize(),250);
+ }catch(error){
+  status.textContent='آزمایش ناموفق بود: '+(error.message||'خطای نامشخص')+'؛ ممکن است کلید برای نقشه وب مجاز نباشد.';
+  $('serviceMapMessage').textContent='نقشه نشان فعال نشد. کلید و مجوز سرویس را بررسی کن.';
+ }finally{btn.disabled=false}
+});
+function ensureServiceMap(){if(!window.L){const host=$('serviceMap');if(host&&!host.querySelector('iframe')){host.innerHTML='<iframe title="نقشه خالی‌جا" src="https://www.openstreetmap.org/export/embed.html?bbox=43.0%2C24.0%2C64.0%2C40.0&layer=mapnik&marker=32.4%2C53.7" style="display:block;width:100%;height:100%;min-height:300px;border:0;border-radius:14px" loading="eager" referrerpolicy="no-referrer-when-downgrade"></iframe>'} $('serviceMapMessage').textContent='نمایش نقشه پایه با روش جایگزین؛ برای دیدن مکان‌های واقعی، اتصال پایگاه داده و ثبت مختصات لازم است.';return false}if(!serviceMap){serviceMap=L.map('serviceMap',{maxBounds:[[24,43],[40,64]],maxBoundsViscosity:1}).setView([32.4,53.7],5);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(serviceMap);serviceLayer=L.layerGroup().addTo(serviceMap);lodgingLayer=L.layerGroup().addTo(serviceMap);routeLayer=L.layerGroup().addTo(serviceMap)}return true}
+let mapPlaceLastSearch=0;
+$('mapPlaceForm').addEventListener('submit',async ev=>{
+ ev.preventDefault();
+ const query=$('mapPlaceQuery').value.trim(),btn=$('mapPlaceSearch'),status=$('mapPlaceStatus');
+ if(query.length<2){status.textContent='نام شهر یا محله را کامل‌تر وارد کن.';return}
+ const wait=1100-(Date.now()-mapPlaceLastSearch);
+ if(wait>0)await new Promise(resolve=>setTimeout(resolve,wait));
+ mapPlaceLastSearch=Date.now();btn.disabled=true;status.textContent='در حال پیدا کردن مکان…';
+ try{
+  const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=ir&viewbox=43,40,64,24&bounded=1&accept-language=fa&q='+encodeURIComponent(query);
+  const response=await fetch(url,{headers:{'Accept':'application/json'}});
+  if(!response.ok)throw new Error('سرویس جستجوی مکان پاسخ نداد.');
+  const results=await response.json();
+  if(!Array.isArray(results)||!results.length){status.textContent='مکانی با این نام پیدا نشد؛ نام شهر یا محله دیگری را امتحان کن.';return}
+  const place=results[0],lat=Number(place.lat),lng=Number(place.lon);
+  if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat<-90||lat>90||lng<-180||lng>180)throw new Error('مختصات مکان معتبر نیست.');
+  if(!ensureServiceMap())throw new Error('نقشه در دسترس نیست.');
+  userLocation=null;nearbyMode=false;
+  if(userMarker){serviceMap.removeLayer(userMarker);userMarker=null}
+  serviceMap.setView([lat,lng],Math.max(serviceMap.getZoom(),13));
+  L.popup().setLatLng([lat,lng]).setContent(esc(place.display_name||query)).openOn(serviceMap);
+  status.textContent='نقشه به '+(place.display_name||query)+' منتقل شد. برای فیلتر نزدیک، دکمه GPS را بزن.';
+  $('serviceMapMessage').textContent='موقعیت انتخاب‌شده: '+(place.display_name||query);
+  setTimeout(()=>serviceMap.invalidateSize(),100);
+ }catch(error){status.textContent=error.message||'جستجوی مکان انجام نشد؛ اینترنت را بررسی کن.'}
+ finally{btn.disabled=false}
+});
+function focusAccessibleMapMarker(marker,label){if(!marker||!serviceMap)return;marker.openPopup();$('serviceMapMessage').textContent=label+'؛ جزئیات کامل در فهرست متنی همین صفحه هم موجود است.';const focusMarker=()=>{const el=marker.getElement();if(el){el.setAttribute('aria-label',label+'؛ '+(marker.options.alt||marker.options.title||''));el.setAttribute('role','button');el.setAttribute('tabindex','0');el.focus();return}const map=$('serviceMap');if(map)map.focus()};setTimeout(focusMarker,180)}
+function refreshCombinedMapView(){if(!serviceMap||!serviceLayer||!lodgingLayer)return;const combined=L.featureGroup(userMarker?[serviceLayer,lodgingLayer,userMarker]:[serviceLayer,lodgingLayer]);const bounds=combined.getBounds();if(bounds.isValid())serviceMap.fitBounds(bounds,{padding:[24,24],maxZoom:13});else serviceMap.setView([32.4,53.7],5)}
+function updateServiceMap(rows){if(!ensureServiceMap())return;serviceLayer.clearLayers();serviceMarkerIndex.clear();const unique=new Map();rows.forEach(s=>{const b=s.business||{},lat=b.location_lat,lng=b.location_lng;if(lat===null||lat===undefined||lng===null||lng===undefined)return;const p=[Number(lat),Number(lng)];if(!Number.isFinite(p[0])||!Number.isFinite(p[1])||p[0]<-90||p[0]>90||p[1]<-180||p[1]>180)return;if(!unique.has(b.id))unique.set(b.id,{business:b,slot:s,point:p,count:1});else unique.get(b.id).count++});unique.forEach(item=>{const b=item.business,s=item.slot;const marker=L.marker(item.point,{title:(b.name||"کسب‌وکار")+"، "+(b.city||"")+"، "+(s.service?.title||"خدمت"),alt:(b.name||"کسب‌وکار")+"، "+(b.city||"")+"، "+(s.service?.title||"خدمت"),keyboard:true}).bindPopup('<strong>'+esc(b.name||'کسب‌وکار')+'</strong><br>'+esc([b.city,b.neighborhood].filter(Boolean).join(' · '))+'<br>خدمت: '+esc(s.service?.title||'خدمت')+'<br>زمان: '+esc(faDate(s.starts_at))+' تا '+esc(faDate(s.ends_at))+'<br>ظرفیت باقی‌مانده: '+esc(s.capacity_remaining??1)+' نفر'+(nearbyMode&&userLocation?'<br>فاصله مستقیم: '+distanceKm(userLocation,b.location_lat,b.location_lng).toFixed(1).replace('.', '٫')+' کیلومتر':'' )).addTo(serviceLayer);serviceMarkerIndex.set(String(b.id),marker)});$('serviceMapMessage').textContent=unique.size?unique.size.toLocaleString('fa-IR')+' کسب‌وکار خدماتی با موقعیت واقعی روی نقشه ثبت شد.'+(nearbyMode&&userLocation?' · مرتب‌سازی بر اساس فاصله مستقیم':''):'برای نتایج خدماتی، موقعیت واقعی ثبت نشده است.';refreshCombinedMapView();setTimeout(()=>serviceMap.invalidateSize(),80)}
+function previewStraightLine(lat,lng,button){if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat<-90||lat>90||lng<-180||lng>180){alert('مختصات مقصد معتبر نیست.');return}const draw=origin=>{if(!ensureServiceMap())return;routeLayer.clearLayers();const a=[origin.lat,origin.lng],b=[lat,lng];L.polyline([a,b],{color:'#6427A8',weight:6,opacity:.88,dashArray:'10 9'}).bindPopup('خط مستقیم تا مقصد؛ این خط مسیر خیابانی نیست. برای راهنمایی واقعی در خیابان‌ها، از نشان استفاده کن.').addTo(routeLayer);L.circleMarker(a,{radius:8,color:'#28785e',fillColor:'#42a77f',fillOpacity:1,weight:3}).bindPopup('موقعیت فعلی شما').addTo(routeLayer);L.marker(b).bindPopup('مقصد کسب‌وکار یا اقامتگاه').addTo(routeLayer);$('serviceMapCard').scrollIntoView({behavior:'smooth',block:'start'});serviceMap.fitBounds(L.latLngBounds([a,b]),{padding:[35,35],maxZoom:15});$('serviceMapMessage').textContent='خط بنفش، فاصله مستقیم تا مقصد را نشان می‌دهد؛ مسیر خیابانی و پیچ‌ها را نشان جایگزین می‌کند.';setTimeout(()=>serviceMap.invalidateSize(),150)};if(userLocation){draw(userLocation);return}if(!navigator.geolocation){alert('مکان‌یابی در این مرورگر پشتیبانی نمی‌شود.');return}const original=button?button.textContent:'';if(button){button.disabled=true;button.textContent='در حال دریافت موقعیت…'}navigator.geolocation.getCurrentPosition(pos=>{userLocation={lat:pos.coords.latitude,lng:pos.coords.longitude};if(button){button.disabled=false;button.textContent=original}draw(userLocation)},err=>{if(button){button.disabled=false;button.textContent=original}alert(err.code===1?'برای نمایش مسیر، اجازه دسترسی به موقعیت مکانی را فعال کن.':'موقعیت شما دریافت نشد؛ GPS و اینترنت را بررسی کن.')},{enableHighAccuracy:true,timeout:15000,maximumAge:30000})}
+function startNeshanNavigation(lat,lng,button){if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat<-90||lat>90||lng<-180||lng>180){alert('مختصات مقصد معتبر نیست.');return}const launch=(origin)=>{const url='https://nshn.ir/?origin='+encodeURIComponent(origin.lat+','+origin.lng)+'&destination='+encodeURIComponent(lat+','+lng)+'&vehicle=d';window.location.href=url};if(userLocation){launch(userLocation);return}if(!navigator.geolocation){alert('مکان‌یابی در این مرورگر پشتیبانی نمی‌شود.');return}const original=button?button.textContent:'';if(button){button.disabled=true;button.textContent='در حال دریافت موقعیت شما…'}navigator.geolocation.getCurrentPosition(pos=>{if(button){button.disabled=false;button.textContent=original}launch({lat:pos.coords.latitude,lng:pos.coords.longitude})},err=>{if(button){button.disabled=false;button.textContent=original}alert(err.code===1?'برای مسیریابی، اجازه دسترسی به موقعیت مکانی را فعال کن.':'موقعیت شما دریافت نشد؛ GPS و اینترنت را بررسی کن.')},{enableHighAccuracy:true,timeout:15000,maximumAge:30000})}
+document.addEventListener('click',ev=>{const preview=ev.target.closest('[data-preview-route][data-route-lat][data-route-lng]');if(preview){previewStraightLine(Number(preview.dataset.routeLat),Number(preview.dataset.routeLng),preview);return}const b=ev.target.closest('[data-route-lat][data-route-lng]');if(!b)return;startNeshanNavigation(Number(b.dataset.routeLat),Number(b.dataset.routeLng),b)});
+function setMapFullscreen(active){const card=$('serviceMapCard'),button=$('toggleMapFullscreen');card.classList.toggle('map-fullscreen',active);button.textContent=active?'بازگشت به صفحه جستجو':'⛶ نمایش تمام‌صفحه نقشه';button.setAttribute('aria-pressed',String(active));document.body.style.overflow=active?'hidden':'';if(active){setTimeout(()=>{if(serviceMap)serviceMap.invalidateSize();const frame=$('serviceMap').querySelector('iframe');if(frame)frame.style.height='calc(100dvh - 235px)'},120)}else{setTimeout(()=>{if(serviceMap)serviceMap.invalidateSize()},120)}}
+$('toggleMapFullscreen').addEventListener('click',()=>setMapFullscreen(!$('serviceMapCard').classList.contains('map-fullscreen')));
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('serviceMapCard').classList.contains('map-fullscreen'))setMapFullscreen(false)});
+$('locateMe').addEventListener('click',()=>{if(!navigator.geolocation){$('serviceMapMessage').textContent='مکان‌یابی در این مرورگر پشتیبانی نمی‌شود.';return}$('serviceMapMessage').textContent='در انتظار اجازه و دریافت موقعیت…';navigator.geolocation.getCurrentPosition(pos=>{const p=[pos.coords.latitude,pos.coords.longitude];if(p[0]<24||p[0]>40||p[1]<43||p[1]>64){nearbyMode=false;$('serviceMapMessage').textContent='موقعیت فعلی خارج از محدوده ایران است؛ برای جستجوی خالی‌جا، شهر یا محله‌ای در ایران را دستی انتخاب کن.';return}userLocation={lat:p[0],lng:p[1]};nearbyMode=true;if(!ensureServiceMap())return;if(userMarker)serviceMap.removeLayer(userMarker);userMarker=L.circleMarker(p,{radius:9,color:'#6427A8',fillColor:'#9B65E8',fillOpacity:.9,weight:3}).bindPopup('موقعیت فعلی شما').addTo(serviceMap);serviceMap.setView(p,13);render();renderStayRows();$('serviceMapMessage').textContent='جستجوی نزدیک فعال است؛ فقط خدمات بر اساس فاصله تا '+radiusKm+' کیلومتر فیلتر می‌شوند. اقامتگاه‌ها بر اساس شهر مقصد نمایش داده می‌شوند.'},err=>{$('serviceMapMessage').textContent=err.code===1?'اجازه مکان‌یابی داده نشد. می‌توانی شهر را دستی وارد کنی.':'دریافت موقعیت ممکن نشد؛ شهر را دستی وارد کن.'},{enableHighAccuracy:true,timeout:12000,maximumAge:60000})});
+function initStayDates(){const d=new Date();const local=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);const n=new Date(d.getTime()+86400000);const next=new Date(n.getTime()-n.getTimezoneOffset()*60000).toISOString().slice(0,10);$('stayIn').value=local;$('stayOut').value=next;$('stayIn').min=local;$('stayOut').min=next}
+let stayMap=null,stayLayer=null;
+function distanceKm(origin,lat,lng){if(!origin||lat===null||lat===undefined||lng===null||lng===undefined)return Infinity;const a=Number(lat),o=Number(lng);if(!Number.isFinite(a)||!Number.isFinite(o)||a<-90||a>90||o<-180||o>180)return Infinity;const rad=v=>v*Math.PI/180,dl=rad(a-origin.lat),dn=rad(o-origin.lng),h=Math.sin(dl/2)**2+Math.cos(rad(origin.lat))*Math.cos(rad(a))*Math.sin(dn/2)**2;return 6371*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));}
+function renderStayRows(){const box=$('stayResults');const rows=allStayRows;stayRows=rows;stayMarkerIndex.clear();if(ensureStayMap()){stayLayer.clearLayers();rows.forEach((x,i)=>{const lat=Number(x.location_lat),lng=Number(x.location_lng);if(x.location_lat===null||x.location_lat===undefined||x.location_lng===null||x.location_lng===undefined||!Number.isFinite(lat)||!Number.isFinite(lng)||lat<-90||lat>90||lng<-180||lng>180)return;const p=[lat,lng];const marker=L.marker(p,{title:(x.business_name||"اقامتگاه")+"، "+(x.unit_title||"واحد اقامتی"),alt:(x.business_name||"اقامتگاه")+"، "+(x.unit_title||"واحد اقامتی"),keyboard:true}).bindPopup('<strong>'+esc(x.business_name)+'</strong><br>'+esc(x.unit_title)+'<br>'+esc([x.province,x.city,x.neighborhood].filter(Boolean).join(' · '))+'<br>ظرفیت هر واحد: '+esc(x.capacity_guests)+' نفر<br>موجودی: '+esc(x.inventory_remaining)+' واحد<br>'+Number(x.nightly_rate).toLocaleString('fa-IR')+' تومان / شب').addTo(stayLayer);stayMarkerIndex.set(String(i),marker)});refreshCombinedMapView();setTimeout(()=>serviceMap.invalidateSize(),80)}if(!rows.length){box.innerHTML='<div class="empty" role="listitem">برای این شهر و تاریخ، اقامتگاه دارای ظرفیت پیدا نشد. شهر یا تاریخ دیگری را امتحان کن.</div>';return;}box.innerHTML=rows.map((x,i)=>'<article class="stay-result" role="listitem" aria-label="اقامتگاه '+esc(x.business_name)+'، '+esc(x.unit_title)+'"><h3>'+esc(x.business_name)+' · '+esc(x.unit_title)+'</h3><small>'+esc([x.province,x.city,x.neighborhood].filter(Boolean).join(' · '))+'</small><div class="muted">'+esc(x.unit_type||'اقامتگاه')+' · ظرفیت هر واحد '+esc(x.capacity_guests)+' نفر · موجودی '+esc(x.inventory_remaining)+' واحد</div><div class="muted">'+esc(x.description||'')+'</div><strong>'+Number(x.nightly_rate).toLocaleString('fa-IR')+' تومان / هر شب</strong>'+(x.address?'<div class="muted">'+esc(x.address)+'</div>':'')+(x.location_lat!==null&&x.location_lat!==undefined&&x.location_lng!==null&&x.location_lng!==undefined&&Number.isFinite(Number(x.location_lat))&&Number.isFinite(Number(x.location_lng))?'<button class="secondary" type="button" data-preview-route data-route-lat="'+Number(x.location_lat)+'" data-route-lng="'+Number(x.location_lng)+'">نمایش مسیر روی نقشه خالی‌جا</button><button class="gold" type="button" data-route-lat="'+Number(x.location_lat)+'" data-route-lng="'+Number(x.location_lng)+'">راهنمای مسیر با نشان</button>':'')+'<button class="secondary" type="button" data-stay-map="'+i+'">نمایش محل روی نقشه</button><button class="primary" type="button" data-stay-book="'+i+'">درخواست رزرو این اقامتگاه</button></article>').join('');box.querySelectorAll('[data-stay-book]').forEach(b=>b.addEventListener('click',()=>openStayBooking(stayRows[Number(b.dataset.stayBook)])));box.querySelectorAll('[data-stay-map]').forEach(b=>b.addEventListener('click',()=>{const marker=stayMarkerIndex.get(b.dataset.stayMap);$('serviceMapCard').scrollIntoView({behavior:'smooth',block:'center'});if(marker&&serviceMap){serviceMap.setView(marker.getLatLng(),16);focusAccessibleMapMarker(marker,'نشانگر اقامتگاه انتخاب‌شده')}else{$('serviceMapMessage').textContent='برای این اقامتگاه مختصات واقعی ثبت نشده است؛ نشانگر ساختگی نمایش داده نمی‌شود.'}}));}
+$('radiusSelect').addEventListener('change',()=>{radiusKm=Number($('radiusSelect').value);if(nearbyMode){render();renderStayRows();}});
+$('clearNearby').addEventListener('click',()=>{nearbyMode=false;render();renderStayRows();$('serviceMapMessage').textContent='فیلتر فاصله غیرفعال شد؛ نتایج شهر و دسته‌بندی نمایش داده می‌شوند.';});
+$('stayBookingIn').addEventListener('change',updateStayEstimate);$('stayBookingOut').addEventListener('change',updateStayEstimate);$('stayBookingQty').addEventListener('input',updateStayEstimate);$('stayBookingGuests').addEventListener('input',updateStayEstimate);
+function ensureStayMap(){if(!ensureServiceMap())return false;stayMap=serviceMap;stayLayer=lodgingLayer;return true}
+$('stayForm').addEventListener('submit',async ev=>{ev.preventDefault();const msg=$('stayMessage'),box=$('stayResults'),btn=$('stayForm').querySelector('button[type=submit]');btn.disabled=true;msg.textContent='در حال بررسی موجودی اتاق‌ها…';box.innerHTML='<div class="empty">در حال جستجو…</div>';allStayRows=[];stayRows=[];if(ensureStayMap()){stayLayer.clearLayers();refreshCombinedMapView()}try{const city=$('stayCity').value.trim(),ci=$('stayIn').value,co=$('stayOut').value,guests=Number($('stayGuests').value);if(!city)throw Error('شهر مقصد را وارد کن.');if(!ci||!co||co<=ci)throw Error('تاریخ خروج باید بعد از تاریخ ورود باشد.');const nights=Math.round((new Date(co+'T00:00:00')-new Date(ci+'T00:00:00'))/86400000);if(nights>90)throw Error('حداکثر مدت اقامت ۹۰ شب است.');if(!Number.isInteger(guests)||guests<1||guests>30)throw Error('تعداد مهمان معتبر نیست.');const r=await apiGet(fetch,apiOrigin,apiPaths.lodging,{city,check_in:ci,check_out:co,guests},location.origin);const rows=adaptItems(r.items,adaptLodgingSearchItem);if(!rows.length){allStayRows=[];stayRows=[];box.innerHTML='<div class="empty">برای این شهر و بازه زمانی، اتاق دارای ظرفیت ثبت‌شده پیدا نشد.</div>';msg.textContent='نتیجه‌ای با موجودی واقعی پیدا نشد. شهر یا تاریخ دیگری را امتحان کن.';if(ensureStayMap()){stayLayer.clearLayers();refreshCombinedMapView()}return}allStayRows=rows;renderStayRows();msg.textContent=rows.length.toLocaleString('fa-IR')+' گزینه دارای ظرفیت در '+city+' پیدا شد. جستجوی اقامتگاه بر اساس شهر مقصد است؛ فیلتر GPS خدمات مستقل است.';}catch(err){allStayRows=[];stayRows=[];if(ensureStayMap()){stayLayer.clearLayers();refreshCombinedMapView()}msg.textContent='جستجوی اقامتگاه انجام نشد: '+(err.message||'خطای نامشخص');box.innerHTML='<div class="empty">امکان دریافت اطلاعات وجود ندارد.</div>'}finally{btn.disabled=false}});
+function showBackendUnavailable(error){
+ const reason=error&&error.message?error.message:'اتصال برقرار نشد';
+ const friendly=reason.includes('تنظیمات اتصال')||reason.includes('تنظیمات پایگاه داده')||reason.includes('503')
+  ?'اتصال پایگاه داده اختصاصی خالی‌جا هنوز تنظیم نشده است.'
+  :'ارتباط با سرویس اطلاعاتی خالی‌جا برقرار نشد.';
+ showMessage('نسخه آزمایشی خالی‌جا · '+friendly);
+ $('results').innerHTML='<div class="empty"><strong>نسخه آزمایشی</strong><br>نمایش و بررسی ظاهری صفحه و نقشه امکان‌پذیر است؛ جستجو و رزرو واقعی پس از راه‌اندازی اتصال مستقل خالی‌جا فعال می‌شود.</div>';
+ $('stayMessage').textContent='جستجوی اقامتگاه در این نسخه آزمایشی غیرفعال است؛ اتصال مستقل خالی‌جا هنوز آماده نیست.';
+ $('stayResults').innerHTML='<div class="empty">اطلاعات واقعی اقامتگاه‌ها پس از اتصال پایگاه داده نمایش داده می‌شود.</div>';
+ if(ensureServiceMap())$('serviceMapMessage').textContent='نقشه پایه آماده بررسی ظاهری است؛ تا دریافت اطلاعات واقعی، نشانگری نمایش داده نمی‌شود.';
+ $('searchForm').querySelectorAll('input,select,button').forEach(el=>el.disabled=true);
+ $('stayForm').querySelectorAll('input,button').forEach(el=>el.disabled=true);
+ // نقشه پایه و کنترل‌های مستقل از پایگاه داده در نسخه آزمایشی فعال می‌مانند.
+}
+initStayDates();
+init().catch(error=>showBackendUnavailable(error));
+})();
+</script>
+<script>
+let khalijaInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();khalijaInstallPrompt=event;const b=document.getElementById('installApp');if(b)b.style.display='inline-block'});
+document.getElementById('installApp')?.addEventListener('click',async()=>{if(!khalijaInstallPrompt){alert('اگر گزینه نصب نمایش داده نمی‌شود، از منوی مرورگر گزینه «افزودن به صفحه اصلی» را انتخاب کن.');return}khalijaInstallPrompt.prompt();await khalijaInstallPrompt.userChoice;khalijaInstallPrompt=null;document.getElementById('installApp').style.display='none'});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/khalija-sw.js',{scope:'/'}).catch(()=>{}))}
+</script>
+</body></html>

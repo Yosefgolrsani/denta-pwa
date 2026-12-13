@@ -63,7 +63,7 @@ create or replace function public.khalija_create_booking(
 returns uuid
 language plpgsql
 security definer
-set search_path = public, auth, pg_temp
+set search_path = ''
 as $$
 declare
   v_slot public.khalija_availability%rowtype;
@@ -136,7 +136,7 @@ create or replace function public.khalija_update_booking_status(
 returns text
 language plpgsql
 security definer
-set search_path = public, auth, pg_temp
+set search_path = ''
 as $$
 declare
   v_user_id uuid := auth.uid();
