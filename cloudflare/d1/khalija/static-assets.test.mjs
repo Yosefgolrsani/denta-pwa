@@ -21,7 +21,7 @@ async function filesUnder(directory, prefix = "") {
 test("Khalija public asset tree contains only reviewed frontend files", async () => {
   const files = await filesUnder(publicRoot);
   const allowed = new Set([
-    ".assetsignore", "index.html", "khalija-customer.html", "khalija-preview.html",
+    ".assetsignore", "index.html", "khalija-customer.html", "khalija-preview.html", "khalija-install.html",
     "khalija-manager-login.html", "khalija-business-register.html",
     "khalija-manager-panel-v2.html", "khalija-business-bookings-d1.html",
     "khalija-admin-d1.html", "khalija-invite.html", "khalija-icon.svg",
