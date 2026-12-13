@@ -97,7 +97,7 @@ button{font-size:14px;min-height:44px}
 <div id="stayBookingFields" style="display:none;background:#fbf8f2;padding:12px;border-radius:12px;margin:10px 0"><div class="muted" id="stayBookingSummary"></div><label for="stayBookingIn">تاریخ ورود</label><input id="stayBookingIn" type="date"><label for="stayBookingOut">تاریخ خروج</label><input id="stayBookingOut" type="date"><label for="stayBookingGuests">تعداد مهمان</label><input id="stayBookingGuests" type="number" min="1" max="30" value="2"><label for="stayBookingQty">تعداد اتاق/واحد</label><input id="stayBookingQty" type="number" min="1" max="20" value="1"><div id="stayBookingEstimate" class="price" style="margin-top:8px"></div><div class="muted">مبلغ برآوردی بر اساس قیمت هر شب است؛ هزینه‌های احتمالی دیگر جداگانه اعلام می‌شوند.</div></div><label for="customerName">نام و نام خانوادگی</label><input id="customerName" maxlength="100" required autocomplete="name" placeholder="نام شما">
 <label for="customerPhone">شماره موبایل</label><input id="customerPhone" type="tel" inputmode="tel" maxlength="16" required autocomplete="tel" placeholder="09123456789">
 <label for="customerNote">توضیحات (اختیاری)</label><textarea id="customerNote" maxlength="500" placeholder="در صورت نیاز توضیح کوتاهی بنویس…"></textarea>
-<div id="bookingError"></div><div id="bookingResult"></div>
+<div id="bookingError" role="alert" aria-live="assertive" aria-atomic="true" tabindex="-1"></div><div id="bookingResult" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div>
 <div class="actions" style="margin-top:12px"><button class="gold" type="submit" id="submitBooking">ثبت درخواست رزرو</button><button class="secondary" type="button" id="cancelBooking">انصراف</button></div>
 </form>
 </div></div>
@@ -169,6 +169,7 @@ $('closeModal').addEventListener('click',closeBooking);$('cancelBooking').addEve
 $('modal').addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.preventDefault();closeBooking();return}if(ev.key!=='Tab')return;const items=[...$('modal').querySelectorAll('button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetParent!==null);if(!items.length){ev.preventDefault();return}const first=items[0],last=items[items.length-1];if(ev.shiftKey&&document.activeElement===first){ev.preventDefault();last.focus()}else if(!ev.shiftKey&&document.activeElement===last){ev.preventDefault();first.focus()}});
 
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeBooking()});
+const announceBookingError=message=>{const box=$('bookingError');box.textContent=message;box.style.display='block';box.focus()};
 $('bookingForm').addEventListener('submit',async e=>{
  e.preventDefault();
  const err=$('bookingError'),result=$('bookingResult'),btn=$('submitBooking');
