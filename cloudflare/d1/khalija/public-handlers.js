@@ -91,8 +91,8 @@ export function createKhalijaPublicHandlers({ db, cryptoImpl = globalThis.crypto
     const guestsRaw = url.searchParams.get("guests");
     const guests = guestsRaw === null ? 1 : Number(guestsRaw);
     if (!Number.isInteger(guests) || guests < 1 || guests > 100) return json({ error: "invalid_guest_count" }, 400);
-    const where = ["u.is_active = 1", "b.status = 'approved'", "u.capacity_guests >= ?"];
-    const args = [guests];
+    const where = ["u.is_active = 1", "b.status = 'approved'"];
+    const args = [];
     if (province) { where.push("u.province = ?"); args.push(province); }
     if (city) { where.push("u.city = ?"); args.push(city); }
     if (q) {
@@ -101,25 +101,31 @@ export function createKhalijaPublicHandlers({ db, cryptoImpl = globalThis.crypto
       args.push(like, like, like);
     }
     let availabilityExpr = "u.quantity";
+    const selectArgs = [];
     if (checkIn && checkOut) {
+      const now = clock().toISOString();
       where.push("NOT EXISTS (SELECT 1 FROM kh_lodging_bookings x WHERE x.unit_id = u.id " +
         "AND x.check_in < ? AND x.check_out > ? AND (x.status = 'confirmed' OR " +
         "(x.status = 'pending' AND x.hold_expires_at IS NOT NULL AND x.hold_expires_at > ?)) " +
         "GROUP BY x.unit_id HAVING COALESCE(SUM(x.units_count),0) >= u.quantity)");
-      args.push(checkOut, checkIn, clock().toISOString());
+      args.push(checkOut, checkIn, now);
       availabilityExpr = "(u.quantity - COALESCE((SELECT SUM(x.units_count) FROM kh_lodging_bookings x " +
         "WHERE x.unit_id = u.id AND x.check_in < ? AND x.check_out > ? AND " +
         "(x.status = 'confirmed' OR (x.status = 'pending' AND x.hold_expires_at IS NOT NULL AND x.hold_expires_at > ?))),0))";
+      selectArgs.push(checkOut, checkIn, now);
     }
-    const sqlArgs = [...args];
-    if (checkIn && checkOut) sqlArgs.push(checkOut, checkIn, clock().toISOString());
-    const sql = "SELECT u.id AS unit_id, b.id AS business_id, b.title AS business_title, " +
+    // Compute date-specific remaining inventory first, then compare total guest
+    // capacity across all remaining units. This supports groups needing multiple rooms.
+    const sql = "SELECT * FROM (SELECT u.id AS unit_id, b.id AS business_id, b.title AS business_title, " +
       "u.title AS unit_title, u.unit_type, u.capacity_guests, u.price_per_night_toman, " +
       "u.province, u.city, u.address, u.latitude, u.longitude, " + availabilityExpr + " AS units_remaining " +
       "FROM kh_lodging_units u JOIN kh_businesses b ON b.id = u.business_id " +
-      "WHERE " + where.join(" AND ") + " ORDER BY u.price_per_night_toman IS NULL, u.price_per_night_toman " +
-      "LIMIT ? OFFSET ?";
-    const result = await db.prepare(sql).bind(...sqlArgs, limit, offset).all();
+      "WHERE " + where.join(" AND ") + ") AS available " +
+      "WHERE (available.capacity_guests * available.units_remaining) >= ? " +
+      "ORDER BY available.price_per_night_toman IS NULL, available.price_per_night_toman LIMIT ? OFFSET ?";
+    // SELECT placeholders occur before WHERE placeholders in SQL text.
+    const sqlArgs = [...selectArgs, ...args, guests, limit, offset];
+    const result = await db.prepare(sql).bind(...sqlArgs).all();
     return json({ items: result.results || [], checkIn, checkOut, guests, limit, offset });
   }
 
