@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import Database from "better-sqlite3";
 import { readFile } from "node:fs/promises";
-import { applyMigrations } from "../src/migration-runner.js";
+import { applyMigrations, verifyMigrations } from "../src/migration-runner.js";
 
 const schemaUrl = new URL("../../cloudflare/d1/khalija/0001_initial_schema.sql", import.meta.url);
 
@@ -18,6 +18,30 @@ test("applies the real Khalija schema once and records its checksum", async () =
     assert.deepEqual(second.applied, []);
     assert.deepEqual(second.unchanged, [migration.name]);
     assert.equal(db.prepare("SELECT COUNT(*) AS n FROM kh_categories WHERE is_active = 1").get().n, 9);
+  } finally { db.close(); }
+});
+
+test("verifies an installed schema read-only without migration permission", async () => {
+  const sql = await readFile(schemaUrl, "utf8");
+  const db = new Database(":memory:");
+  try {
+    const migration = { name: "0001_initial_schema.sql", sql };
+    applyMigrations(db, [migration]);
+    assert.deepEqual(verifyMigrations(db, [migration]), {
+      verified: [migration.name]
+    });
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM kh_categories WHERE is_active = 1").get().n, 9);
+  } finally { db.close(); }
+});
+
+test("read-only startup verification fails closed for an uninitialized database", () => {
+  const db = new Database(":memory:");
+  try {
+    assert.throws(
+      () => verifyMigrations(db, [{ name: "0001_example.sql", sql: "CREATE TABLE sample (id INTEGER);" }]),
+      /not initialized/
+    );
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type='table' AND name='sample'").get().n, 0);
   } finally { db.close(); }
 });
 
