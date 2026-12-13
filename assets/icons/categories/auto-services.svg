@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">خدمات خودرو</title>
+  <desc id="desc">آیکون دسته‌بندی خدمات خودرو در سبک یکپارچه خالی‌جا</desc>
+  <rect x="3" y="3" width="58" height="58" rx="18" fill="#F0E8FF"/>
+  <g stroke="#7139D7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 37l4-13h30l4 13v13H13z"/><path d="M17 37h30M21 24l4-8h14l4 8"/><circle cx="21" cy="48" r="4"/><circle cx="43" cy="48" r="4"/></g>
+  <circle cx="50" cy="14" r="3" fill="#F8D77A"/>
+</svg>
