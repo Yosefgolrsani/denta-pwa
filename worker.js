@@ -252,12 +252,12 @@ export default {
       return new Response(updated, { status: response.status, statusText: response.statusText, headers });
     };
 
-    // صفحه اصلی خالی‌جا تا زمان رفع ایرادها در حالت تعمیر باقی می‌ماند.
+    // صفحه معرفی خالی‌جا با عروسک رسمی؛ فقط در شاخه آزمایشی.
     if (path === "/") {
-      const page = await env.ASSETS.fetch(new Request(new URL("/khalija-maintenance.html", url), request));
+      const page = await env.ASSETS.fetch(new Request(new URL("/khalija-home.html", url), request));
       const headers = new Headers(page.headers);
       headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
-      headers.delete("X-Robots-Tag");
+      headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
       headers.delete("Content-Length");
       headers.delete("ETag");
       return withAnalytics(new Response(page.body, { status: page.status, statusText: page.statusText, headers }), path);
