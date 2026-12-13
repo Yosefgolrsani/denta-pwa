@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" role="img" aria-labelledby="t">
+<title id="t">لوگوی تک‌رنگ خالی‌جا</title>
+<g fill="none" stroke="#2B1B4C" stroke-linecap="round" stroke-linejoin="round">
+<rect x="48" y="35" width="230" height="230" rx="62" stroke="none" fill="#2B1B4C"/>
+<path d="M120 201v-75c0-27 18-45 44-45h35" stroke="#fff" stroke-width="19"/>
+<path d="M199 81h24v24" stroke="#fff" stroke-width="19"/>
+<path d="M163 201h61" stroke="#fff" stroke-width="19"/>
+<path d="M225 136l8 18 18 8-18 8-8 18-8-18-18-8 18-8z" fill="#fff" stroke="none"/>
+<circle cx="120" cy="201" r="10" fill="#fff" stroke="none"/>
+</g>
+<g fill="#2B1B4C"><text x="840" y="144" text-anchor="end" direction="rtl" unicode-bidi="plaintext" font-family="Vazirmatn, IRANSans, Tahoma, sans-serif" font-size="82" font-weight="800">خالی‌جا</text><text x="842" y="205" text-anchor="end" font-family="Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="13">KHALIJA</text></g>
+</svg>
