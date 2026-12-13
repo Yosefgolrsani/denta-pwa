@@ -1,10 +1,10 @@
 // Explicit opt-in local/server bootstrap for Khalija only.
-// Requires Node 22+, a dedicated database path, and explicit migration approval.
+// Requires Node 22+ and a dedicated database path. Schema writes are opt-in.
 import { mkdir, readFile } from "node:fs/promises";
 import { dirname, isAbsolute, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
-import { applyMigrations } from "./migration-runner.js";
+import { applyMigrations, verifyMigrations } from "./migration-runner.js";
 import { createD1SqliteAdapter } from "./d1-sqlite-adapter.js";
 import { createKhalijaAuthApi } from "../../cloudflare/d1/khalija/auth-api.js";
 import { createKhalijaNodeServer } from "./server.js";
@@ -19,9 +19,6 @@ if (typeof databasePath !== "string" || !isAbsolute(databasePath) ||
     !resolve(databasePath).toLowerCase().includes("khalija")) {
   throw new Error("Set KHALIJA_DATABASE_PATH to a dedicated Khalija SQLite file.");
 }
-if (process.env.KHALIJA_ALLOW_MIGRATIONS !== "1") {
-  throw new Error("Set KHALIJA_ALLOW_MIGRATIONS=1 only after approving this isolated test database migration.");
-}
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error("Invalid PORT.");
 await mkdir(dirname(resolve(databasePath)), { recursive: true });
 
@@ -30,7 +27,13 @@ db.pragma("foreign_keys = ON");
 db.pragma("busy_timeout = 5000");
 try {
   const schema = await readFile(resolve(repositoryRoot, "cloudflare/d1/khalija/0001_initial_schema.sql"), "utf8");
-  applyMigrations(db, [{ name: "0001_initial_schema.sql", sql: schema }]);
+  const migrations = [{ name: "0001_initial_schema.sql", sql: schema }];
+  if (process.env.KHALIJA_ALLOW_MIGRATIONS === "1") {
+    applyMigrations(db, migrations);
+  } else {
+    // Normal restarts are read-only: the schema must already exist and match.
+    verifyMigrations(db, migrations);
+  }
   const khalijaDb = createD1SqliteAdapter(db);
   const api = createKhalijaAuthApi({
     db: khalijaDb,
