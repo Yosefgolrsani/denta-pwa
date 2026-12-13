@@ -45,6 +45,31 @@ footer{text-align:center;color:#9aa2ad;font-size:10px;padding:22px}
 @media(max-width:700px){.filters{grid-template-columns:1fr 1fr}.filters .wide{grid-column:1/-1}.filters button{width:100%}#results{grid-template-columns:1fr}.hero{padding:20px 17px}.hero h1{font-size:20px}}
 @import url("https://unpkg.com/leaflet@1.9.4/dist/leaflet.css");
 #serviceMap{height:360px;border-radius:14px;z-index:1}.map-fullscreen{position:fixed!important;inset:0!important;z-index:1000!important;margin:0!important;border-radius:0!important;padding:10px!important;overflow-y:auto!important;background:#FCFAFF!important}.map-fullscreen #serviceMap{height:calc(100dvh - 235px);min-height:280px}.map-fullscreen .map-fullscreen-hint{display:none}.map-fullscreen .service-map-tools{gap:6px}.map-fullscreen .service-map-tools button{padding:8px 10px}.service-map-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.service-map-tools button{background:#fff;border:1px solid var(--l);color:var(--n)}.stay-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}.stay-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stay-result{border:1px solid var(--l);border-radius:12px;padding:12px;margin:8px 0;background:#fff}.stay-result h3{font-size:14px;margin:0;color:var(--n)}.stay-result small{color:var(--m)}.stay-result strong{color:var(--green)}@media(max-width:700px){.stay-grid{grid-template-columns:1fr}#serviceMap{height:300px}}
+/* خوانایی بهتر در موبایل، بزرگ‌نمایی متن و لمس آسان‌تر */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-wrap:anywhere}
+label{font-size:13px;color:#675579}
+input,select,textarea{font-size:16px;min-height:44px}
+button{font-size:14px;min-height:44px}
+#installApp,.manager{font-size:13px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.muted,#message,.dialog p{font-size:13px;color:#675579}
+.hero p{font-size:14px;color:#F1E8FF}
+.brand small{color:#675579}
+.gold{background:#B98AF0;color:#32134F}
+#serviceMap{max-width:100%;touch-action:pan-x pan-y}
+.slot,.stay-result,.card{min-width:0;overflow-wrap:anywhere}
+@media(max-width:700px){
+ header .nav{align-items:flex-start;flex-wrap:wrap}
+ header .nav>div{width:100%;display:flex;flex-wrap:wrap}
+ header .nav>div>*{flex:1 1 130px;text-align:center}
+ main{margin:14px auto;padding:0 10px}
+ .card{padding:13px}
+ .service-map-tools>*{max-width:100%}
+ .service-map-tools button{flex:1 1 130px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"></head>
 <body>
