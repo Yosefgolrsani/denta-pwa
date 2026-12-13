@@ -290,10 +290,9 @@ export default {
       const page = await env.ASSETS.fetch(new Request(new URL("/khalija-maintenance.html", url), request));
       const headers = new Headers(page.headers);
       headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
-      headers.delete("X-Robots-Tag");
       headers.delete("Content-Length");
       headers.delete("ETag");
-      return withAnalytics(new Response(page.body, { status: page.status, statusText: page.statusText, headers }), path);
+      return new Response(page.body, { status: page.status, statusText: page.statusText, headers });
     }
 
     // مسیرهای تمیز صفحات سایت باید صریحاً به فایل HTML متناظر وصل شوند؛
