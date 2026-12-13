@@ -30,6 +30,7 @@ test("serves Khalija index with security headers", async () => {
     assert.match(await response.text(), /Khalija test/);
     assert.equal(response.headers.get("x-content-type-options"), "nosniff");
     assert.equal(response.headers.get("x-frame-options"), "DENY");
+    assert.equal(response.headers.get("permissions-policy"), "camera=(), microphone=(), geolocation=(self)");
   });
 });
 
