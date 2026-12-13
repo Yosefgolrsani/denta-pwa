@@ -370,6 +370,7 @@ BEGIN
     WHERE a.id = NEW.availability_id
       AND a.business_id = NEW.business_id
       AND a.status = 'open'
+      AND a.starts_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')
       AND s.is_active = 1
       AND b.status = 'approved'
       AND a.reserved_count
