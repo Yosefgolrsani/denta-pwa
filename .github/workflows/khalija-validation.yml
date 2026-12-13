@@ -99,8 +99,23 @@ jobs:
           assert categories == 9, f"Expected 9 active seed categories, found {categories}"
           triggers = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='trigger'")}
           assert "kh_service_booking_capacity_before_insert" in triggers
+          assert "kh_service_booking_capacity_before_update" in triggers
           assert "kh_lodging_booking_capacity_before_insert" in triggers
-          print(f"D1 schema parsed: {len(tables)} tables, {len(triggers)} triggers, {categories} active categories")
+
+          # Regression: a pending service booking cannot be confirmed after its slot starts.
+          db.execute("INSERT INTO kh_users (id, display_name) VALUES ('owner-test', 'Owner')")
+          db.execute("INSERT INTO kh_businesses (id, owner_user_id, title, status) VALUES ('biz-test', 'owner-test', 'Test business', 'approved')")
+          db.execute("INSERT INTO kh_services (id, business_id, title, duration_minutes) VALUES ('service-test', 'biz-test', 'Test service', 30)")
+          db.execute("INSERT INTO kh_availability (id, business_id, service_id, starts_at, ends_at, created_by) VALUES ('slot-test', 'biz-test', 'service-test', '2099-01-01T10:00:00.000Z', '2099-01-01T10:30:00.000Z', 'owner-test')")
+          db.execute("INSERT INTO kh_service_bookings (id, booking_code, availability_id, business_id, customer_name, customer_phone, status) VALUES ('booking-test', 'TESTCODE1', 'slot-test', 'biz-test', 'Test customer', '+989123456789', 'pending')")
+          db.execute("UPDATE kh_availability SET starts_at = '2000-01-01T10:00:00.000Z' WHERE id = 'slot-test'")
+          try:
+              db.execute("UPDATE kh_service_bookings SET status = 'confirmed' WHERE id = 'booking-test'")
+              raise AssertionError("A service booking for a past slot was incorrectly confirmed")
+          except sqlite3.IntegrityError as error:
+              assert "SERVICE_CAPACITY_UNAVAILABLE" in str(error), str(error)
+
+          print(f"D1 schema parsed and exercised: {len(tables)} tables, {len(triggers)} triggers, {categories} active categories; past-slot confirmation rejected")
           PY
 
       - name: Test one-time super-admin bootstrap safeguards
