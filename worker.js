@@ -285,11 +285,14 @@ export default {
       return new Response(updated, { status: response.status, statusText: response.statusText, headers });
     };
 
-    // صفحه اصلی خالی‌جا تا زمان رفع ایرادها در حالت تعمیر باقی می‌ماند.
+    // صفحه اصلی نسخه آزمایشی خالی‌جا؛ بدون ایندکس و با اتصال‌های ناقص در حالت fail-closed.
+    // این تغییر فقط در شاخه پیش‌نمایش است و سایت اصلی/حالت تعمیر تولید را تغییر نمی‌دهد.
     if (path === "/") {
-      const page = await env.ASSETS.fetch(new Request(new URL("/khalija-maintenance.html", url), request));
+      const page = await env.ASSETS.fetch(new Request(new URL("/khalija-customer.html", url), request));
       const headers = new Headers(page.headers);
       headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+      headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+      headers.set("Referrer-Policy", "no-referrer");
       headers.delete("Content-Length");
       headers.delete("ETag");
       return new Response(page.body, { status: page.status, statusText: page.statusText, headers });
