@@ -9,7 +9,7 @@ export default {
         "/", "/khalija-home.html", "/khalija-customer.html",
         "/khalija-business-register.html", "/khalija-manager-login.html",
         "/khalija-business-panel.html", "/khalija-admin.html",
-        "/khalija-manifest.webmanifest", "/sw.js",
+        "/khalija-manifest.webmanifest",
         "/api/config", "/api/health", "/api/auth/send-sms"
       ]);
       const allowedAssets = new Set([
@@ -274,14 +274,14 @@ export default {
     };
 
     // صفحه معرفی خالی‌جا با عروسک رسمی؛ فقط در شاخه آزمایشی.
-    if (path === "/") {
+    if (path === "/" || path === "/khalija-home.html") {
       const page = await env.ASSETS.fetch(new Request(new URL("/khalija-home.html", url), request));
       const headers = new Headers(page.headers);
       headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
       headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
       headers.delete("Content-Length");
       headers.delete("ETag");
-      return withAnalytics(new Response(page.body, { status: page.status, statusText: page.statusText, headers }), path);
+      return new Response(page.body, { status: page.status, statusText: page.statusText, headers });
     }
 
     // مسیرهای تمیز صفحات سایت باید صریحاً به فایل HTML متناظر وصل شوند؛
