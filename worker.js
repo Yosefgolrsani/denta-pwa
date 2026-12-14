@@ -3,6 +3,27 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname.endsWith("/") && url.pathname !== "/" ? url.pathname.slice(0, -1) : url.pathname;
 
+    // Preview-only allowlist: this Worker serves Khalija app routes without exposing legacy Denta pages.
+    if (env.KHALIJA_PREVIEW_ONLY === "true") {
+      const allowedPages = new Set([
+        "/", "/khalija-home.html", "/khalija-customer.html",
+        "/khalija-business-register.html", "/khalija-manager-login.html",
+        "/khalija-business-panel.html", "/khalija-admin.html",
+        "/khalija-manifest.webmanifest", "/sw.js",
+        "/api/config", "/api/health", "/api/auth/send-sms"
+      ]);
+      const allowedAssets = new Set([
+        "/assets/khalija-brand.css",
+        "/assets/khalija-app-icon.svg",
+        "/assets/file_00000000df0c8209838f915f6bae8e69.png",
+        "/assets/khalija-app-icon-192.png",
+        "/assets/khalija-app-icon-512.png"
+      ]);
+      if (!allowedPages.has(path) && !allowedAssets.has(path)) {
+        return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow, noarchive" } });
+      }
+    }
+
     // Supabase Send SMS Hook -> Arianet OTP. Phone auth stays inactive until hook secrets are configured and tested.
     if (path === "/api/auth/send-sms") {
       if (request.method !== "POST") {
