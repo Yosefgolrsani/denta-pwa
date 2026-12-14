@@ -1,0 +1,25 @@
+/* KHALIJA visual identity system — shared UI tokens */
+:root{
+  --khalija-purple:#7139D7;--khalija-purple-dark:#2B1557;--khalija-purple-mid:#5B2BB8;
+  --khalija-lilac:#F3EDFF;--khalija-lilac-2:#E6D9FF;--khalija-gold:#F8D77A;
+  --khalija-ink:#2B1B4C;--khalija-muted:#776B8D;--khalija-line:#E8DFF5;
+  --khalija-paper:#FBF9FF;--khalija-white:#FFFFFF;
+  --n:var(--khalija-purple-dark)!important;--navy:var(--khalija-purple-dark)!important;
+  --g:var(--khalija-gold)!important;--gold:var(--khalija-gold)!important;
+  --c:var(--khalija-paper)!important;--cream:var(--khalija-paper)!important;
+  --ink:var(--khalija-ink)!important;--i:var(--khalija-ink)!important;
+  --m:var(--khalija-muted)!important;--muted:var(--khalija-muted)!important;
+  --l:var(--khalija-line)!important;--line:var(--khalija-line)!important;
+}
+html{background:var(--khalija-paper)}
+body{font-family:Vazirmatn,Tahoma,Arial,sans-serif!important;color:var(--khalija-ink)}
+header,.top{background:rgba(255,255,255,.96)!important;border-color:var(--khalija-line)!important}
+.brand{color:var(--khalija-purple)!important}
+.brand small{color:var(--khalija-purple)!important;letter-spacing:2.5px}
+.mark{background:linear-gradient(145deg,#8B5CEB,#5B2BB8)!important;color:#fff!important;box-shadow:0 6px 18px #7139d726}
+.primary,.submit,.yes{background:linear-gradient(135deg,#8150E8,#5B2BB8)!important;color:#fff!important;border-color:transparent!important}
+.gold,.soft{background:var(--khalija-lilac)!important;color:var(--khalija-purple-mid)!important;border-color:var(--khalija-lilac-2)!important}
+.hero{background:radial-gradient(circle at 12% 8%,#9B76E855,transparent 36%),linear-gradient(125deg,#2B1557,#7139D7)!important}
+.card,.slot,.stat{border-color:var(--khalija-line)!important}
+input:focus,select:focus,textarea:focus{border-color:var(--khalija-purple)!important;box-shadow:0 0 0 3px #7139d71c!important}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #F8D77A!important;outline-offset:2px}
