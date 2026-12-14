@@ -85,6 +85,11 @@ const faDate=v=>new Intl.DateTimeFormat('fa-IR',{dateStyle:'full',timeStyle:'sho
 const digits=s=>String(s||'').replace(/[۰-۹٠-٩]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)>=0?'۰۱۲۳۴۵۶۷۸۹'.indexOf(d):'0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]);
 function normalizePhone(v){let n=digits(v).replace(/[^0-9+]/g,'');if(n.startsWith('0098'))n='+98'+n.slice(4);else if(n.startsWith('98'))n='+98'+n.slice(2);return n}
 function showMessage(t){$('message').textContent=t}
+// Read homepage search values so the search form carries the user's filters forward.
+const initialParams=new URLSearchParams(location.search);
+$('q').value=initialParams.get('q')||'';
+$('province').value=initialParams.get('province')||'';
+$('city').value=initialParams.get('city')||'';
 function priceText(slot){const p=slot.price_amount??slot.service?.price_amount;if(p===null||p===undefined)return 'قیمت توافقی یا اعلام‌نشده';return Number(p).toLocaleString('fa-IR')+' '+(slot.service?.price_unit||'تومان')}
 function render(){
  const term=$('q').value.trim().toLocaleLowerCase(),province=$('province').value.trim().toLocaleLowerCase(),city=$('city').value.trim().toLocaleLowerCase(),cat=$('category').value;
