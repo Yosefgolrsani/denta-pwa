@@ -14,7 +14,7 @@
   "icons": [
     {
       "src": "/assets/khalija-app-icon.svg",
-      "sizes": "512x512",
+      "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     }
