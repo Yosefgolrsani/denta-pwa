@@ -13,12 +13,6 @@
   "description": "خالی‌جا؛ هر ظرفیت خالی، یک فرصت تازه!",
   "icons": [
     {
-      "src": "/assets/khalija-app-icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
       "src": "/assets/khalija-app-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
