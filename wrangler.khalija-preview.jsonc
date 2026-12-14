@@ -3,7 +3,6 @@
   "name": "khalija-preview",
   "compatibility_date": "2026-12-14",
   "assets": {
-    "directory": "./khalija-preview",
-    "html_handling": "none"
+    "directory": "./khalija-preview"
   }
 }
