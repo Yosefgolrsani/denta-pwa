@@ -47,7 +47,7 @@ footer{text-align:center;color:#9aa2ad;font-size:10px;padding:22px}
 <link rel="stylesheet" href="/assets/khalija-brand.css">
 </head>
 <body>
-<header><nav class="nav"><a class="brand" href="/khalija-customer.html">خالی‌جا<small>K H A L I J A</small></a><a class="manager" href="/khalija-manager-login.html">ورود مدیر کسب‌وکار</a></nav></header>
+<header><nav class="nav"><a class="brand-lockup" href="/khalija-home.html" aria-label="صفحه اصلی خالی‌جا"><img class="brand-logo" src="/assets/khalija-logo.svg" alt="لوگوی خالی‌جا KHALIJA"></a><a class="manager" href="/khalija-manager-login.html">ورود مدیر کسب‌وکار</a></nav></header>
 <main>
 <section class="hero"><h1>ظرفیت خالی مناسب خودت را پیدا کن</h1><p>بدون ساخت حساب، خدمات و زمان‌های آزاد کسب‌وکارهای تأییدشده را جستجو و درخواست رزرو ثبت کن.</p></section>
 <section class="card">
@@ -60,6 +60,7 @@ footer{text-align:center;color:#9aa2ad;font-size:10px;padding:22px}
 </form>
 <div id="message" role="status">در حال دریافت ظرفیت‌های آزاد…</div>
 </section>
+<section class="category-shortcuts" aria-labelledby="categoryHeading"><h2 id="categoryHeading">دسته‌بندی سریع</h2><div id="categoryShortcuts" class="category-grid"></div></section>
 <section id="results" aria-live="polite"></section>
 </main>
 <footer>خالی‌جا · هر ظرفیت خالی، یک فرصت تازه!</footer>
@@ -90,6 +91,9 @@ const initialParams=new URLSearchParams(location.search);
 $('q').value=initialParams.get('q')||'';
 $('province').value=initialParams.get('province')||'';
 $('city').value=initialParams.get('city')||'';
+const requestedCategory=initialParams.get('category')||'';
+const categoryIcon=slug=>'/assets/icons/categories/'+({beauty:'beauty',fitness:'fitness',photography:'photography',travel:'travel',events:'events',education:'education','auto-services':'auto-services','health-clinics':'health-clinics',other:'other'}[slug]||'other')+'.svg';
+function renderCategoryShortcuts(categories){$('categoryShortcuts').innerHTML=categories.map(c=>'<button type="button" class="category-tile" data-category="'+esc(c.slug)+'" aria-pressed="'+( $('category').value===c.slug )+'"><img src="'+categoryIcon(c.slug)+'" alt="" loading="lazy"><span>'+esc(c.name_fa)+'</span></button>').join('');}
 function priceText(slot){const p=slot.price_amount??slot.service?.price_amount;if(p===null||p===undefined)return 'قیمت توافقی یا اعلام‌نشده';return Number(p).toLocaleString('fa-IR')+' '+(slot.service?.price_unit||'تومان')}
 function render(){
  const term=$('q').value.trim().toLocaleLowerCase(),province=$('province').value.trim().toLocaleLowerCase(),city=$('city').value.trim().toLocaleLowerCase(),cat=$('category').value;
@@ -126,7 +130,9 @@ async function loadSlots(){
  render();
 }
 $('searchForm').addEventListener('submit',e=>{e.preventDefault();render()});
-$('category').addEventListener('change',render);
+$('category').addEventListener('change',()=>{render();renderCategoryShortcutsForSelection()});
+ function renderCategoryShortcutsForSelection(){[...$('categoryShortcuts').querySelectorAll('[data-category]')].forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.category===$('category').value)))}
+ $('categoryShortcuts').addEventListener('click',e=>{const btn=e.target.closest('[data-category]');if(!btn)return;$('category').value=btn.dataset.category;renderCategoryShortcutsForSelection();render()});
 $('closeModal').addEventListener('click',closeBooking);$('cancelBooking').addEventListener('click',closeBooking);
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeBooking()});
 $('bookingForm').addEventListener('submit',async e=>{
