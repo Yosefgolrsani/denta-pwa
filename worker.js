@@ -21,7 +21,7 @@ export default {
         "/assets/khalija-logo.svg",
         "/assets/khalija-logo-monochrome.svg"
       ]);
-      const isCategoryIcon = /^\\/assets\\/icons\\/categories\\/[a-z-]+\\.svg$/.test(path);
+      const isCategoryIcon = /^\/assets\/icons\/categories\/[a-z-]+\.svg$/.test(path);
       if (!allowedPages.has(path) && !allowedAssets.has(path) && !isCategoryIcon) {
         return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow, noarchive" } });
       }
