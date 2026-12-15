@@ -132,6 +132,8 @@ async function init(){
  const cats=await sb.from('khalija_categories').select('name_fa,slug').eq('is_active',true).order('sort_order');
  if(cats.error)throw cats.error;
  $('category').innerHTML='<option value="">همه دسته‌ها</option>'+(cats.data||[]).map(c=>'<option value="'+esc(c.slug)+'">'+esc(c.name_fa)+'</option>').join('');
+ if(requestedCategory&&cats.data.some(c=>c.slug===requestedCategory))$('category').value=requestedCategory;
+ renderCategoryShortcuts(cats.data||[]);
  await loadSlots();
 }
 async function loadSlots(){
