@@ -79,3 +79,24 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
  .khalija-register-page .hero{padding:28px 16px 58px}
  .khalija-app-page .brand-logo{width:142px;max-height:48px}
 }
+
+/* Mobile business panel: compact exclusive accordion sections; desktop keeps its original layout. */
+@media(min-width:651px){
+ .khalija-panel-page .panel-accordion{display:contents}
+ .khalija-panel-page .panel-accordion>summary{display:none}
+ .khalija-panel-page .panel-accordion-body{display:contents}
+}
+@media(max-width:650px){
+ .khalija-panel-page main{padding-left:12px;padding-right:12px}
+ .khalija-panel-page .panel-accordion{display:block;margin:12px 0;border:1px solid var(--khalija-line);border-radius:16px;background:#fff;box-shadow:0 8px 24px #2b15570a;overflow:hidden}
+ .khalija-panel-page .panel-accordion>summary{position:relative;display:flex;align-items:center;min-height:58px;padding:14px 48px 14px 16px;list-style:none;cursor:pointer;color:var(--khalija-ink);font-weight:800;font-size:14px}
+ .khalija-panel-page .panel-accordion>summary::-webkit-details-marker{display:none}
+ .khalija-panel-page .panel-accordion>summary:before{content:"＋";position:absolute;right:17px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:22px;height:22px;border-radius:8px;background:var(--khalija-lilac);color:var(--khalija-purple);font-size:17px;line-height:1}
+ .khalija-panel-page .panel-accordion[open]>summary{border-bottom:1px solid var(--khalija-line);background:linear-gradient(90deg,#fff,var(--khalija-paper))}
+ .khalija-panel-page .panel-accordion[open]>summary:before{content:"−"}
+ .khalija-panel-page .panel-accordion-body{padding:8px 12px 12px}
+ .khalija-panel-page .panel-accordion-body>.card{margin:8px 0;padding:12px;border-radius:12px;box-shadow:none}
+ .khalija-panel-page .panel-accordion-body>.card:first-child{margin-top:4px}
+ .khalija-panel-page .grid{display:grid;grid-template-columns:1fr;gap:0}
+ .khalija-panel-page .panel-accordion summary:focus-visible{outline:3px solid var(--khalija-gold);outline-offset:-3px}
+}
