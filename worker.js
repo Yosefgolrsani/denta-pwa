@@ -3,7 +3,7 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname.endsWith("/") && url.pathname !== "/" ? url.pathname.slice(0, -1) : url.pathname;
 
-    // Preview-only allowlist: this Worker serves Khalija app routes without exposing legacy Denta pages.
+    // Preview-only allowlist: serve Khalija routes and standalone 3D category SVGs without exposing legacy Denta pages.
     if (env.KHALIJA_PREVIEW_ONLY === "true") {
       const allowedPages = new Set([
         "/", "/khalija-home.html", "/khalija-customer.html",
