@@ -118,3 +118,21 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
  .khalija-admin-page .details{padding:12px}
  .khalija-admin-page .detail-cell{padding:12px}
 }
+
+
+/* Mobile readability refinements for central admin; presentation only. */
+.khalija-admin-page #list>.item{padding:18px 16px;line-height:2}
+.khalija-admin-page #list>.item>.muted{line-height:2.1;margin-top:3px;overflow-wrap:anywhere}
+.khalija-admin-page #list>.item .actions{gap:10px;margin-top:14px}
+.khalija-admin-page .detail-grid{gap:12px}
+.khalija-admin-page .detail-cell{padding:12px 13px}
+.khalija-admin-page .detail-cell span{line-height:2.1;margin-top:3px}
+.khalija-admin-page .detail-section{margin:20px 0 8px;line-height:2}
+.khalija-admin-page .detail-line{padding:12px 2px;line-height:2}
+.khalija-admin-page .detail-line small{line-height:2;margin-top:3px}
+@media(max-width:600px){
+ .khalija-admin-page #list>.item{padding:18px 12px}
+ .khalija-admin-page #list>.item .actions button{min-height:44px;flex:1 1 130px}
+ .khalija-admin-page .details{padding:12px}
+ .khalija-admin-page .detail-cell{padding:12px}
+}
