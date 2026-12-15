@@ -25,7 +25,7 @@ begin
     alter table public.khalija_businesses add constraint khalija_businesses_location_pair
       check ((location_lat is null and location_lng is null) or (location_lat is not null and location_lng is not null));
   end if;
-end $;
+end $$;
 
 create index if not exists khalija_businesses_approved_map_idx
   on public.khalija_businesses (location_lat, location_lng)
