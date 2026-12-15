@@ -99,8 +99,8 @@ const categoryIcon=slug=>'/assets/icons/categories/'+({beauty:'beauty',fitness:'
 function renderCategoryShortcuts(categories){$('categoryShortcuts').innerHTML=categories.map(c=>'<button type="button" class="category-tile" data-category="'+esc(c.slug)+'" aria-pressed="'+( $('category').value===c.slug )+'"><img src="'+categoryIcon(c.slug)+'" alt="" loading="lazy"><span>'+esc(c.name_fa)+'</span></button>').join('');}
 function priceText(slot){const p=slot.price_amount??slot.service?.price_amount;if(p===null||p===undefined)return 'قیمت توافقی یا اعلام‌نشده';return Number(p).toLocaleString('fa-IR')+' '+(slot.service?.price_unit||'تومان')}
 function renderMap(slots){
- const mapped=slots.filter(s=>Number.isFinite(Number(s.business?.location_lat))&&Number.isFinite(Number(s.business?.location_lng)));
- $('mapSection').style.display=mapped.length?'block':'none';
+ const mapped=slots.filter(s=>s.business?.location_lat!==null&&s.business?.location_lat!==undefined&&s.business?.location_lng!==null&&s.business?.location_lng!==undefined&&Number.isFinite(Number(s.business.location_lat))&&Number.isFinite(Number(s.business.location_lng)));
+ $('mapSection').style.display=mapped.length&&window.L?'block':'none';
  if(!mapped.length||!window.L)return;
  if(!resultsMap){resultsMap=L.map('resultsMap').setView([35.6892,51.3890],6);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(resultsMap);}
  mapMarkers.forEach(m=>resultsMap.removeLayer(m));mapMarkers=[];
