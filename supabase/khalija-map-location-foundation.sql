@@ -1,5 +1,8 @@
 -- Khalija map location foundation.
 -- Additive migration only. Existing records and Denta tables remain untouched.
+-- IMPORTANT: the existing 11-argument registration RPC is intentionally retained
+-- for backward compatibility. This migration adds a separate 13-argument overload;
+-- the current Khalija registration form sends all 13 named arguments.
 -- RLS stays enabled; only the existing registration SECURITY DEFINER RPC can
 -- write coordinates during registration. Public reads remain limited by existing
 -- khalija_businesses policies (approved businesses only).
@@ -18,12 +21,19 @@ begin
     alter table public.khalija_businesses add constraint khalija_businesses_location_lng_range
       check (location_lng is null or location_lng between -180 and 180);
   end if;
-end $$;
+  if not exists (select 1 from pg_constraint where conname='khalija_businesses_location_pair' and conrelid='public.khalija_businesses'::regclass) then
+    alter table public.khalija_businesses add constraint khalija_businesses_location_pair
+      check ((location_lat is null and location_lng is null) or (location_lat is not null and location_lng is not null));
+  end if;
+end $;
 
 create index if not exists khalija_businesses_approved_map_idx
   on public.khalija_businesses (location_lat, location_lng)
   where status='approved' and location_lat is not null and location_lng is not null;
 
+-- A distinct overload is created: PostgreSQL cannot change the argument list
+-- of the existing 11-argument function with CREATE OR REPLACE. Do not drop the
+-- legacy overload; older clients may still call it.
 create or replace function public.khalija_register_business(
   p_name text,
   p_slug text,
