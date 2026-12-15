@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="index,follow">
-<meta name="theme-color" content="#172b4d">
+<meta name="theme-color" content="#7139D7">
 <title>پیدا کردن ظرفیت خالی | خالی‌جا</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -44,9 +44,10 @@ button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 15px
 footer{text-align:center;color:#9aa2ad;font-size:10px;padding:22px}
 @media(max-width:700px){.filters{grid-template-columns:1fr 1fr}.filters .wide{grid-column:1/-1}.filters button{width:100%}#results{grid-template-columns:1fr}.hero{padding:20px 17px}.hero h1{font-size:20px}}
 </style>
+<link rel="stylesheet" href="/assets/khalija-brand.css">
 </head>
 <body>
-<header><nav class="nav"><a class="brand" href="/khalija-customer.html">خالی‌جا<small>K H A L I J A</small></a><a class="manager" href="/khalija-manager-login.html">ورود مدیر کسب‌وکار</a></nav></header>
+<header><nav class="nav"><a class="brand-lockup" href="/khalija-home.html" aria-label="صفحه اصلی خالی‌جا"><img class="brand-logo" src="/assets/khalija-logo.svg" alt="لوگوی خالی‌جا KHALIJA"></a><a class="manager" href="/khalija-manager-login.html">ورود مدیر کسب‌وکار</a></nav></header>
 <main>
 <section class="hero"><h1>ظرفیت خالی مناسب خودت را پیدا کن</h1><p>بدون ساخت حساب، خدمات و زمان‌های آزاد کسب‌وکارهای تأییدشده را جستجو و درخواست رزرو ثبت کن.</p></section>
 <section class="card">
@@ -59,6 +60,7 @@ footer{text-align:center;color:#9aa2ad;font-size:10px;padding:22px}
 </form>
 <div id="message" role="status">در حال دریافت ظرفیت‌های آزاد…</div>
 </section>
+<section class="category-shortcuts" aria-labelledby="categoryHeading"><h2 id="categoryHeading">دسته‌بندی سریع</h2><div id="categoryShortcuts" class="category-grid"></div></section>
 <section id="results" aria-live="polite"></section>
 </main>
 <footer>خالی‌جا · هر ظرفیت خالی، یک فرصت تازه!</footer>
@@ -84,6 +86,14 @@ const faDate=v=>new Intl.DateTimeFormat('fa-IR',{dateStyle:'full',timeStyle:'sho
 const digits=s=>String(s||'').replace(/[۰-۹٠-٩]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)>=0?'۰۱۲۳۴۵۶۷۸۹'.indexOf(d):'0123456789'['٠١٢٣٤٥٦٧٨٩'.indexOf(d)]);
 function normalizePhone(v){let n=digits(v).replace(/[^0-9+]/g,'');if(n.startsWith('0098'))n='+98'+n.slice(4);else if(n.startsWith('98'))n='+98'+n.slice(2);return n}
 function showMessage(t){$('message').textContent=t}
+// Read homepage search values so the search form carries the user's filters forward.
+const initialParams=new URLSearchParams(location.search);
+$('q').value=initialParams.get('q')||'';
+$('province').value=initialParams.get('province')||'';
+$('city').value=initialParams.get('city')||'';
+const requestedCategory=initialParams.get('category')||'';
+const categoryIcon=slug=>'/assets/icons/categories/'+({beauty:'beauty',fitness:'fitness',photography:'photography',travel:'travel',events:'events',education:'education','auto-services':'auto-services','health-clinics':'health-clinics',other:'other'}[slug]||'other')+'.svg';
+function renderCategoryShortcuts(categories){$('categoryShortcuts').innerHTML=categories.map(c=>'<button type="button" class="category-tile" data-category="'+esc(c.slug)+'" aria-pressed="'+( $('category').value===c.slug )+'"><img src="'+categoryIcon(c.slug)+'" alt="" loading="lazy"><span>'+esc(c.name_fa)+'</span></button>').join('');}
 function priceText(slot){const p=slot.price_amount??slot.service?.price_amount;if(p===null||p===undefined)return 'قیمت توافقی یا اعلام‌نشده';return Number(p).toLocaleString('fa-IR')+' '+(slot.service?.price_unit||'تومان')}
 function render(){
  const term=$('q').value.trim().toLocaleLowerCase(),province=$('province').value.trim().toLocaleLowerCase(),city=$('city').value.trim().toLocaleLowerCase(),cat=$('category').value;
@@ -94,7 +104,7 @@ function render(){
  });
  $('results').innerHTML=found.length?found.map((s,i)=>{
   const b=s.business||{},sv=s.service||{};
-  return '<article class="slot"><span class="chip">'+esc(b.category?.name_fa||'خدمات')+'</span><h2>'+esc(b.name||'کسب‌وکار')+'</h2><div class="muted">'+esc([b.province,b.city,b.neighborhood].filter(Boolean).join(' · '))+'</div><div class="muted">خدمت: '+esc(sv.title||'خدمت')+'</div><div class="time">'+esc(faDate(s.starts_at))+'</div><div class="muted">تا '+esc(faDate(s.ends_at))+'</div><div class="price">'+esc(priceText(s))+'</div>'+(s.note?'<div class="note">'+esc(s.note)+'</div>':'')+'<button class="primary" type="button" data-slot="'+i+'">درخواست این ظرفیت</button></article>';
+  return '<article class="slot"><span class="chip"><img class="slot-category-icon" src="'+categoryIcon(b.category?.slug)+'" alt="">'+esc(b.category?.name_fa||'خدمات')+'</span><h2>'+esc(b.name||'کسب‌وکار')+'</h2><div class="muted">'+esc([b.province,b.city,b.neighborhood].filter(Boolean).join(' · '))+'</div><div class="muted">خدمت: '+esc(sv.title||'خدمت')+'</div><div class="time">'+esc(faDate(s.starts_at))+'</div><div class="muted">تا '+esc(faDate(s.ends_at))+'</div><div class="price">'+esc(priceText(s))+'</div>'+(s.note?'<div class="note">'+esc(s.note)+'</div>':'')+'<button class="primary" type="button" data-slot="'+i+'">درخواست این ظرفیت</button></article>';
  }).join(''):'<div class="empty">در حال حاضر ظرفیت آزاد و قابل رزرو مطابق جستجوی شما پیدا نشد.</div>';
  [...$('results').querySelectorAll('[data-slot]')].forEach(btn=>btn.addEventListener('click',()=>openBooking(found[Number(btn.dataset.slot)])));
 }
@@ -120,7 +130,9 @@ async function loadSlots(){
  render();
 }
 $('searchForm').addEventListener('submit',e=>{e.preventDefault();render()});
-$('category').addEventListener('change',render);
+$('category').addEventListener('change',()=>{render();renderCategoryShortcutsForSelection()});
+ function renderCategoryShortcutsForSelection(){[...$('categoryShortcuts').querySelectorAll('[data-category]')].forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.category===$('category').value)))}
+ $('categoryShortcuts').addEventListener('click',e=>{const btn=e.target.closest('[data-category]');if(!btn)return;$('category').value=btn.dataset.category;renderCategoryShortcutsForSelection();render()});
 $('closeModal').addEventListener('click',closeBooking);$('cancelBooking').addEventListener('click',closeBooking);
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeBooking()});
 $('bookingForm').addEventListener('submit',async e=>{

@@ -1,8 +1,17 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "khalija-preview",
+  "main": "./worker.js",
   "compatibility_date": "2026-12-14",
   "assets": {
-    "directory": "./khalija-preview"
+    "directory": "./",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "none"
+  },
+  "vars": {
+    "KHALIJA_PREVIEW_ONLY": "true",
+    "SUPABASE_URL": "https://kkgwywkncuqifgrzvgbn.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_45nGYacEmBp1Ofc1lKmoGg_v-Rcjj28"
   }
 }

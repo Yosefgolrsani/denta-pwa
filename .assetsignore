@@ -1,0 +1,15 @@
+# Keep repository metadata and development files out of public Worker assets
+**/.git
+**/.github
+**/.wrangler
+**/node_modules
+**/supabase
+**/docs
+**/tests
+*.sql
+*.map
+*.md
+*.log
+.dev.vars
+.env
+.env.*
