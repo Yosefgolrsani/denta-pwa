@@ -34,8 +34,8 @@ create or replace function public.khalija_register_business(
   p_address text,
   p_owner_name text,
   p_phone text,
-  p_services text[] default '{}',
-  p_description text default null,
+  p_services text[],
+  p_description text,
   p_location_lat double precision,
   p_location_lng double precision
 )
