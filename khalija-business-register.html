@@ -9,6 +9,7 @@
 <style>
 :root{--navy:#172b4d;--gold:#f5a64a;--cream:#f7f4ed;--ink:#26364d;--muted:#7b8798;--line:#e8e3d9}*{box-sizing:border-box}body{margin:0;background:var(--cream);font-family:Vazirmatn,Tahoma,sans-serif;color:var(--ink);line-height:1.9}.top{background:#fffdf9;border-bottom:1px solid var(--line)}.nav{max-width:1050px;margin:auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center}.brand{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--navy)}.mark{width:43px;height:43px;border-radius:14px;background:linear-gradient(145deg,#ffd18e,#ed9635);display:grid;place-items:center;font-size:26px;font-weight:900}.brand b{font-size:20px}.back{color:#9a672d;text-decoration:none;font-size:12px;font-weight:700}.hero{background:radial-gradient(circle at 10% 0,#315678,transparent 40%),linear-gradient(120deg,#142642,#203e62);color:white;padding:35px 20px 65px}.hero-inner{max-width:900px;margin:auto}.eyebrow{color:#ffd08e;font-size:11px;font-weight:800}.hero h1{font-size:30px;margin:7px 0}.hero p{font-size:12px;color:#d6e0eb;margin:0;max-width:620px}.wrap{max-width:900px;margin:-34px auto 55px;padding:0 16px}.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px;box-shadow:0 18px 50px #172b4d12}.notice{background:#fff5e7;border:1px solid #f2d6ad;color:#815b2e;border-radius:13px;padding:11px 14px;font-size:11px;margin-bottom:22px}.section-title{font-size:15px;color:var(--navy);font-weight:900;margin:20px 0 12px;padding-bottom:8px;border-bottom:1px solid #f0ede7}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-size:11px;font-weight:700;color:#536176}input,select,textarea{width:100%;border:1px solid #e5e1d8;border-radius:11px;padding:11px 12px;background:#fffdfa;color:var(--ink);font:inherit;font-size:12px;outline:none}input:focus,select:focus,textarea:focus{border-color:#e5aa60;box-shadow:0 0 0 3px #f5a64a20}textarea{min-height:90px;resize:vertical}.hint{font-size:10px;color:#929baa}.checks{display:flex;align-items:flex-start;gap:9px;font-size:11px;color:#59677b;margin:18px 0}.checks input{width:auto;margin-top:5px;accent-color:var(--navy)}.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.btn{border:0;border-radius:12px;padding:12px 22px;font:inherit;font-size:12px;font-weight:900;cursor:pointer}.primary{background:linear-gradient(135deg,#ffd18e,#f2a34a);color:#382b1d}.secondary{background:#f4f1eb;color:var(--navy);text-decoration:none}.footnote{font-size:10px;color:#8b95a3;margin-top:16px}.result{display:none;margin-top:18px;padding:14px;border-radius:12px;background:#edf7f1;color:#286347;font-size:12px}footer{text-align:center;color:#8b95a3;font-size:10px;padding:0 15px 25px}footer b{color:#b67a36}@media(max-width:600px){.hero h1{font-size:24px}.card{padding:18px}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.wrap{padding:0 12px}.nav{padding:10px 14px}}
 </style>
+<link rel="stylesheet" href="https://static.neshan.org/sdk/leaflet/v1.9.4/neshan-sdk/v1.0.8/index.css">
 <link rel="stylesheet" href="/assets/khalija-brand.css">
 </head>
 <body>
@@ -23,6 +24,7 @@
 <div class="field"><label for="province">استان *</label><select id="province" required><option value="">انتخاب استان</option><option>تهران</option><option>البرز</option><option>اصفهان</option><option>فارس</option><option>خراسان رضوی</option><option>سایر استان‌ها</option></select></div>
 <div class="field"><label for="city">شهر *</label><input id="city" required placeholder="مثلاً اندیشه"></div>
 <div class="field full"><label for="address">نشانی یا محدوده فعالیت</label><input id="address" placeholder="خیابان، محله یا نشانی تقریبی"></div>
+<div class="field full"><label>موقعیت روی نقشه (اختیاری ولی پیشنهاد می‌شود)</label><div id="businessMap" style="height:260px;border:1px solid #e5e1d8;border-radius:14px;overflow:hidden;background:#f4f1eb"></div><div class="actions"><button class="btn secondary" type="button" id="locateMe">ثبت موقعیت فعلی من</button><button class="btn secondary" type="button" id="clearLocation">پاک‌کردن موقعیت</button></div><span class="hint" id="mapHint">روی نقشه محل کسب‌وکار را لمس کن یا موقعیت فعلی را دریافت کن. نقشه فقط پس از انتخاب محل، مختصات را ذخیره می‌کند.</span><input type="hidden" id="locationLat"><input type="hidden" id="locationLng"></div>
 </div>
 <div class="section-title">۲. راه ارتباطی</div>
 <div class="grid">
@@ -40,15 +42,35 @@
 <div class="result" id="result" role="status" aria-live="polite"></div>
 </form></main>
 <footer><b>خالی‌جا</b> · هر ظرفیت خالی، یک فرصت تازه!</footer>
+<script src="https://static.neshan.org/sdk/leaflet/v1.9.4/neshan-sdk/v1.0.8/index.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (async function(){
  const $=id=>document.getElementById(id),form=$('businessForm'),result=$('result');
  function show(text,type){result.style.display='block';result.style.background=type==='error'?'#faecea':'#edf7f1';result.style.color=type==='error'?'#9e4038':'#286347';result.textContent=text;result.scrollIntoView({behavior:'smooth',block:'nearest'});}
- let sb,user,localPhone='';
+ let sb,user,localPhone='',map=null,marker=null,neshanWebKey='';
+ function setLocation(lat,lng){
+  $('locationLat').value=Number(lat).toFixed(7);$('locationLng').value=Number(lng).toFixed(7);
+  $('mapHint').textContent='موقعیت انتخاب شد: '+Number(lat).toFixed(5)+', '+Number(lng).toFixed(5);
+  if(map){if(marker)marker.setLatLng([lat,lng]);else marker=L.marker([lat,lng]).addTo(map);map.setView([lat,lng],16);}
+ }
+ function initMap(){
+  if(!window.L||!neshanWebKey){$('mapHint').textContent='نقشه نشان هنوز پیکربندی نشده است؛ می‌توانی بدون موقعیت مکانی ثبت‌نام کنی.';return;}
+  map=new L.Map('businessMap',{key:neshanWebKey,maptype:'dreamy',center:[35.6892,51.3890],zoom:10});
+  map.on('click',e=>setLocation(e.latlng.lat,e.latlng.lng));
+  $('locateMe').addEventListener('click',()=>{
+   if(!navigator.geolocation){$('mapHint').textContent='مرورگر امکان دریافت موقعیت را ندارد.';return;}
+   $('mapHint').textContent='در حال دریافت موقعیت…';
+   navigator.geolocation.getCurrentPosition(pos=>setLocation(pos.coords.latitude,pos.coords.longitude),
+    err=>{$('mapHint').textContent=err.code===1?'اجازه موقعیت مکانی داده نشد؛ محل را دستی روی نقشه انتخاب کن.':'موقعیت دریافت نشد؛ محل را دستی روی نقشه انتخاب کن.';},
+    {enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+  });
+  $('clearLocation').addEventListener('click',()=>{$('locationLat').value='';$('locationLng').value='';if(marker){map.removeLayer(marker);marker=null;}$('mapHint').textContent='موقعیت پاک شد. می‌توانی بعداً روی نقشه انتخاب کنی.';});
+ }
  try{
   const cfgRes=await fetch('/api/config',{cache:'no-store'});if(!cfgRes.ok)throw new Error('تنظیمات اتصال دریافت نشد.');
   const cfg=await cfgRes.json();if(!cfg.supabaseUrl||!cfg.supabaseKey)throw new Error('تنظیمات Supabase کامل نیست.');
+  neshanWebKey=cfg.neshanWebKey||'';initMap();
   sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey);
   const sessionRes=await sb.auth.getSession();if(sessionRes.error)throw sessionRes.error;
   const session=sessionRes.data.session;user=session&&session.user;
@@ -67,7 +89,9 @@
     p_name:$('name').value.trim(),p_slug:slug,p_category_slug:$('category').value,
     p_province:$('province').value,p_city:$('city').value.trim(),p_neighborhood:'',
     p_address:$('address').value.trim()||null,p_owner_name:$('owner').value.trim(),
-    p_phone:user.phone,p_services:services,p_description:$('description').value.trim()||null
+    p_phone:user.phone,p_services:services,p_description:$('description').value.trim()||null,
+    p_location_lat:$('locationLat').value===''?null:Number($('locationLat').value),
+    p_location_lng:$('locationLng').value===''?null:Number($('locationLng').value)
    });
    if(error)throw error;
    show('ثبت کسب‌وکار با موفقیت انجام شد. درخواست شما برای بررسی مدیر خالی‌جا ارسال شد. شناسه پیگیری: '+data,'success');

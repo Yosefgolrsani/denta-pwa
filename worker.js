@@ -342,7 +342,9 @@ export default {
       const supabaseKey = env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY;
       return Response.json({
         supabaseUrl: env.SUPABASE_URL,
-        supabaseKey
+        supabaseKey,
+        // Public, domain-restricted Neshan Web key. Configure as a Cloudflare Worker secret/variable; never commit the value.
+        neshanWebKey: env.NESHAN_WEB_KEY || ""
       }, {
         headers: {
           "Content-Type": "application/json",
