@@ -36,8 +36,8 @@ create or replace function public.khalija_register_business(
   p_phone text,
   p_services text[] default '{}',
   p_description text default null,
-  p_location_lat double precision default null,
-  p_location_lng double precision default null
+  p_location_lat double precision,
+  p_location_lng double precision
 )
 returns uuid
 language plpgsql
