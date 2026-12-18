@@ -86,10 +86,17 @@ header,main,footer,.yalda-season,.mobile-bottom-nav{position:relative;z-index:1}
 .feature-link{background:linear-gradient(135deg,#7139d7,#5a205e)}
 footer{background:linear-gradient(110deg,#25104d,#5c1a45);border-top:3px solid #d8ad55}
 @media(max-width:600px){.yalda-inner{gap:9px}.yalda-copy strong{font-size:13px}.yalda-copy small{font-size:10px}.yalda-fruit{font-size:23px}}
+
+/* Khalija PWA install controls */
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.install-app-btn{border:1px solid #7139d7;background:linear-gradient(135deg,#7139d7,#5925a8);color:#fff;cursor:pointer;font-family:inherit}
+.install-app-btn:focus-visible{outline:3px solid #d8ad55;outline-offset:3px}
+.hero-install-btn{background:#fff;color:#6230bd;border-color:#fff}
+@media(max-width:700px){.header-actions{gap:5px}.header-actions .btn{font-size:10px;padding:8px 10px}.hero-install-btn{font-size:10px;padding:7px 10px}}
 </style><link rel="stylesheet" href="/assets/khalija-brand.css">
 </head><body>
-<header><div class="wrap"><nav><a class="brand-lockup" href="/khalija-home.html" aria-label="صفحه اصلی خالی‌جا"><img class="brand-logo" src="/assets/khalija-logo.svg" alt="لوگوی خالی‌جا KHALIJA"></a><a class="btn soft" href="/khalija-manager-login.html">ورود مدیر کسب‌وکار</a></nav></div></header>
-<main><section class="hero"><div class="wrap grid"><div><span class="eyebrow">K H A L I J A</span><h1>ظرفیت خالی مناسب خودت را پیدا کن</h1><p class="lead">از خدمات زیبایی و ورزشی تا آموزش، خدمات خودرو و اقامتگاه؛ فرصت‌های خالی را ساده‌تر پیدا کن. هر ظرفیت خالی، یک فرصت تازه!</p><div class="actions"><a class="btn primary" href="/khalija-customer.html">جستجوی ظرفیت‌ها</a><a class="btn soft" href="/khalija-business-register.html">ثبت کسب‌وکار</a></div></div><div class="art"><img src="/assets/file_00000000df0c8209838f915f6bae8e69.png" alt="عروسک اختصاصی خالی‌جا با ستاره طلایی"></div></div></section>
+<header><div class="wrap"><nav><a class="brand-lockup" href="/khalija-home.html" aria-label="صفحه اصلی خالی‌جا"><img class="brand-logo" src="/assets/khalija-logo.svg" alt="لوگوی خالی‌جا KHALIJA"></a><div class="header-actions"><button class="btn install-app-btn" id="installAppBtn" type="button">نصب خالی‌جا</button><a class="btn soft" href="/khalija-manager-login.html">ورود مدیر کسب‌وکار</a></div></nav></div></header>
+<main><section class="hero"><div class="wrap grid"><div><span class="eyebrow">K H A L I J A</span><h1>ظرفیت خالی مناسب خودت را پیدا کن</h1><p class="lead">از خدمات زیبایی و ورزشی تا آموزش، خدمات خودرو و اقامتگاه؛ فرصت‌های خالی را ساده‌تر پیدا کن. هر ظرفیت خالی، یک فرصت تازه!</p><div class="actions"><a class="btn primary" href="/khalija-customer.html">جستجوی ظرفیت‌ها</a><a class="btn soft" href="/khalija-business-register.html">ثبت کسب‌وکار</a><button class="btn install-app-btn hero-install-btn" id="installAppBtnHero" type="button">نصب خالی‌جا</button></div></div><div class="art"><img src="/assets/file_00000000df0c8209838f915f6bae8e69.png" alt="عروسک اختصاصی خالی‌جا با ستاره طلایی"></div></div></section>
 <section class="yalda-season" aria-label="ویژه شب چله">
  <div class="yalda-inner">
   <span class="yalda-fruit" aria-hidden="true">🍉</span>
@@ -103,4 +110,62 @@ footer{background:linear-gradient(110deg,#25104d,#5c1a45);border-top:3px solid #
 <a href="/khalija-customer.html"><img src="/assets/icons/ui/search.svg" alt=""><span>جستجو</span></a>
 <a href="#categoryHeading"><img src="/assets/icons/ui/booking.svg" alt=""><span>دسته‌ها</span></a>
 <a href="/khalija-manager-login.html"><img src="/assets/icons/ui/shield-check.svg" alt=""><span>ورود مدیر</span></a>
-</nav></body></html>
+</nav>
+<script>
+(() => {
+  const buttons = [document.getElementById('installAppBtn'), document.getElementById('installAppBtnHero')].filter(Boolean);
+  let installPrompt = null;
+  const isStandalone = () =>
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+
+  const setInstalled = () => {
+    buttons.forEach(button => {
+      button.textContent = 'خالی‌جا نصب شده';
+      button.disabled = true;
+      button.setAttribute('aria-label', 'خالی‌جا روی این دستگاه نصب شده است');
+    });
+  };
+
+  if (isStandalone()) setInstalled();
+
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    installPrompt = event;
+    buttons.forEach(button => {
+      button.hidden = false;
+      button.textContent = 'نصب خالی‌جا';
+    });
+  });
+
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null;
+    setInstalled();
+  });
+
+  const showFallback = () => {
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const message = isIOS
+      ? 'برای نصب خالی‌جا، دکمه اشتراک‌گذاری مرورگر را بزن و گزینه Add to Home Screen یا افزودن به صفحه اصلی را انتخاب کن.'
+      : 'اگر پنجره نصب باز نشد، از منوی سه‌نقطه مرورگر گزینه «نصب برنامه» یا «افزودن به صفحه اصلی» را انتخاب کن.';
+    window.alert(message);
+  };
+
+  buttons.forEach(button => {
+    button.addEventListener('click', async () => {
+      if (isStandalone()) {
+        setInstalled();
+        return;
+      }
+      if (!installPrompt) {
+        showFallback();
+        return;
+      }
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+    });
+  });
+})();
+</script>
+</body></html>
