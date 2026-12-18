@@ -135,7 +135,7 @@ footer{background:linear-gradient(110deg,#25104d,#5c1a45);border-top:3px solid #
 
 </style><link rel="stylesheet" href="/assets/khalija-brand.css">
 </head><body>
-<header><div class="wrap"><nav><a class="brand-lockup" href="/khalija-home.html" aria-label="صفحه اصلی خالی‌جا"><img class="brand-logo" src="/assets/khalija-logo.svg" alt="لوگوی خالی‌جا KHALIJA"></a><div class="header-actions"><button class="btn install-app-btn" id="installAppBtn" type="button">نصب خالی‌جا</button><a class="btn soft" href="/khalija-manager-login.html">ورود مدیر کسب‌وکار</a></div></nav></div></header>
+<header><div class="wrap"><nav><a class="brand-lockup" href="/khalija-home.html" aria-label="صفحه اصلی خالی‌جا"><img class="brand-logo" src="/assets/khalija-logo.svg" alt="لوگوی خالی‌جا KHALIJA"></a><div class="header-actions"><a class="btn soft" href="/khalija-manager-login.html">ورود مدیر کسب‌وکار</a></div></nav></div></header>
 <main><section class="hero"><div class="wrap grid"><div><span class="eyebrow">K H A L I J A</span><h1>ظرفیت خالی مناسب خودت را پیدا کن</h1><p class="lead">از خدمات زیبایی و ورزشی تا آموزش، خدمات خودرو و اقامتگاه؛ فرصت‌های خالی را ساده‌تر پیدا کن. هر ظرفیت خالی، یک فرصت تازه!</p><div class="actions"><a class="btn primary" href="/khalija-customer.html">جستجوی ظرفیت‌ها</a><a class="btn soft" href="/khalija-business-register.html">ثبت کسب‌وکار</a><button class="btn install-app-btn hero-install-btn" id="installAppBtnHero" type="button">نصب خالی‌جا</button></div></div><div class="art"><img src="/assets/file_00000000df0c8209838f915f6bae8e69.png" alt="عروسک اختصاصی خالی‌جا با ستاره طلایی"></div></div></section>
 <section class="yalda-season" aria-label="ویژه شب چله">
  <div class="yalda-inner">
@@ -153,7 +153,7 @@ footer{background:linear-gradient(110deg,#25104d,#5c1a45);border-top:3px solid #
 </nav>
 <script>
 (() => {
-  const buttons = [document.getElementById('installAppBtn'), document.getElementById('installAppBtnHero')].filter(Boolean);
+  const buttons = [document.getElementById('installAppBtnHero')].filter(Boolean);
   let installPrompt = null;
   const isStandalone = () =>
     window.matchMedia('(display-mode: standalone)').matches ||
@@ -161,9 +161,7 @@ footer{background:linear-gradient(110deg,#25104d,#5c1a45);border-top:3px solid #
 
   const setInstalled = () => {
     buttons.forEach(button => {
-      button.textContent = 'خالی‌جا نصب شده';
-      button.disabled = true;
-      button.setAttribute('aria-label', 'خالی‌جا روی این دستگاه نصب شده است');
+      button.hidden = true;
     });
   };
 
