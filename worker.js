@@ -3,6 +3,30 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname.endsWith("/") && url.pathname !== "/" ? url.pathname.slice(0, -1) : url.pathname;
 
+    // Preview-only allowlist: serve Khalija routes and standalone 3D category SVGs without exposing legacy Denta pages.
+    if (env.KHALIJA_PREVIEW_ONLY === "true") {
+      const allowedPages = new Set([
+        "/", "/khalija-home.html", "/khalija-customer.html",
+        "/khalija-business-register.html", "/khalija-manager-login.html",
+        "/khalija-business-panel.html", "/khalija-admin.html",
+        "/khalija-manifest.webmanifest",
+        "/api/config", "/api/health", "/api/auth/send-sms"
+      ]);
+      const allowedAssets = new Set([
+        "/assets/khalija-brand.css",
+        "/assets/khalija-app-icon.svg",
+        "/assets/file_00000000df0c8209838f915f6bae8e69.png",
+        "/assets/khalija-app-icon-192.png",
+        "/assets/khalija-app-icon-512.png",
+        "/assets/khalija-logo.svg",
+        "/assets/khalija-logo-monochrome.svg"
+      ]);
+      const isBrandIcon = /^\/assets\/icons\/(?:categories|ui)\/[a-z-]+\.svg$/.test(path);
+      if (!allowedPages.has(path) && !allowedAssets.has(path) && !isBrandIcon) {
+        return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow, noarchive" } });
+      }
+    }
+
     // Supabase Send SMS Hook -> Arianet OTP. Phone auth stays inactive until hook secrets are configured and tested.
     if (path === "/api/auth/send-sms") {
       if (request.method !== "POST") {
@@ -252,15 +276,15 @@ export default {
       return new Response(updated, { status: response.status, statusText: response.statusText, headers });
     };
 
-    // صفحه اصلی خالی‌جا تا زمان رفع ایرادها در حالت تعمیر باقی می‌ماند.
-    if (path === "/") {
-      const page = await env.ASSETS.fetch(new Request(new URL("/khalija-maintenance.html", url), request));
+    // صفحه معرفی خالی‌جا با عروسک رسمی؛ فقط در شاخه آزمایشی.
+    if (path === "/" || path === "/khalija-home.html") {
+      const page = await env.ASSETS.fetch(new Request(new URL("/khalija-home.html", url), request));
       const headers = new Headers(page.headers);
       headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
-      headers.delete("X-Robots-Tag");
+      headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
       headers.delete("Content-Length");
       headers.delete("ETag");
-      return withAnalytics(new Response(page.body, { status: page.status, statusText: page.statusText, headers }), path);
+      return new Response(page.body, { status: page.status, statusText: page.statusText, headers });
     }
 
     // مسیرهای تمیز صفحات سایت باید صریحاً به فایل HTML متناظر وصل شوند؛
@@ -318,7 +342,9 @@ export default {
       const supabaseKey = env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY;
       return Response.json({
         supabaseUrl: env.SUPABASE_URL,
-        supabaseKey
+        supabaseKey,
+        // Public, domain-restricted Neshan Web key. Configure as a Cloudflare Worker secret/variable; never commit the value.
+        neshanWebKey: env.NESHAN_WEB_KEY || ""
       }, {
         headers: {
           "Content-Type": "application/json",
