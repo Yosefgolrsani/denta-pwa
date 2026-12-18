@@ -70,6 +70,20 @@
 }
 @media(min-width:701px){.mobile-bottom-nav{display:none!important}}
 
+/* Auto-hide the mobile navigation while scrolling down; reveal it while scrolling up. */
+@media(max-width:700px){
+  .mobile-bottom-nav{
+    transition:transform .28s ease,opacity .22s ease;
+    will-change:transform;
+  }
+  .mobile-bottom-nav.nav-hidden{
+    transform:translateY(calc(100% + 24px));
+    opacity:0;
+    pointer-events:none;
+  }
+}
+
+
 /* Iranian winter and Yalda seasonal skin — no Christmas imagery. */
 body{background:linear-gradient(180deg,#fffaff 0%,#f7f3ff 58%,#fff8f5 100%);position:relative}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.25;background-image:radial-gradient(circle,#fff 1.5px,transparent 2px),radial-gradient(circle,#d8c8ef 1px,transparent 1.8px);background-size:74px 74px,113px 113px;background-position:0 0,28px 42px}
@@ -204,6 +218,32 @@ footer{background:linear-gradient(110deg,#25104d,#5c1a45);border-top:3px solid #
       installPrompt = null;
     });
   });
+
+  // Keep the bottom navigation out of the way on downward scroll,
+  // and bring it back as soon as the visitor scrolls upward.
+  const mobileNav = document.querySelector('.mobile-bottom-nav');
+  if (mobileNav && window.matchMedia('(max-width: 700px)').matches) {
+    let lastScrollY = window.scrollY;
+    let accumulated = 0;
+    window.addEventListener('scroll', () => {
+      const currentY = Math.max(0, window.scrollY);
+      const delta = currentY - lastScrollY;
+      if (currentY <= 40) {
+        mobileNav.classList.remove('nav-hidden');
+        accumulated = 0;
+      } else if (Math.abs(delta) >= 5) {
+        accumulated += delta;
+        if (accumulated > 12) {
+          mobileNav.classList.add('nav-hidden');
+          accumulated = 0;
+        } else if (accumulated < -8) {
+          mobileNav.classList.remove('nav-hidden');
+          accumulated = 0;
+        }
+      }
+      lastScrollY = currentY;
+    }, { passive: true });
+  }
 })();
 </script>
 </body></html>
