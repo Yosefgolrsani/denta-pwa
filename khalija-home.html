@@ -93,6 +93,46 @@ footer{background:linear-gradient(110deg,#25104d,#5c1a45);border-top:3px solid #
 .install-app-btn:focus-visible{outline:3px solid #d8ad55;outline-offset:3px}
 .hero-install-btn{background:#fff;color:#6230bd;border-color:#fff}
 @media(max-width:700px){.header-actions{gap:5px}.header-actions .btn{font-size:10px;padding:8px 10px}.hero-install-btn{font-size:10px;padding:7px 10px}}
+
+/* Compact mobile homepage: reduce repeated content and vertical scrolling */
+@media(max-width:700px){
+  nav{min-height:54px}
+  .quick-search{padding:7px 0 9px}
+  .quick-search .search-box{padding:9px 10px;border-radius:16px}
+  .search-fields{gap:6px}
+  .search-fields input{padding:7px 9px;font-size:11px}
+  .search-fields label{font-size:9px}
+  .search-fields>button{padding:8px 10px;font-size:11px}
+  .hero{margin:0 10px;border-radius:18px}
+  .hero .grid{padding:11px 12px}
+  .hero h1{font-size:16px;line-height:1.4;margin:2px 0 4px}
+  .hero .lead{-webkit-line-clamp:2;font-size:9px;line-height:1.55}
+  .hero .actions{gap:5px;margin-top:6px}
+  .hero .actions .btn{padding:6px 8px;font-size:9px}
+  .hero .art img{max-height:100px}
+  .yalda-season{padding:8px 10px}
+  .yalda-inner{gap:7px}
+  .yalda-copy strong{font-size:11px}
+  .yalda-copy small{font-size:9px}
+  .yalda-fruit{font-size:19px}
+  .category-shortcuts{padding:13px 10px 17px}
+  .category-shortcuts h2{font-size:15px;margin-bottom:8px}
+  .category-grid{gap:7px 6px}
+  .category-tile{min-height:78px;padding:6px 3px;font-size:9px;gap:2px;border-radius:14px}
+  .category-tile img{width:42px;height:42px}
+  /* These four cards repeat actions already available in search, categories and bottom navigation. */
+  .features{display:none!important}
+  body{padding-bottom:76px}
+  .mobile-bottom-nav{bottom:calc(7px + env(safe-area-inset-bottom));padding:5px 5px}
+  .mobile-bottom-nav a{min-height:46px;font-size:9px}
+  .mobile-bottom-nav img{width:22px;height:22px}
+}
+@media(max-width:380px){
+  .category-tile{min-height:73px;font-size:8px}
+  .category-tile img{width:38px;height:38px}
+  .hero .grid{padding:9px 10px}
+}
+
 </style><link rel="stylesheet" href="/assets/khalija-brand.css">
 </head><body>
 <header><div class="wrap"><nav><a class="brand-lockup" href="/khalija-home.html" aria-label="صفحه اصلی خالی‌جا"><img class="brand-logo" src="/assets/khalija-logo.svg" alt="لوگوی خالی‌جا KHALIJA"></a><div class="header-actions"><button class="btn install-app-btn" id="installAppBtn" type="button">نصب خالی‌جا</button><a class="btn soft" href="/khalija-manager-login.html">ورود مدیر کسب‌وکار</a></div></nav></div></header>
