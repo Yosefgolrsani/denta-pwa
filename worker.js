@@ -27,6 +27,22 @@ export default {
       }
     }
 
+    // Khalija public launch gate: keep public entry points on the Yalda countdown until 20:00 Tehran time.
+    // 30 Azar 1405 = 2026-12-21 16:30 UTC (20:00 Asia/Tehran).
+    const khalijaOpeningAt = Date.UTC(2026, 11, 21, 16, 30, 0);
+    const khalijaPublicPaths = new Set([
+      "/", "/khalija-home.html", "/khalija-customer.html", "/khalija-business-register.html"
+    ]);
+    if (khalijaPublicPaths.has(path) && Date.now() < khalijaOpeningAt) {
+      const launch = await env.ASSETS.fetch(new Request(new URL("/khalija-launch.html", url), request));
+      const headers = new Headers(launch.headers);
+      headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+      headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+      headers.delete("Content-Length");
+      headers.delete("ETag");
+      return new Response(launch.body, { status: launch.status, statusText: launch.statusText, headers });
+    }
+
     // Supabase Send SMS Hook -> Arianet OTP. Phone auth stays inactive until hook secrets are configured and tested.
     if (path === "/api/auth/send-sms") {
       if (request.method !== "POST") {

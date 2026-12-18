@@ -70,10 +70,24 @@
 }
 @media(min-width:701px){.mobile-bottom-nav{display:none!important}}
 
+/* Auto-hide the mobile navigation while scrolling down; reveal it while scrolling up. */
+@media(max-width:700px){
+  .mobile-bottom-nav{
+    transition:transform .28s ease,opacity .22s ease;
+    will-change:transform;
+  }
+  .mobile-bottom-nav.nav-hidden{
+    transform:translateY(calc(100% + 24px));
+    opacity:0;
+    pointer-events:none;
+  }
+}
+
+
 /* Iranian winter and Yalda seasonal skin — no Christmas imagery. */
 body{background:linear-gradient(180deg,#fffaff 0%,#f7f3ff 58%,#fff8f5 100%);position:relative}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.25;background-image:radial-gradient(circle,#fff 1.5px,transparent 2px),radial-gradient(circle,#d8c8ef 1px,transparent 1.8px);background-size:74px 74px,113px 113px;background-position:0 0,28px 42px}
-header,main,footer,.yalda-season,.mobile-bottom-nav{position:relative;z-index:1}
+header,main,footer,.yalda-season{position:relative;z-index:1}
 .hero{background:radial-gradient(circle at 82% 18%,#b5285a55,transparent 28%),radial-gradient(circle at 12% 85%,#d6a64c30,transparent 30%),linear-gradient(130deg,#25104d 0%,#6230a7 58%,#641b4b 100%)}
 .eyebrow{display:inline-block;padding:5px 12px;border:1px solid #ffffff55;border-radius:999px;background:#ffffff12}
 .yalda-season{padding:13px 14px;background:linear-gradient(110deg,#511637,#7d214b 52%,#3e1a68);color:#fff;border-bottom:3px solid #d8ad55;overflow:hidden}
@@ -86,10 +100,57 @@ header,main,footer,.yalda-season,.mobile-bottom-nav{position:relative;z-index:1}
 .feature-link{background:linear-gradient(135deg,#7139d7,#5a205e)}
 footer{background:linear-gradient(110deg,#25104d,#5c1a45);border-top:3px solid #d8ad55}
 @media(max-width:600px){.yalda-inner{gap:9px}.yalda-copy strong{font-size:13px}.yalda-copy small{font-size:10px}.yalda-fruit{font-size:23px}}
+
+/* Khalija PWA install controls */
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.install-app-btn{border:1px solid #7139d7;background:linear-gradient(135deg,#7139d7,#5925a8);color:#fff;cursor:pointer;font-family:inherit}
+.install-app-btn:focus-visible{outline:3px solid #d8ad55;outline-offset:3px}
+.hero-install-btn{background:#fff;color:#6230bd;border-color:#fff}
+@media(max-width:700px){.header-actions{gap:5px}.header-actions .btn{font-size:10px;padding:8px 10px}.hero-install-btn{font-size:10px;padding:7px 10px}}
+
+/* Compact mobile homepage: reduce repeated content and vertical scrolling */
+@media(max-width:700px){
+  nav{min-height:54px}
+  .quick-search{padding:7px 0 9px}
+  .quick-search .search-box{padding:9px 10px;border-radius:16px}
+  .search-fields{gap:6px}
+  .search-fields input{padding:7px 9px;font-size:11px}
+  .search-fields label{font-size:9px}
+  .search-fields>button{padding:8px 10px;font-size:11px}
+  .hero{margin:0 10px;border-radius:18px}
+  .hero .grid{padding:11px 12px}
+  .hero h1{font-size:16px;line-height:1.4;margin:2px 0 4px}
+  .hero .lead{-webkit-line-clamp:2;font-size:9px;line-height:1.55}
+  .hero .actions{gap:5px;margin-top:6px}
+  .hero .actions .btn{padding:6px 8px;font-size:9px}
+  .hero .art img{max-height:100px}
+  .yalda-season{padding:8px 10px}
+  .yalda-inner{gap:7px}
+  .yalda-copy strong{font-size:11px}
+  .yalda-copy small{font-size:9px}
+  .yalda-fruit{font-size:19px}
+  .category-shortcuts{padding:13px 10px 17px}
+  .category-shortcuts h2{font-size:15px;margin-bottom:8px}
+  .category-grid{gap:7px 6px}
+  .category-tile{min-height:78px;padding:6px 3px;font-size:9px;gap:2px;border-radius:14px}
+  .category-tile img{width:42px;height:42px}
+  /* These four cards repeat actions already available in search, categories and bottom navigation. */
+  .features{display:none!important}
+  body{padding-bottom:76px}
+  .mobile-bottom-nav{bottom:calc(7px + env(safe-area-inset-bottom));padding:5px 5px}
+  .mobile-bottom-nav a{min-height:46px;font-size:9px}
+  .mobile-bottom-nav img{width:22px;height:22px}
+}
+@media(max-width:380px){
+  .category-tile{min-height:73px;font-size:8px}
+  .category-tile img{width:38px;height:38px}
+  .hero .grid{padding:9px 10px}
+}
+
 </style><link rel="stylesheet" href="/assets/khalija-brand.css">
 </head><body>
-<header><div class="wrap"><nav><a class="brand-lockup" href="/khalija-home.html" aria-label="صفحه اصلی خالی‌جا"><img class="brand-logo" src="/assets/khalija-logo.svg" alt="لوگوی خالی‌جا KHALIJA"></a><a class="btn soft" href="/khalija-manager-login.html">ورود مدیر کسب‌وکار</a></nav></div></header>
-<main><section class="hero"><div class="wrap grid"><div><span class="eyebrow">K H A L I J A</span><h1>ظرفیت خالی مناسب خودت را پیدا کن</h1><p class="lead">از خدمات زیبایی و ورزشی تا آموزش، خدمات خودرو و اقامتگاه؛ فرصت‌های خالی را ساده‌تر پیدا کن. هر ظرفیت خالی، یک فرصت تازه!</p><div class="actions"><a class="btn primary" href="/khalija-customer.html">جستجوی ظرفیت‌ها</a><a class="btn soft" href="/khalija-business-register.html">ثبت کسب‌وکار</a></div></div><div class="art"><img src="/assets/file_00000000df0c8209838f915f6bae8e69.png" alt="عروسک اختصاصی خالی‌جا با ستاره طلایی"></div></div></section>
+<header><div class="wrap"><nav><a class="brand-lockup" href="/khalija-home.html" aria-label="صفحه اصلی خالی‌جا"><img class="brand-logo" src="/assets/khalija-logo.svg" alt="لوگوی خالی‌جا KHALIJA"></a><div class="header-actions"><a class="btn soft" href="/khalija-manager-login.html">ورود مدیر کسب‌وکار</a></div></nav></div></header>
+<main><section class="hero"><div class="wrap grid"><div><span class="eyebrow">K H A L I J A</span><h1>ظرفیت خالی مناسب خودت را پیدا کن</h1><p class="lead">از خدمات زیبایی و ورزشی تا آموزش، خدمات خودرو و اقامتگاه؛ فرصت‌های خالی را ساده‌تر پیدا کن. هر ظرفیت خالی، یک فرصت تازه!</p><div class="actions"><a class="btn primary" href="/khalija-customer.html">جستجوی ظرفیت‌ها</a><a class="btn soft" href="/khalija-business-register.html">ثبت کسب‌وکار</a><button class="btn install-app-btn hero-install-btn" id="installAppBtnHero" type="button">نصب خالی‌جا</button></div></div><div class="art"><img src="/assets/file_00000000df0c8209838f915f6bae8e69.png" alt="عروسک اختصاصی خالی‌جا با ستاره طلایی"></div></div></section>
 <section class="yalda-season" aria-label="ویژه شب چله">
  <div class="yalda-inner">
   <span class="yalda-fruit" aria-hidden="true">🍉</span>
@@ -103,4 +164,86 @@ footer{background:linear-gradient(110deg,#25104d,#5c1a45);border-top:3px solid #
 <a href="/khalija-customer.html"><img src="/assets/icons/ui/search.svg" alt=""><span>جستجو</span></a>
 <a href="#categoryHeading"><img src="/assets/icons/ui/booking.svg" alt=""><span>دسته‌ها</span></a>
 <a href="/khalija-manager-login.html"><img src="/assets/icons/ui/shield-check.svg" alt=""><span>ورود مدیر</span></a>
-</nav></body></html>
+</nav>
+<script>
+(() => {
+  const buttons = [document.getElementById('installAppBtnHero')].filter(Boolean);
+  let installPrompt = null;
+  const isStandalone = () =>
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+
+  const setInstalled = () => {
+    buttons.forEach(button => {
+      button.hidden = true;
+    });
+  };
+
+  if (isStandalone()) setInstalled();
+
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    installPrompt = event;
+    buttons.forEach(button => {
+      button.hidden = false;
+      button.textContent = 'نصب خالی‌جا';
+    });
+  });
+
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null;
+    setInstalled();
+  });
+
+  const showFallback = () => {
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const message = isIOS
+      ? 'برای نصب خالی‌جا، دکمه اشتراک‌گذاری مرورگر را بزن و گزینه Add to Home Screen یا افزودن به صفحه اصلی را انتخاب کن.'
+      : 'اگر پنجره نصب باز نشد، از منوی سه‌نقطه مرورگر گزینه «نصب برنامه» یا «افزودن به صفحه اصلی» را انتخاب کن.';
+    window.alert(message);
+  };
+
+  buttons.forEach(button => {
+    button.addEventListener('click', async () => {
+      if (isStandalone()) {
+        setInstalled();
+        return;
+      }
+      if (!installPrompt) {
+        showFallback();
+        return;
+      }
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+    });
+  });
+
+  // Keep the bottom navigation out of the way on downward scroll,
+  // and bring it back as soon as the visitor scrolls upward.
+  const mobileNav = document.querySelector('.mobile-bottom-nav');
+  if (mobileNav && window.matchMedia('(max-width: 700px)').matches) {
+    let lastScrollY = window.scrollY;
+    let accumulated = 0;
+    window.addEventListener('scroll', () => {
+      const currentY = Math.max(0, window.scrollY);
+      const delta = currentY - lastScrollY;
+      if (currentY <= 40) {
+        mobileNav.classList.remove('nav-hidden');
+        accumulated = 0;
+      } else if (Math.abs(delta) >= 5) {
+        accumulated += delta;
+        if (accumulated > 12) {
+          mobileNav.classList.add('nav-hidden');
+          accumulated = 0;
+        } else if (accumulated < -8) {
+          mobileNav.classList.remove('nav-hidden');
+          accumulated = 0;
+        }
+      }
+      lastScrollY = currentY;
+    }, { passive: true });
+  }
+})();
+</script>
+</body></html>
