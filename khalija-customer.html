@@ -43,6 +43,7 @@ button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 15px
 #bookingError{display:none;background:#faecea;color:var(--red);padding:10px;border-radius:10px;font-size:11px;margin:8px 0}
 footer{text-align:center;color:#9aa2ad;font-size:10px;padding:22px}
 @media(max-width:700px){.filters{grid-template-columns:1fr 1fr}.filters .wide{grid-column:1/-1}.filters button{width:100%}#results{grid-template-columns:1fr}.hero{padding:20px 17px}.hero h1{font-size:20px}}
+.category-tile:disabled{cursor:not-allowed;opacity:.78;background:linear-gradient(145deg,#fff,#f8f4ff);border-style:dashed}.category-tile:disabled:hover{transform:none;box-shadow:none;border-color:var(--khalija-line)}.category-coming-soon{display:inline-block;padding:1px 8px;border-radius:20px;background:var(--khalija-lilac);color:var(--khalija-purple-mid);font-size:10px}.legal-category-note{grid-column:1/-1;margin:2px 0 0;color:var(--khalija-muted);font-size:11px}
 </style>
 <link rel="stylesheet" href="/assets/khalija-brand.css">
 </head>
@@ -95,8 +96,8 @@ $('q').value=initialParams.get('q')||'';
 $('province').value=initialParams.get('province')||'';
 $('city').value=initialParams.get('city')||'';
 const requestedCategory=initialParams.get('category')||'';
-const categoryIcon=slug=>'/assets/icons/categories/'+({beauty:'beauty',fitness:'fitness',photography:'photography',travel:'travel',events:'events',education:'education','auto-services':'auto-services','health-clinics':'health-clinics',other:'other'}[slug]||'other')+'.svg';
-function renderCategoryShortcuts(categories){$('categoryShortcuts').innerHTML=categories.map(c=>'<button type="button" class="category-tile" data-category="'+esc(c.slug)+'" aria-pressed="'+( $('category').value===c.slug )+'"><img src="'+categoryIcon(c.slug)+'" alt="" loading="lazy"><span>'+esc(c.name_fa)+'</span></button>').join('');}
+const categoryIcon=slug=>'/assets/icons/categories/'+({beauty:'beauty',fitness:'fitness',photography:'photography',travel:'travel',events:'events',education:'education','auto-services':'auto-services','health-clinics':'health-clinics','legal-services':'legal-services',other:'other'}[slug]||'other')+'.svg';
+function renderCategoryShortcuts(categories){const items=[...categories,{name_fa:'وکیل و خدمات حقوقی',slug:'legal-services',comingSoon:true}];$('categoryShortcuts').innerHTML=items.map(c=>'<button type="button" class="category-tile" data-category="'+esc(c.slug)+'" aria-pressed="'+( $('category').value===c.slug )+'"'+(c.comingSoon?' disabled aria-describedby="legalCategoryNote"':'')+'><img src="'+categoryIcon(c.slug)+'" alt="" loading="lazy"><span>'+esc(c.name_fa)+'</span>'+(c.comingSoon?'<small class="category-coming-soon">به‌زودی</small>':'')+'</button>').join('')+'<p id="legalCategoryNote" class="legal-category-note">دسته حقوقی در حال آماده‌سازی است؛ پس از بررسی مدارک و اتصال امن داده‌ها فعال می‌شود.</p>';}
 function priceText(slot){const p=slot.price_amount??slot.service?.price_amount;if(p===null||p===undefined)return 'قیمت توافقی یا اعلام‌نشده';return Number(p).toLocaleString('fa-IR')+' '+(slot.service?.price_unit||'تومان')}
 function renderMap(slots){
  const mapped=slots.filter(s=>s.business?.location_lat!==null&&s.business?.location_lat!==undefined&&s.business?.location_lng!==null&&s.business?.location_lng!==undefined&&Number.isFinite(Number(s.business.location_lat))&&Number.isFinite(Number(s.business.location_lng)));
@@ -131,7 +132,7 @@ async function init(){
  sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
  const cats=await sb.from('khalija_categories').select('name_fa,slug').eq('is_active',true).order('sort_order');
  if(cats.error)throw cats.error;
- $('category').innerHTML='<option value="">همه دسته‌ها</option>'+(cats.data||[]).map(c=>'<option value="'+esc(c.slug)+'">'+esc(c.name_fa)+'</option>').join('');
+ $('category').innerHTML='<option value="">همه دسته‌ها</option>'+(cats.data||[]).map(c=>'<option value="'+esc(c.slug)+'">'+esc(c.name_fa)+'</option>').join('')+'<option value="legal-services" disabled>وکیل و خدمات حقوقی — به‌زودی</option>';
  if(requestedCategory&&cats.data.some(c=>c.slug===requestedCategory))$('category').value=requestedCategory;
  renderCategoryShortcuts(cats.data||[]);
  await loadSlots();
