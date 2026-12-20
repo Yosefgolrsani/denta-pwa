@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+<title id="title">وکیل و خدمات حقوقی</title><desc id="desc">ترازوی عدالت با ستون‌های الهام‌گرفته از معماری ایرانی</desc>
+<defs>
+ <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9B76E8"/><stop offset="1" stop-color="#5426A8"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFE8A8"/><stop offset="1" stop-color="#D89B35"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#2B1557" flood-opacity=".18"/></filter>
+</defs>
+<ellipse cx="64" cy="112" rx="39" ry="7" fill="#2B1557" opacity=".10"/>
+<g filter="url(#shadow)">
+ <path d="M25 101h78l-5 10H30z" fill="url(#purple)"/>
+ <path d="M34 96h60v6H34z" fill="#B99BEF"/>
+ <path d="M43 90h42v7H43z" fill="url(#gold)"/>
+ <path d="M58 22h12v69H58z" fill="url(#purple)"/>
+ <path d="M49 27h30v8H49z" rx="4" fill="url(#gold)"/>
+ <circle cx="64" cy="21" r="8" fill="url(#gold)" stroke="#B77B25" stroke-width="2"/>
+ <path d="M64 31V43M31 44h66" fill="none" stroke="#6B3BB7" stroke-width="4" stroke-linecap="round"/>
+ <path d="M64 42L36 54M64 42l28 12" fill="none" stroke="#D89B35" stroke-width="2.5" stroke-linecap="round"/>
+ <path d="M36 54l-13 22h26zM92 54L79 76h26z" fill="url(#gold)" stroke="#B77B25" stroke-width="1.5" stroke-linejoin="round"/>
+ <path d="M19 77q17 13 34 0M75 77q17 13 34 0" fill="none" stroke="#6B3BB7" stroke-width="3" stroke-linecap="round"/>
+ <path d="M49 86h30" stroke="#F8D77A" stroke-width="4" stroke-linecap="round"/>
+</g></svg>
