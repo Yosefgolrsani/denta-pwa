@@ -47,9 +47,9 @@ footer{text-align:center;color:#9aa2ad;font-size:10px;padding:22px}
 <link rel="stylesheet" href="/assets/khalija-brand.css">
 </head>
 <body class="khalija-app-page khalija-customer-page">
-<header><nav class="nav"><a class="brand-lockup" href="/khalija-home.html" aria-label="صفحه اصلی خالی‌جا"><img class="brand-logo" src="/assets/khalija-logo.svg" alt="لوگوی خالی‌جا KHALIJA"></a><a class="manager" href="/khalija-manager-login.html">ورود مدیر کسب‌وکار</a></nav></header>
+<header><nav class="nav"><a class="brand-lockup" href="/khalija-home.html" aria-label="صفحه اصلی خالی‌جا"><img class="brand-logo" src="/assets/khalija-logo.svg" alt="لوگوی خالی‌جا KHALIJA"></a><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><a class="manager" href="/khalija-customer-auth.html">ورود / ثبت‌نام مشتری</a><a class="manager" href="/khalija-manager-login.html">ورود مدیر کسب‌وکار</a></div></nav></header>
 <main>
-<section class="hero"><h1>ظرفیت خالی مناسب خودت را پیدا کن</h1><p>بدون ساخت حساب، خدمات و زمان‌های آزاد کسب‌وکارهای تأییدشده را جستجو و درخواست رزرو ثبت کن.</p></section>
+<section class="hero"><h1>ظرفیت خالی مناسب خودت را پیدا کن</h1><p>بدون حساب جستجو کن؛ برای ثبت درخواست رزرو، یک بار ثبت‌نام و ورود پیامکی انجام بده.</p></section>
 <section class="card">
 <form id="searchForm" class="filters">
 <div class="wide"><label for="q">نام کسب‌وکار یا خدمت</label><input id="q" maxlength="100" placeholder="مثلاً آرایشگاه، رنگ مو، باشگاه…"></div>
@@ -119,16 +119,33 @@ function render(){
   const b=s.business||{},sv=s.service||{};
   return '<article class="slot"><span class="chip"><img class="slot-category-icon" src="'+categoryIcon(b.category?.slug)+'" alt="">'+esc(b.category?.name_fa||'خدمات')+'</span><h2>'+esc(b.name||'کسب‌وکار')+'</h2><div class="muted">'+esc([b.province,b.city,b.neighborhood].filter(Boolean).join(' · '))+'</div><div class="muted">خدمت: '+esc(sv.title||'خدمت')+'</div><div class="time">'+esc(faDate(s.starts_at))+'</div><div class="muted">تا '+esc(faDate(s.ends_at))+'</div><div class="price">'+esc(priceText(s))+'</div>'+(s.note?'<div class="note">'+esc(s.note)+'</div>':'')+'<button class="primary" type="button" data-slot="'+i+'">درخواست این ظرفیت</button></article>';
  }).join(''):'<div class="empty">در حال حاضر ظرفیت آزاد و قابل رزرو مطابق جستجوی شما پیدا نشد.</div>';
- [...$('results').querySelectorAll('[data-slot]')].forEach(btn=>btn.addEventListener('click',()=>openBooking(found[Number(btn.dataset.slot)])));
+ [...$('results').querySelectorAll('[data-slot]')].forEach(btn=>btn.addEventListener('click',()=>openBooking(found[Number(btn.dataset.slot)]).catch(err=>showMessage(err.message||'برای ادامه ورود لازم است.'))));
 }
-function openBooking(slot){selectedSlot=slot;$('bookingForm').reset();$('bookingError').style.display='none';$('bookingResult').style.display='none';$('submitBooking').disabled=false;$('submitBooking').style.display='';$('selectedInfo').textContent=(slot.business?.name||'')+' · '+(slot.service?.title||'')+' · '+faDate(slot.starts_at);$('modal').style.display='block'}
+async function openBooking(slot){
+ selectedSlot=slot;
+ const auth=await sb.auth.getUser();
+ if(auth.error)throw auth.error;
+ const user=auth.data.user;
+ if(!user||!user.phone_confirmed_at){
+  const next='/khalija-customer.html?booking='+encodeURIComponent(slot.id);
+  location.href='/khalija-customer-auth.html?next='+encodeURIComponent(next);
+  return;
+ }
+ $('bookingForm').reset();$('bookingError').style.display='none';$('bookingResult').style.display='none';
+ $('submitBooking').disabled=false;$('submitBooking').style.display='';
+ $('customerName').value=user.user_metadata?.full_name||'';
+ $('customerPhone').value=(user.phone||'').startsWith('+98')?'0'+user.phone.slice(3):(user.phone||'');
+ $('customerPhone').readOnly=true;
+ $('selectedInfo').textContent=(slot.business?.name||'')+' · '+(slot.service?.title||'')+' · '+faDate(slot.starts_at);
+ $('modal').style.display='block';
+}
 function closeBooking(){$('modal').style.display='none';selectedSlot=null}
 async function init(){
  if(!window.supabase)throw Error('کتابخانه اتصال بارگذاری نشد؛ اتصال اینترنت را بررسی کن.');
  const response=await fetch('/api/config',{cache:'no-store'});if(!response.ok)throw Error('تنظیمات اتصال دریافت نشد.');
  const cfg=await response.json();if(!cfg.supabaseUrl||!cfg.supabaseKey)throw Error('تنظیمات پایگاه داده کامل نیست.');
  neshanWebKey=cfg.neshanWebKey||'';
- sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+ sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  const cats=await sb.from('khalija_categories').select('name_fa,slug').eq('is_active',true).order('sort_order');
  if(cats.error)throw cats.error;
  $('category').innerHTML='<option value="">همه دسته‌ها</option>'+(cats.data||[]).map(c=>'<option value="'+esc(c.slug)+'">'+esc(c.name_fa)+'</option>').join('');
@@ -143,6 +160,12 @@ async function loadSlots(){
  allSlots=result.data||[];
  showMessage(allSlots.length?'ظرفیت‌های آزاد کسب‌وکارهای تأییدشده نمایش داده می‌شوند.':'هنوز ظرفیت آزاد عمومی ثبت نشده است. با تأیید کسب‌وکارها و انتشار ظرفیت‌ها، اینجا نمایش داده می‌شوند.');
  render();
+ const pendingBooking=initialParams.get('booking');
+ if(pendingBooking){
+  const pendingSlot=allSlots.find(s=>String(s.id)===pendingBooking);
+  if(pendingSlot)await openBooking(pendingSlot);
+  else showMessage('این ظرفیت دیگر در دسترس نیست؛ لطفاً ظرفیت دیگری انتخاب کن.');
+ }
 }
 $('searchForm').addEventListener('submit',e=>{e.preventDefault();render()});
 $('category').addEventListener('change',()=>{render();renderCategoryShortcutsForSelection()});
@@ -154,9 +177,13 @@ $('bookingForm').addEventListener('submit',async e=>{
  e.preventDefault();if(!selectedSlot)return;
  const btn=$('submitBooking'),err=$('bookingError'),ok=$('bookingResult');err.style.display='none';ok.style.display='none';btn.disabled=true;btn.textContent='در حال ثبت…';
  try{
-  const name=$('customerName').value.trim(),phone=normalizePhone($('customerPhone').value),note=$('customerNote').value.trim();
-  if(name.length<2)throw Error('نام را کامل وارد کن.');
-  if(!/^(09\d{9}|\+989\d{9}|989\d{9})$/.test(phone))throw Error('شماره موبایل ایران را درست وارد کن.');
+  const auth=await sb.auth.getUser();
+  if(auth.error)throw auth.error;
+  const user=auth.data.user;
+  if(!user||!user.phone_confirmed_at)throw Error('برای ثبت رزرو ابتدا با شماره موبایل وارد حساب مشتری شو.');
+  const name=$('customerName').value.trim(),phone=(user.phone||'').startsWith('+98')?'0'+user.phone.slice(3):(user.phone||''),note=$('customerNote').value.trim();
+  if(name.length<2)throw Error('نام و نام خانوادگی را کامل وارد کن.');
+  if(!/^09\d{9}$/.test(phone))throw Error('شماره موبایل تأییدشده حساب معتبر نیست؛ دوباره وارد شو.');
   const saved=await sb.rpc('khalija_create_booking',{p_availability_id:selectedSlot.id,p_customer_name:name,p_customer_phone:phone,p_customer_note:note||null});
   if(saved.error)throw saved.error;
   ok.style.display='block';ok.innerHTML='درخواست رزرو ثبت شد و در انتظار تأیید کسب‌وکار است.<br>کد پیگیری: <strong>'+esc(saved.data)+'</strong><br><button type="button" class="secondary" id="copyCode" style="margin-top:8px">کپی کد پیگیری</button>';
