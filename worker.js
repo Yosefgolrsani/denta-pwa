@@ -8,6 +8,7 @@ export default {
       const allowedPages = new Set([
         "/", "/khalija-home.html", "/khalija-customer.html",
         "/khalija-business-register.html", "/khalija-manager-login.html",
+        "/khalija-customer-auth.html",
         "/khalija-business-panel.html", "/khalija-admin.html",
         "/khalija-manifest.webmanifest",
         "/api/config", "/api/health", "/api/auth/send-sms"
