@@ -164,7 +164,7 @@ export default {
     // Neshan Directions proxy: keep the Service key on the Worker; never expose it to the browser.
     if (path === "/api/route") {
       if (request.method !== "GET") return new Response("Method Not Allowed", { status: 405, headers: { "Allow": "GET" } });
-      const serviceKey = env.NESHAN_SERVICE_KEY || "";
+      const serviceKey = env.NESHAN_SERVICE_KEY || env["KHALIJA-SERVICE"] || "";
       if (!serviceKey) return Response.json({ error: "route_service_not_configured" }, { status: 503, headers: { "Cache-Control": "no-store" } });
       const origin = url.searchParams.get("origin") || "";
       const destination = url.searchParams.get("destination") || "";
@@ -394,7 +394,7 @@ export default {
         supabaseUrl: env.SUPABASE_URL,
         supabaseKey,
         // Public, domain-restricted Neshan Web key. Configure as a Cloudflare Worker secret/variable; never commit the value.
-        neshanWebKey: env.NESHAN_WEB_KEY || ""
+        neshanWebKey: env.NESHAN_WEB_KEY || env["KHALIJA-WEB-MAP"] || ""
       }, {
         headers: {
           "Content-Type": "application/json",
