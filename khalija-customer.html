@@ -136,7 +136,7 @@ function render(){
  [...$('results').querySelectorAll('[data-route]')].forEach(btn=>btn.addEventListener('click',()=>openBusinessRoute(found[Number(btn.dataset.route)])));
 }
 
-let routeMapInstance=null,routeLine=null,routeSpeechItems=[];
+let routeMapInstance=null,routeLine=null,routeMarkers=[],routeSpeechItems=[];
 function decodeRoutePolyline(encoded){
  let points=[],index=0,lat=0,lng=0;
  while(index<encoded.length){let result=0,shift=0,b;do{b=encoded.charCodeAt(index++)-63;result|=(b&0x1f)<<shift;shift+=5}while(b>=0x20&&index<encoded.length);lat+=(result&1)?~(result>>1):(result>>1);
@@ -171,10 +171,10 @@ async function openBusinessRoute(slot){
   const line=typeof encoded==='string'?decodeRoutePolyline(encoded):[];
   if(!line.length)throw new Error('مسیر متنی دریافت شد اما خط مسیر از سرویس نشان برنگشت؛ مسیر را در برنامه نشان باز کن.');
   if(!routeMapInstance){routeMapInstance=new L.Map('routeMap',{key:neshanWebKey,maptype:'dreamy',center:origin,zoom:13});}
-  if(routeLine)routeMapInstance.removeLayer(routeLine);
+  if(routeLine)routeMapInstance.removeLayer(routeLine);routeMarkers.forEach(m=>routeMapInstance.removeLayer(m));routeMarkers=[];
   routeLine=L.polyline(line,{color:'#7139D7',weight:6,opacity:.9}).addTo(routeMapInstance);
-  L.marker(origin).addTo(routeMapInstance).bindPopup('مبدأ شما');
-  L.marker(destination).addTo(routeMapInstance).bindPopup(esc(b.name||'مقصد'));
+  routeMarkers.push(L.marker(origin).addTo(routeMapInstance).bindPopup('مبدأ شما'));
+  routeMarkers.push(L.marker(destination).addTo(routeMapInstance).bindPopup(esc(b.name||'مقصد')));
   routeMapInstance.fitBounds(routeLine.getBounds().pad(.15));setTimeout(()=>routeMapInstance.invalidateSize(),100);
   const distance=leg.distance?.text||route.distance?.text||'',duration=leg.duration?.text||route.duration?.text||'';
   $('routeStatus').textContent='مسیر تا '+(b.name||'مقصد')+(distance?' · '+distance:'')+(duration?' · '+duration:'');
