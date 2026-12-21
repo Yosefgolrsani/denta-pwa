@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#7139D7"><meta name="robots" content="noindex,nofollow">
+<title>ورود و ثبت‌نام مشتری | خالی‌جا</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/khalija-brand.css">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;background:linear-gradient(145deg,#f9f5ff,#fdf9f1);font-family:Vazirmatn,Tahoma,sans-serif;color:#30234a}
+.card{width:min(100%,450px);background:#fff;border:1px solid #eadff7;border-radius:24px;padding:26px;box-shadow:0 18px 50px #32175b14}
+h1{font-size:23px;color:#542a91;margin:18px 0 5px}.lead{font-size:12px;color:#81758f;line-height:2;margin:0 0 18px}
+.tabs{display:flex;gap:8px;margin:18px 0}.tabs button{flex:1;padding:10px;border:1px solid #e8def4;background:#fff;border-radius:12px;font:inherit;font-size:12px;color:#665778}.tabs button.active{background:#eee5fb;color:#592da0;border-color:#cdb8eb;font-weight:800}
+label{display:block;font-size:12px;font-weight:700;margin:12px 0 6px}
+input{width:100%;padding:13px;border:1px solid #e4dbea;border-radius:12px;font:inherit;font-size:14px;outline:none}input:focus{border-color:#8c61c7;box-shadow:0 0 0 3px #8c61c71c}
+.submit{width:100%;padding:13px;margin-top:18px;border:0;border-radius:12px;background:linear-gradient(135deg,#7c4bc1,#592c9a);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+#message{display:none;margin-top:14px;padding:12px;border-radius:12px;font-size:12px;line-height:1.9;background:#f2edf8;color:#5a4773}#message.error{display:block;background:#faecea;color:#9e4038}#message.ok{display:block;background:#eaf5ef;color:#28785e}
+.small{font-size:11px;color:#91869e;text-align:center;margin:18px 0 0}.small a{color:#6236a4;text-decoration:none}
+</style>
+</head>
+<body class="khalija-app-page">
+<main class="card">
+<a class="brand-lockup" href="/khalija-home.html" aria-label="صفحه اصلی خالی‌جا"><img class="brand-logo" src="/assets/khalija-logo.svg" alt="لوگوی خالی‌جا KHALIJA"></a>
+<h1 id="heading">ثبت‌نام مشتری</h1><p class="lead" id="lead">برای ساخت حساب، نام و شماره موبایلت را وارد کن. کد تأیید فقط برای احراز شماره ارسال می‌شود.</p>
+<div class="tabs"><button type="button" id="signupTab" class="active">ثبت‌نام</button><button type="button" id="loginTab">ورود به حساب</button></div>
+<form id="phoneForm">
+<div id="nameField"><label for="fullName">نام و نام خانوادگی</label><input id="fullName" maxlength="100" autocomplete="name" placeholder="نام کامل شما"></div>
+<label for="phone">شماره موبایل</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="09123456789" required>
+<button class="submit" id="sendCode" type="submit">ارسال کد ثبت‌نام</button>
+</form>
+<form id="verifyForm" style="display:none">
+<label for="otp">کد ۶ رقمی پیامک‌شده</label><input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------" required>
+<button class="submit" id="verifyCode" type="submit">تأیید شماره و ادامه</button>
+</form>
+<div id="message" role="status" aria-live="polite"></div>
+<p class="small"><a href="/khalija-customer.html">ادامه جستجو بدون حساب</a> · <a href="/khalija-home.html">صفحه اصلی خالی‌جا</a></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+ const $=id=>document.getElementById(id),message=$('message');
+ let sb=null,phone='',mode='signup';
+ const params=new URLSearchParams(location.search);
+ const requestedNext=params.get('next')||'/khalija-customer.html';
+ const next=requestedNext.startsWith('/khalija-customer.html')&&!requestedNext.startsWith('//')?requestedNext:'/khalija-customer.html';
+ function tell(t,type){message.textContent=t;message.className=type||'';message.style.display='block'}
+ function normalize(v){const n=String(v||'').replace(/[\s\-()]/g,'');if(/^09\d{9}$/.test(n))return '+98'+n.slice(1);if(/^\+989\d{9}$/.test(n))return n;if(/^989\d{9}$/.test(n))return '+'+n;return ''}
+ async function setup(){
+  if(!window.supabase)throw new Error('کتابخانه ورود بارگذاری نشد؛ اینترنت را بررسی کن.');
+  const r=await fetch('/api/config',{cache:'no-store'});if(!r.ok)throw new Error('تنظیمات اتصال دریافت نشد.');
+  const cfg=await r.json();if(!cfg.supabaseUrl||!cfg.supabaseKey)throw new Error('تنظیمات Supabase کامل نیست.');
+  sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  return sb;
+ }
+ function setMode(nextMode){
+  mode=nextMode;
+  $('signupTab').classList.toggle('active',mode==='signup');$('loginTab').classList.toggle('active',mode==='login');
+  $('nameField').style.display=mode==='signup'?'block':'none';
+  $('heading').textContent=mode==='signup'?'ثبت‌نام مشتری':'ورود مشتری';
+  $('lead').textContent=mode==='signup'?'برای ساخت حساب، نام و شماره موبایلت را وارد کن. کد تأیید فقط برای احراز شماره ارسال می‌شود.':'شماره موبایلی را وارد کن که قبلاً با آن در خالی‌جا ثبت‌نام کرده‌ای.';
+  $('sendCode').textContent=mode==='signup'?'ارسال کد ثبت‌نام':'ارسال کد ورود';
+  $('verifyForm').style.display='none';$('phoneForm').style.display='block';message.style.display='none';
+ }
+ $('signupTab').addEventListener('click',()=>setMode('signup'));$('loginTab').addEventListener('click',()=>setMode('login'));
+ $('phoneForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const normalized=normalize($('phone').value),name=$('fullName').value.trim();
+  if(!normalized){tell('شماره را به شکل 09123456789 وارد کن.','error');return}
+  if(mode==='signup'&&name.length<2){tell('نام و نام خانوادگی را کامل وارد کن.','error');return}
+  const btn=$('sendCode');btn.disabled=true;btn.textContent='در حال ارسال…';
+  try{
+   const client=sb||await setup();
+   const result=await client.auth.signInWithOtp({phone:normalized,options:{shouldCreateUser:mode==='signup'}});
+   if(result.error)throw result.error;
+   phone=normalized;$('phoneForm').style.display='none';$('verifyForm').style.display='block';
+   tell('کد ۶ رقمی ارسال شد. پیامک را بررسی و کد را وارد کن.','ok');
+  }catch(err){tell(err.message||'ارسال کد انجام نشد.','error')}
+  finally{btn.disabled=false;btn.textContent=mode==='signup'?'ارسال کد ثبت‌نام':'ارسال کد ورود'}
+ });
+ $('verifyForm').addEventListener('submit',async e=>{
+  e.preventDefault();const token=$('otp').value.trim();
+  if(!/^\d{6}$/.test(token)){tell('کد باید دقیقاً ۶ رقم باشد.','error');return}
+  const btn=$('verifyCode');btn.disabled=true;btn.textContent='در حال بررسی…';
+  try{
+   const client=sb||await setup();
+   const verified=await client.auth.verifyOtp({phone,token,type:'sms'});
+   if(verified.error)throw verified.error;
+   if(!verified.data.user)throw new Error('حساب کاربری دریافت نشد.');
+   if(mode==='signup'){
+    const updated=await client.auth.updateUser({data:{full_name:$('fullName').value.trim()}});
+    if(updated.error)throw updated.error;
+   }
+   tell('ورود موفق بود. در حال انتقال…','ok');
+   setTimeout(()=>location.replace(next),500);
+  }catch(err){tell(err.message||'کد تأیید نشد.','error')}
+  finally{btn.disabled=false;btn.textContent='تأیید شماره و ادامه'}
+ });
+ setup().then(async client=>{
+  const session=await client.auth.getSession();
+  if(session.error)throw session.error;
+  if(session.data.session){
+   const verified=await client.auth.getUser();
+   if(verified.error)throw verified.error;
+   if(verified.data.user&&verified.data.user.phone_confirmed_at){
+    tell('قبلاً وارد حساب شده‌ای. در حال انتقال…','ok');
+    location.replace(next);
+   }
+  }
+ }).catch(err=>tell(err.message||'ارتباط با سامانه برقرار نشد.','error'));
+})();
+</script>
+</body></html>
