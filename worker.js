@@ -161,6 +161,39 @@ export default {
       }
     }
 
+    // Neshan Directions proxy: keep the Service key on the Worker; never expose it to the browser.
+    if (path === "/api/route") {
+      if (request.method !== "GET") return new Response("Method Not Allowed", { status: 405, headers: { "Allow": "GET" } });
+      const serviceKey = env.NESHAN_SERVICE_KEY || "";
+      if (!serviceKey) return Response.json({ error: "route_service_not_configured" }, { status: 503, headers: { "Cache-Control": "no-store" } });
+      const origin = url.searchParams.get("origin") || "";
+      const destination = url.searchParams.get("destination") || "";
+      const type = url.searchParams.get("type") || "car";
+      const validPoint = value => {
+        const parts = value.split(",").map(Number);
+        return parts.length === 2 && parts.every(Number.isFinite) &&
+          parts[0] >= -90 && parts[0] <= 90 && parts[1] >= -180 && parts[1] <= 180;
+      };
+      if (!validPoint(origin) || !validPoint(destination) || !["car", "motorcycle", "foot"].includes(type)) {
+        return Response.json({ error: "invalid_route_parameters" }, { status: 400, headers: { "Cache-Control": "no-store" } });
+      }
+      try {
+        const upstream = await fetch("https://api.neshan.org/v4/direction?type=" + encodeURIComponent(type) +
+          "&origin=" + encodeURIComponent(origin) + "&destination=" + encodeURIComponent(destination), {
+          headers: { "Api-Key": serviceKey, "Accept": "application/json" }
+        });
+        const body = await upstream.text();
+        return new Response(body, { status: upstream.status, headers: {
+          "Content-Type": upstream.headers.get("Content-Type") || "application/json",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        }});
+      } catch (error) {
+        console.error("KHALIJA_ROUTE", error instanceof Error ? error.name : "UnknownError");
+        return Response.json({ error: "route_upstream_failed" }, { status: 502, headers: { "Cache-Control": "no-store" } });
+      }
+    }
+
     // پیش‌نمایش عمومیِ بدون ایندکس خالی‌جا؛ صفحه اصلی و حالت تعمیر را تغییر نمی‌دهد.
     if (path === "/khalija-preview.html") {
       const preview = await env.ASSETS.fetch(new Request(new URL("/khalija-preview.html", url), request));
