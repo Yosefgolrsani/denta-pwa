@@ -11,7 +11,7 @@ export default {
         "/khalija-customer-auth.html",
         "/khalija-business-panel.html", "/khalija-admin.html",
         "/khalija-manifest.webmanifest",
-        "/api/config", "/api/health", "/api/auth/send-sms"
+        "/api/config", "/api/health", "/api/auth/send-sms", "/api/route"
       ]);
       const allowedAssets = new Set([
         "/assets/khalija-brand.css",
@@ -158,6 +158,39 @@ export default {
           name: error instanceof Error ? error.name : "UnknownError"
         });
         return new Response("SMS hook failed", { status: 500 });
+      }
+    }
+
+    // Neshan Directions proxy: keep the Service key on the Worker; never expose it to the browser.
+    if (path === "/api/route") {
+      if (request.method !== "GET") return new Response("Method Not Allowed", { status: 405, headers: { "Allow": "GET" } });
+      const serviceKey = env.NESHAN_SERVICE_KEY || env["KHALIJA-SERVICE"] || "";
+      if (!serviceKey) return Response.json({ error: "route_service_not_configured" }, { status: 503, headers: { "Cache-Control": "no-store" } });
+      const origin = url.searchParams.get("origin") || "";
+      const destination = url.searchParams.get("destination") || "";
+      const type = url.searchParams.get("type") || "car";
+      const validPoint = value => {
+        const parts = value.split(",").map(Number);
+        return parts.length === 2 && parts.every(Number.isFinite) &&
+          parts[0] >= -90 && parts[0] <= 90 && parts[1] >= -180 && parts[1] <= 180;
+      };
+      if (!validPoint(origin) || !validPoint(destination) || !["car", "motorcycle", "foot"].includes(type)) {
+        return Response.json({ error: "invalid_route_parameters" }, { status: 400, headers: { "Cache-Control": "no-store" } });
+      }
+      try {
+        const upstream = await fetch("https://api.neshan.org/v4/direction?type=" + encodeURIComponent(type) +
+          "&origin=" + encodeURIComponent(origin) + "&destination=" + encodeURIComponent(destination), {
+          headers: { "Api-Key": serviceKey, "Accept": "application/json" }
+        });
+        const body = await upstream.text();
+        return new Response(body, { status: upstream.status, headers: {
+          "Content-Type": upstream.headers.get("Content-Type") || "application/json",
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff"
+        }});
+      } catch (error) {
+        console.error("KHALIJA_ROUTE", error instanceof Error ? error.name : "UnknownError");
+        return Response.json({ error: "route_upstream_failed" }, { status: 502, headers: { "Cache-Control": "no-store" } });
       }
     }
 
@@ -357,11 +390,31 @@ export default {
 
     if (path === "/api/config") {
       const supabaseKey = env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY;
+      let neshanWebKey = env.NESHAN_WEB_KEY || env["KHALIJA-WEB-MAP"] || "";
+
+      // Preview fallback: retrieve only the public Web key from the production config endpoint.
+      // The Neshan Service key is never requested, returned, or exposed by this fallback.
+      if (!neshanWebKey && env.KHALIJA_PREVIEW_ONLY === "true") {
+        try {
+          const productionConfigResponse = await fetch("https://denta-clinic.ir/api/config", {
+            headers: { "Accept": "application/json" },
+            redirect: "follow"
+          });
+          if (productionConfigResponse.ok) {
+            const productionConfig = await productionConfigResponse.json();
+            if (typeof productionConfig.neshanWebKey === "string") {
+              neshanWebKey = productionConfig.neshanWebKey;
+            }
+          }
+        } catch (error) {
+          console.warn("KHALIJA_PREVIEW_CONFIG", "production_public_config_unavailable");
+        }
+      }
+
       return Response.json({
         supabaseUrl: env.SUPABASE_URL,
         supabaseKey,
-        // Public, domain-restricted Neshan Web key. Configure as a Cloudflare Worker secret/variable; never commit the value.
-        neshanWebKey: env.NESHAN_WEB_KEY || ""
+        neshanWebKey
       }, {
         headers: {
           "Content-Type": "application/json",

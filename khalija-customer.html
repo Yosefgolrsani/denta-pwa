@@ -43,6 +43,12 @@ button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 15px
 #bookingError{display:none;background:#faecea;color:var(--red);padding:10px;border-radius:10px;font-size:11px;margin:8px 0}
 footer{text-align:center;color:#9aa2ad;font-size:10px;padding:22px}
 @media(max-width:700px){.filters{grid-template-columns:1fr 1fr}.filters .wide{grid-column:1/-1}.filters button{width:100%}#results{grid-template-columns:1fr}.hero{padding:20px 17px}.hero h1{font-size:20px}}
+#routeModal{display:none;position:fixed;inset:0;background:#101d31b8;z-index:30;padding:12px;overflow:auto}
+.route-dialog{max-width:760px;margin:2vh auto;background:#fff;border-radius:18px;padding:16px}
+#routeMap{height:310px;border:1px solid var(--l);border-radius:14px;overflow:hidden;margin:12px 0}
+#routeSteps{font-size:12px;line-height:2;max-height:220px;overflow:auto;padding-right:20px}
+.route-actions{display:flex;gap:8px;flex-wrap:wrap}.route-actions button{flex:1;min-width:120px}
+@media(max-width:600px){#routeMap{height:260px}.route-dialog{padding:12px}}
 </style>
 <link rel="stylesheet" href="/assets/khalija-brand.css">
 </head>
@@ -61,10 +67,15 @@ footer{text-align:center;color:#9aa2ad;font-size:10px;padding:22px}
 <div id="message" role="status">در حال دریافت ظرفیت‌های آزاد…</div>
 </section>
 <section class="category-shortcuts" aria-labelledby="categoryHeading"><h2 id="categoryHeading">دسته‌بندی سریع</h2><div id="categoryShortcuts" class="category-grid"></div></section>
-<section id="mapSection" style="display:none;margin:18px 0"><h2>موقعیت کسب‌وکارهای دارای نشانی نقشه‌ای</h2><div id="resultsMap" style="height:300px;border:1px solid #e5e1d8;border-radius:16px;overflow:hidden"></div><p class="muted">فقط موقعیت‌هایی نمایش داده می‌شوند که مدیر کسب‌وکار ثبت کرده و کسب‌وکار تأیید شده باشد.</p></section>
+<section id="mapSection" style="margin:18px 0"><h2>نقشه نشان و موقعیت کسب‌وکارها</h2><div id="resultsMap" style="height:300px;border:1px solid #e5e1d8;border-radius:16px;overflow:hidden;background:#f5f0ff"></div><p id="resultsMapMessage" class="muted" role="status">در حال آماده‌سازی نقشه نشان…</p><p class="muted">موقعیت کسب‌وکارهای تأییدشده دارای مختصات معتبر روی نقشه علامت‌گذاری می‌شود.</p></section>
 <section id="results" aria-live="polite"></section>
 </main>
 <footer>خالی‌جا · هر ظرفیت خالی، یک فرصت تازه!</footer>
+<div id="routeModal" role="dialog" aria-modal="true" aria-labelledby="routeTitle"><div class="route-dialog">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="routeTitle">مسیر تا کسب‌وکار</h2><button class="secondary" type="button" id="closeRoute">بستن</button></div>
+<p id="routeStatus" class="muted">برای محاسبه مسیر، موقعیت مکانی دستگاه لازم است.</p><div id="routeMap"></div><div class="route-actions">
+<a id="openNeshanRoute" class="secondary" target="_blank" rel="noopener">بازکردن مسیر در نشان</a></div>
+<ol id="routeSteps"></ol></div></div>
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
 <div class="dialog">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="modalTitle">درخواست رزرو</h2><button class="secondary" type="button" id="closeModal">بستن</button></div>
@@ -100,12 +111,18 @@ function renderCategoryShortcuts(categories){$('categoryShortcuts').innerHTML=ca
 function priceText(slot){const p=slot.price_amount??slot.service?.price_amount;if(p===null||p===undefined)return 'قیمت توافقی یا اعلام‌نشده';return Number(p).toLocaleString('fa-IR')+' '+(slot.service?.price_unit||'تومان')}
 function renderMap(slots){
  const mapped=slots.filter(s=>s.business?.location_lat!==null&&s.business?.location_lat!==undefined&&s.business?.location_lng!==null&&s.business?.location_lng!==undefined&&Number.isFinite(Number(s.business.location_lat))&&Number.isFinite(Number(s.business.location_lng)));
- $('mapSection').style.display=mapped.length&&window.L&&neshanWebKey?'block':'none';
- if(!mapped.length||!window.L||!neshanWebKey)return;
+ const mapReady=Boolean(window.L&&neshanWebKey);
+ $('mapSection').style.display=mapReady?'block':'none';
+ if(!mapReady){$('message').textContent='نقشه نشان در این نسخه در دسترس نیست؛ نتایج جستجو همچنان قابل مشاهده‌اند.';return;}
  if(!resultsMap){resultsMap=new L.Map('resultsMap',{key:neshanWebKey,maptype:'dreamy',center:[35.6892,51.3890],zoom:6});}
  mapMarkers.forEach(m=>resultsMap.removeLayer(m));mapMarkers=[];
  mapped.forEach(s=>{const b=s.business||{},marker=L.marker([Number(b.location_lat),Number(b.location_lng)]).addTo(resultsMap).bindPopup('<strong>'+esc(b.name||'کسب‌وکار')+'</strong><br>'+esc([b.city,b.neighborhood].filter(Boolean).join(' · ')));mapMarkers.push(marker);});
- const group=L.featureGroup(mapMarkers);resultsMap.fitBounds(group.getBounds().pad(0.18),{maxZoom:14});setTimeout(()=>resultsMap.invalidateSize(),80);
+ if(mapMarkers.length>1){const group=L.featureGroup(mapMarkers);resultsMap.fitBounds(group.getBounds().pad(0.18),{maxZoom:14});}
+ else if(mapMarkers.length===1){resultsMap.setView([Number(mapped[0].business.location_lat),Number(mapped[0].business.location_lng)],13);}
+ $('resultsMapMessage').textContent=mapped.length
+  ? mapped.length.toLocaleString('fa-IR')+' موقعیت کسب‌وکار روی نقشه نشان نمایش داده می‌شود.'
+  : 'نقشه نشان آماده است؛ هنوز کسب‌وکار دارای مختصات مطابق جستجوی فعلی پیدا نشده است.';
+ setTimeout(()=>resultsMap.invalidateSize(),100);
 }
 function render(){
  const term=$('q').value.trim().toLocaleLowerCase(),province=$('province').value.trim().toLocaleLowerCase(),city=$('city').value.trim().toLocaleLowerCase(),cat=$('category').value;
@@ -117,10 +134,57 @@ function render(){
  renderMap(found);
  $('results').innerHTML=found.length?found.map((s,i)=>{
   const b=s.business||{},sv=s.service||{};
-  return '<article class="slot"><span class="chip"><img class="slot-category-icon" src="'+categoryIcon(b.category?.slug)+'" alt="">'+esc(b.category?.name_fa||'خدمات')+'</span><h2>'+esc(b.name||'کسب‌وکار')+'</h2><div class="muted">'+esc([b.province,b.city,b.neighborhood].filter(Boolean).join(' · '))+'</div><div class="muted">خدمت: '+esc(sv.title||'خدمت')+'</div><div class="time">'+esc(faDate(s.starts_at))+'</div><div class="muted">تا '+esc(faDate(s.ends_at))+'</div><div class="price">'+esc(priceText(s))+'</div>'+(s.note?'<div class="note">'+esc(s.note)+'</div>':'')+'<button class="primary" type="button" data-slot="'+i+'">درخواست این ظرفیت</button></article>';
+  return '<article class="slot"><span class="chip"><img class="slot-category-icon" src="'+categoryIcon(b.category?.slug)+'" alt="">'+esc(b.category?.name_fa||'خدمات')+'</span><h2>'+esc(b.name||'کسب‌وکار')+'</h2><div class="muted">'+esc([b.province,b.city,b.neighborhood].filter(Boolean).join(' · '))+'</div><div class="muted">خدمت: '+esc(sv.title||'خدمت')+'</div><div class="time">'+esc(faDate(s.starts_at))+'</div><div class="muted">تا '+esc(faDate(s.ends_at))+'</div><div class="price">'+esc(priceText(s))+'</div>'+(s.note?'<div class="note">'+esc(s.note)+'</div>':'')+'<div class="route-actions" style="margin-top:10px"><button class="secondary" type="button" data-route="'+i+'">نمایش مسیر روی نقشه نشان</button><button class="primary" type="button" data-slot="'+i+'">درخواست این ظرفیت</button></div></article>';
  }).join(''):'<div class="empty">در حال حاضر ظرفیت آزاد و قابل رزرو مطابق جستجوی شما پیدا نشد.</div>';
  [...$('results').querySelectorAll('[data-slot]')].forEach(btn=>btn.addEventListener('click',()=>openBooking(found[Number(btn.dataset.slot)]).catch(err=>showMessage(err.message||'برای ادامه ورود لازم است.'))));
+ [...$('results').querySelectorAll('[data-route]')].forEach(btn=>btn.addEventListener('click',()=>openBusinessRoute(found[Number(btn.dataset.route)])));
 }
+
+let routeMapInstance=null,routeLine=null,routeMarkers=[];
+function decodeRoutePolyline(encoded){
+ let points=[],index=0,lat=0,lng=0;
+ while(index<encoded.length){let result=0,shift=0,b;do{b=encoded.charCodeAt(index++)-63;result|=(b&0x1f)<<shift;shift+=5}while(b>=0x20&&index<encoded.length);lat+=(result&1)?~(result>>1):(result>>1);
+ result=0;shift=0;do{b=encoded.charCodeAt(index++)-63;result|=(b&0x1f)<<shift;shift+=5}while(b>=0x20&&index<encoded.length);lng+=(result&1)?~(result>>1):(result>>1);
+ points.push([lat/1e5,lng/1e5]);}
+ return points;
+}
+function closeRouteDialog(){ $('routeModal').style.display='none'; }
+async function openBusinessRoute(slot){
+ const b=slot.business||{};
+ const lat=Number(b.location_lat),lng=Number(b.location_lng);
+ if(!Number.isFinite(lat)||!Number.isFinite(lng)){showMessage('برای این کسب‌وکار هنوز موقعیت نقشه ثبت نشده است.');return;}
+ if(!navigator.geolocation){showMessage('مرورگر امکان دریافت موقعیت مکانی را ندارد.');return;}
+ $('routeModal').style.display='block';$('routeStatus').textContent='در حال دریافت موقعیت فعلی شما…';$('routeSteps').innerHTML='';
+ try{
+  const pos=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:15000,maximumAge:30000}));
+  const origin=[pos.coords.latitude,pos.coords.longitude],destination=[lat,lng];
+  const neshanUrl='https://nshn.ir/maps?origin='+origin.join(',')+'&destination='+destination.join(',')+'&type=car';
+  $('openNeshanRoute').href=neshanUrl;
+  $('routeStatus').textContent='در حال محاسبه مسیر با نشان…';
+  const resp=await fetch('/api/route?origin='+encodeURIComponent(origin.join(','))+'&destination='+encodeURIComponent(destination.join(','))+'&type=car',{cache:'no-store'});
+  if(!resp.ok)throw new Error(resp.status===503?'سرویس مسیریابی نشان هنوز روی سرور تنظیم نشده است.':'محاسبه مسیر انجام نشد؛ می‌توانی مسیر را در برنامه نشان باز کنی.');
+  const data=await resp.json(),route=(data.routes||[])[0]||data;
+  const leg=(route.legs||[])[0]||{};
+  const encoded=route.overview_polyline?.points||route.overview_polyline||route.polyline?.points||'';
+  const line=typeof encoded==='string'?decodeRoutePolyline(encoded):[];
+  if(!line.length)throw new Error('مسیر متنی دریافت شد اما خط مسیر از سرویس نشان برنگشت؛ مسیر را در برنامه نشان باز کن.');
+  if(!routeMapInstance){routeMapInstance=new L.Map('routeMap',{key:neshanWebKey,maptype:'dreamy',center:origin,zoom:13});}
+  if(routeLine)routeMapInstance.removeLayer(routeLine);routeMarkers.forEach(m=>routeMapInstance.removeLayer(m));routeMarkers=[];
+  routeLine=L.polyline(line,{color:'#7139D7',weight:6,opacity:.9}).addTo(routeMapInstance);
+  routeMarkers.push(L.marker(origin).addTo(routeMapInstance).bindPopup('مبدأ شما'));
+  routeMarkers.push(L.marker(destination).addTo(routeMapInstance).bindPopup(esc(b.name||'مقصد')));
+  routeMapInstance.fitBounds(routeLine.getBounds().pad(.15));setTimeout(()=>routeMapInstance.invalidateSize(),100);
+  const distance=leg.distance?.text||route.distance?.text||'',duration=leg.duration?.text||route.duration?.text||'';
+  $('routeStatus').textContent='مسیر تا '+(b.name||'مقصد')+(distance?' · '+distance:'')+(duration?' · '+duration:'');
+  $('routeSteps').innerHTML='<li>مسیر روی نقشه نشان نمایش داده شد. برای راهنمایی کامل‌تر، مسیر را در برنامه نشان باز کن.</li>';
+ }catch(err){
+  $('routeStatus').textContent=(err.code===1?'دسترسی موقعیت مکانی رد شد.':err.code===2?'موقعیت فعلی پیدا نشد.':err.code===3?'دریافت موقعیت بیش از حد طول کشید.':err.message||'خطا در مسیریابی')+' اگر دکمه بازکردن نشان فعال است، می‌توانی مسیریابی را آنجا ادامه بدهی.';
+  $('routeSteps').innerHTML='<li>اگر مسیر در نقشه نمایش داده نشد، می‌توانی آن را مستقیماً در برنامه نشان باز کنی.</li>';
+ }
+}
+$('closeRoute').addEventListener('click',closeRouteDialog);
+$('routeModal').addEventListener('click',e=>{if(e.target===$('routeModal'))closeRouteDialog()});
+
 async function openBooking(slot){
  selectedSlot=slot;
  const auth=await sb.auth.getUser();

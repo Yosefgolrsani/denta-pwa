@@ -84,22 +84,13 @@
 }
 
 
-/* Iranian winter and Yalda seasonal skin — no Christmas imagery. */
-body{background:linear-gradient(180deg,#fffaff 0%,#f7f3ff 58%,#fff8f5 100%);position:relative}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.25;background-image:radial-gradient(circle,#fff 1.5px,transparent 2px),radial-gradient(circle,#d8c8ef 1px,transparent 1.8px);background-size:74px 74px,113px 113px;background-position:0 0,28px 42px}
-header,main,footer,.yalda-season{position:relative;z-index:1}
-.hero{background:radial-gradient(circle at 82% 18%,#b5285a55,transparent 28%),radial-gradient(circle at 12% 85%,#d6a64c30,transparent 30%),linear-gradient(130deg,#25104d 0%,#6230a7 58%,#641b4b 100%)}
-.eyebrow{display:inline-block;padding:5px 12px;border:1px solid #ffffff55;border-radius:999px;background:#ffffff12}
-.yalda-season{padding:13px 14px;background:linear-gradient(110deg,#511637,#7d214b 52%,#3e1a68);color:#fff;border-bottom:3px solid #d8ad55;overflow:hidden}
-.yalda-inner{max-width:1000px;margin:auto;display:flex;align-items:center;justify-content:center;gap:15px;text-align:center}
-.yalda-copy strong{display:block;font-size:15px;color:#fff4d9}
-.yalda-copy small{display:block;font-size:11px;color:#f5dce7}
-.yalda-fruit{font-size:27px;filter:drop-shadow(0 3px 5px #1d092c66)}
-.search-box{border-color:#ead9e7;box-shadow:0 14px 36px #541b4a12}
-.category-tile{border-color:#eee1f1;box-shadow:0 7px 18px #3c1b5610}
-.feature-link{background:linear-gradient(135deg,#7139d7,#5a205e)}
-footer{background:linear-gradient(110deg,#25104d,#5c1a45);border-top:3px solid #d8ad55}
-@media(max-width:600px){.yalda-inner{gap:9px}.yalda-copy strong{font-size:13px}.yalda-copy small{font-size:10px}.yalda-fruit{font-size:23px}}
+/* Father's Day and birthday greeting — aligned with Khalija's purple and gold identity. */
+.father-day-greeting{position:relative;z-index:1;padding:13px 14px;background:linear-gradient(110deg,#2b1558,#7139d7 58%,#8a5ad2);color:#fff;border-bottom:3px solid #d8ad55;overflow:hidden}
+.father-day-inner{max-width:1000px;margin:auto;display:flex;align-items:center;justify-content:center;gap:15px;text-align:center}
+.father-day-copy strong{display:block;font-size:15px;color:#fff}
+.father-day-copy small{display:block;font-size:11px;color:#f0e5ff}
+.father-day-icon{font-size:27px;filter:drop-shadow(0 3px 5px #1d092c66)}
+@media(max-width:600px){.father-day-inner{gap:9px}.father-day-copy strong{font-size:12px}.father-day-copy small{font-size:10px}.father-day-icon{font-size:23px}}
 
 /* Khalija PWA install controls */
 .header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -124,11 +115,6 @@ footer{background:linear-gradient(110deg,#25104d,#5c1a45);border-top:3px solid #
   .hero .actions{gap:5px;margin-top:6px}
   .hero .actions .btn{padding:6px 8px;font-size:9px}
   .hero .art img{max-height:100px}
-  .yalda-season{padding:8px 10px}
-  .yalda-inner{gap:7px}
-  .yalda-copy strong{font-size:11px}
-  .yalda-copy small{font-size:9px}
-  .yalda-fruit{font-size:19px}
   .category-shortcuts{padding:13px 10px 17px}
   .category-shortcuts h2{font-size:15px;margin-bottom:8px}
   .category-grid{gap:7px 6px}
@@ -151,20 +137,28 @@ footer{background:linear-gradient(110deg,#25104d,#5c1a45);border-top:3px solid #
 </head><body>
 <header><div class="wrap"><nav><a class="brand-lockup" href="/khalija-home.html" aria-label="صفحه اصلی خالی‌جا"><img class="brand-logo" src="/assets/khalija-logo.svg" alt="لوگوی خالی‌جا KHALIJA"></a><div class="header-actions"><a class="btn soft" href="/khalija-customer-auth.html">ورود / ثبت‌نام مشتری</a><a class="btn soft" href="/khalija-manager-login.html">ورود مدیر کسب‌وکار</a></div></nav></div></header>
 <main><section class="hero"><div class="wrap grid"><div><span class="eyebrow">K H A L I J A</span><h1>ظرفیت خالی مناسب خودت را پیدا کن</h1><p class="lead">از خدمات زیبایی و ورزشی تا آموزش، خدمات خودرو و اقامتگاه؛ فرصت‌های خالی را ساده‌تر پیدا کن. هر ظرفیت خالی، یک فرصت تازه!</p><div class="actions"><a class="btn primary" href="/khalija-customer.html">جستجوی ظرفیت‌ها</a><a class="btn soft" href="/khalija-business-register.html">ثبت کسب‌وکار</a><button class="btn install-app-btn hero-install-btn" id="installAppBtnHero" type="button">نصب خالی‌جا</button></div></div><div class="art"><img src="/assets/file_00000000df0c8209838f915f6bae8e69.png" alt="عروسک اختصاصی خالی‌جا با ستاره طلایی"></div></div></section>
-<section class="yalda-season" aria-label="ویژه شب چله">
- <div class="yalda-inner">
-  <span class="yalda-fruit" aria-hidden="true">🍉</span>
-  <div class="yalda-copy"><strong>شب چله مبارک؛ از بلندترین شب سال تا فرصت‌های تازه</strong><small>انار، هندوانه و گرمای دورهمی ایرانی در آغاز زمستان خالی‌جا</small></div>
-  <span class="yalda-fruit" aria-hidden="true">🍎</span>
+<section class="father-day-greeting" aria-label="تبریک ولادت حضرت علی و روز پدر">
+ <div class="father-day-inner">
+  <span class="father-day-icon" aria-hidden="true">🌷</span>
+  <div class="father-day-copy"><strong>ولادت باسعادت امیرالمؤمنین حضرت علی (ع) و روز پدر مبارک باد</strong><small>خالی‌جا این روز فرخنده را به همه پدران و مردان سرزمینمان تبریک می‌گوید.</small></div>
+  <span class="father-day-icon" aria-hidden="true">💛</span>
  </div>
 </section>
-<section class="wrap quick-search" id="quickSearch"><div class="search-box"><h2>همین حالا ظرفیت خالی را جستجو کن</h2><p class="notice">جستجو بدون ساخت حساب؛ درخواست رزرو پس از انتخاب ظرفیت ثبت می‌شود.</p><form class="search-fields" action="/khalija-customer.html" method="get"><div><label for="home-q">نام خدمت یا کسب‌وکار</label><input id="home-q" name="q" maxlength="100" placeholder="مثلاً کوتاهی مو یا باشگاه"></div><div><label for="home-province">استان</label><input id="home-province" name="province" maxlength="60" placeholder="مثلاً تهران"></div><div><label for="home-city">شهر</label><input id="home-city" name="city" maxlength="60" placeholder="مثلاً اندیشه"></div><button type="submit">جستجوی ظرفیت‌ها</button></form></div></section><section class="wrap category-shortcuts" aria-labelledby="categoryHeading"><h2 id="categoryHeading">دسته‌بندی‌های خالی‌جا</h2><div class="category-grid"><a class="category-tile" href="/khalija-customer.html?category=beauty"><img src="/assets/icons/categories/beauty.svg" alt="" loading="lazy"><span>زیبایی و آرایشگاه</span></a><a class="category-tile" href="/khalija-customer.html?category=fitness"><img src="/assets/icons/categories/fitness.svg" alt="" loading="lazy"><span>ورزش و تناسب‌اندام</span></a><a class="category-tile" href="/khalija-customer.html?category=photography"><img src="/assets/icons/categories/photography.svg" alt="" loading="lazy"><span>عکاسی</span></a><a class="category-tile" href="/khalija-customer.html?category=travel"><img src="/assets/icons/categories/travel.svg" alt="" loading="lazy"><span>سفر و اقامت</span></a><a class="category-tile" href="/khalija-customer.html?category=events"><img src="/assets/icons/categories/events.svg" alt="" loading="lazy"><span>رویدادها</span></a><a class="category-tile" href="/khalija-customer.html?category=education"><img src="/assets/icons/categories/education.svg" alt="" loading="lazy"><span>آموزش</span></a><a class="category-tile" href="/khalija-customer.html?category=auto-services"><img src="/assets/icons/categories/auto-services.svg" alt="" loading="lazy"><span>خدمات خودرو</span></a><a class="category-tile" href="/khalija-customer.html?category=health-clinics"><img src="/assets/icons/categories/health-clinics.svg" alt="" loading="lazy"><span>کلینیک‌ها</span></a><a class="category-tile" href="/khalija-customer.html?category=other"><img src="/assets/icons/categories/other.svg" alt="" loading="lazy"><span>سایر خدمات</span></a></div></section><section class="wrap features"><h2>از اینجا شروع کن</h2><div class="cards"><article class="card"><div class="feature-icon"><img src="/assets/icons/ui/search.svg" alt="" loading="lazy"></div><h3>جستجوی خدمات و زمان آزاد</h3><p>ظرفیت‌های منتشرشده کسب‌وکارهای تأییدشده را ببین و بدون ساخت حساب جستجو کن.</p><a class="feature-link" href="/khalija-customer.html">ورود به جستجو</a></article><article class="card"><div class="feature-icon"><img src="/assets/icons/ui/map-pin.svg" alt="" loading="lazy"></div><h3>پیدا کردن در شهر موردنظر</h3><p>استان و شهر را مشخص کن تا ظرفیت‌های همان محدوده را بررسی کنی.</p><a class="feature-link" href="/khalija-customer.html#searchForm">انتخاب شهر و جستجو</a></article><article class="card"><div class="feature-icon"><img src="/assets/icons/ui/store.svg" alt="" loading="lazy"></div><h3>ثبت و مدیریت کسب‌وکار</h3><p>درخواست ثبت کسب‌وکار بده؛ پس از بررسی و تأیید، می‌توانی ظرفیت‌هایت را منتشر کنی.</p><a class="feature-link" href="/khalija-business-register.html">ثبت کسب‌وکار</a></article><article class="card"><div class="feature-icon"><img src="/assets/icons/ui/booking.svg" alt="" loading="lazy"></div><h3>مشاهده دسته‌بندی‌ها</h3><p>از میان ۹ دسته خدمات خالی‌جا، حوزه موردنظرت را سریع انتخاب کن.</p><a class="feature-link" href="#categoryHeading">دیدن دسته‌ها</a></article></div><p class="notice">نمایش ظرفیت‌ها و ثبت درخواست رزرو به اتصال پایگاه داده و ظرفیت‌های تأییدشده وابسته است؛ اگر هنوز ظرفیتی منتشر نشده باشد، نتیجه خالی نمایش داده می‌شود.</p></section></main><footer>خالی‌جا KHALIJA · هر ظرفیت خالی، یک فرصت تازه!</footer>
+<section class="wrap quick-search" id="quickSearch"><div class="search-box"><h2>همین حالا ظرفیت خالی را جستجو کن</h2><p class="notice">جستجو بدون ساخت حساب؛ درخواست رزرو پس از انتخاب ظرفیت ثبت می‌شود.</p><form class="search-fields" action="/khalija-customer.html" method="get"><div><label for="home-q">نام خدمت یا کسب‌وکار</label><input id="home-q" name="q" maxlength="100" placeholder="مثلاً کوتاهی مو یا باشگاه"></div><div><label for="home-province">استان</label><input id="home-province" name="province" maxlength="60" placeholder="مثلاً تهران"></div><div><label for="home-city">شهر</label><input id="home-city" name="city" maxlength="60" placeholder="مثلاً اندیشه"></div><button type="submit">جستجوی ظرفیت‌ها</button></form></div></section><section class="wrap" id="homeMapSection" style="padding:12px 0 24px">
+<div class="search-box"><h2>نقشه ظرفیت‌های خالی اطراف</h2><p class="notice">موقعیت کسب‌وکارهای تأییدشده‌ای نمایش داده می‌شود که ظرفیت آزاد و نشانی نقشه‌ای دارند.</p>
+<div id="homeMap" style="height:310px;border:1px solid #e8dff5;border-radius:16px;overflow:hidden;background:#f5f0ff"></div>
+<p id="homeMapMessage" class="notice" role="status">در حال بارگذاری نقشه…</p>
+<a class="feature-link" href="/khalija-customer.html">دیدن همه ظرفیت‌ها و مسیریابی</a></div></section>
+<section class="wrap category-shortcuts" aria-labelledby="categoryHeading"><h2 id="categoryHeading">دسته‌بندی‌های خالی‌جا</h2><div class="category-grid"><a class="category-tile" href="/khalija-customer.html?category=beauty"><img src="/assets/icons/categories/beauty.svg" alt="" loading="lazy"><span>زیبایی و آرایشگاه</span></a><a class="category-tile" href="/khalija-customer.html?category=fitness"><img src="/assets/icons/categories/fitness.svg" alt="" loading="lazy"><span>ورزش و تناسب‌اندام</span></a><a class="category-tile" href="/khalija-customer.html?category=photography"><img src="/assets/icons/categories/photography.svg" alt="" loading="lazy"><span>عکاسی</span></a><a class="category-tile" href="/khalija-customer.html?category=travel"><img src="/assets/icons/categories/travel.svg" alt="" loading="lazy"><span>سفر و اقامت</span></a><a class="category-tile" href="/khalija-customer.html?category=events"><img src="/assets/icons/categories/events.svg" alt="" loading="lazy"><span>رویدادها</span></a><a class="category-tile" href="/khalija-customer.html?category=education"><img src="/assets/icons/categories/education.svg" alt="" loading="lazy"><span>آموزش</span></a><a class="category-tile" href="/khalija-customer.html?category=auto-services"><img src="/assets/icons/categories/auto-services.svg" alt="" loading="lazy"><span>خدمات خودرو</span></a><a class="category-tile" href="/khalija-customer.html?category=health-clinics"><img src="/assets/icons/categories/health-clinics.svg" alt="" loading="lazy"><span>کلینیک‌ها</span></a><a class="category-tile" href="/khalija-customer.html?category=other"><img src="/assets/icons/categories/other.svg" alt="" loading="lazy"><span>سایر خدمات</span></a></div></section><section class="wrap features"><h2>از اینجا شروع کن</h2><div class="cards"><article class="card"><div class="feature-icon"><img src="/assets/icons/ui/search.svg" alt="" loading="lazy"></div><h3>جستجوی خدمات و زمان آزاد</h3><p>ظرفیت‌های منتشرشده کسب‌وکارهای تأییدشده را ببین و بدون ساخت حساب جستجو کن.</p><a class="feature-link" href="/khalija-customer.html">ورود به جستجو</a></article><article class="card"><div class="feature-icon"><img src="/assets/icons/ui/map-pin.svg" alt="" loading="lazy"></div><h3>پیدا کردن در شهر موردنظر</h3><p>استان و شهر را مشخص کن تا ظرفیت‌های همان محدوده را بررسی کنی.</p><a class="feature-link" href="/khalija-customer.html#searchForm">انتخاب شهر و جستجو</a></article><article class="card"><div class="feature-icon"><img src="/assets/icons/ui/store.svg" alt="" loading="lazy"></div><h3>ثبت و مدیریت کسب‌وکار</h3><p>درخواست ثبت کسب‌وکار بده؛ پس از بررسی و تأیید، می‌توانی ظرفیت‌هایت را منتشر کنی.</p><a class="feature-link" href="/khalija-business-register.html">ثبت کسب‌وکار</a></article><article class="card"><div class="feature-icon"><img src="/assets/icons/ui/booking.svg" alt="" loading="lazy"></div><h3>مشاهده دسته‌بندی‌ها</h3><p>از میان ۹ دسته خدمات خالی‌جا، حوزه موردنظرت را سریع انتخاب کن.</p><a class="feature-link" href="#categoryHeading">دیدن دسته‌ها</a></article></div><p class="notice">نمایش ظرفیت‌ها و ثبت درخواست رزرو به اتصال پایگاه داده و ظرفیت‌های تأییدشده وابسته است؛ اگر هنوز ظرفیتی منتشر نشده باشد، نتیجه خالی نمایش داده می‌شود.</p></section></main><footer>خالی‌جا KHALIJA · هر ظرفیت خالی، یک فرصت تازه!</footer>
 <nav class="mobile-bottom-nav" aria-label="منوی اصلی موبایل">
 <a class="active" href="/khalija-home.html"><img src="/assets/icons/ui/store.svg" alt=""><span>خانه</span></a>
 <a href="/khalija-customer.html"><img src="/assets/icons/ui/search.svg" alt=""><span>جستجو</span></a>
 <a href="#categoryHeading"><img src="/assets/icons/ui/booking.svg" alt=""><span>دسته‌ها</span></a>
 <a href="/khalija-manager-login.html"><img src="/assets/icons/ui/shield-check.svg" alt=""><span>ورود مدیر</span></a>
 </nav>
+<link rel="stylesheet" href="https://static.neshan.org/sdk/leaflet/v1.9.4/neshan-sdk/v1.0.8/index.css">
+<script src="https://static.neshan.org/sdk/leaflet/v1.9.4/neshan-sdk/v1.0.8/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (() => {
   const buttons = [document.getElementById('installAppBtnHero')].filter(Boolean);
@@ -218,6 +212,56 @@ footer{background:linear-gradient(110deg,#25104d,#5c1a45);border-top:3px solid #
       installPrompt = null;
     });
   });
+
+  // Homepage Neshan map: initialize independently of whether public slots exist.
+  (async () => {
+    const message = document.getElementById('homeMapMessage');
+    try {
+      if (!window.L) throw new Error('کتابخانه نقشه نشان بارگذاری نشد.');
+      const configResponse = await fetch('/api/config', { cache: 'no-store' });
+      if (!configResponse.ok) throw new Error('تنظیمات نقشه دریافت نشد.');
+      const config = await configResponse.json();
+      if (!config.neshanWebKey) throw new Error('کلید نقشه نشان در تنظیمات این نسخه در دسترس نیست.');
+      const map = new L.Map('homeMap', {
+        key: config.neshanWebKey,
+        maptype: 'dreamy',
+        center: [35.6892, 51.3890],
+        zoom: 6
+      });
+      setTimeout(() => map.invalidateSize(), 100);
+      message.textContent = 'نقشه نشان آماده است؛ در حال بررسی موقعیت ظرفیت‌های منتشرشده…';
+
+      try {
+        if (!window.supabase || !config.supabaseUrl || !config.supabaseKey) throw new Error('اتصال پایگاه داده برای نمایش نشانگر کسب‌وکارها در دسترس نیست.');
+        const client = window.supabase.createClient(config.supabaseUrl, config.supabaseKey);
+        const result = await client.rpc('khalija_public_search_slots');
+        if (result.error) throw result.error;
+        const businesses = new Map();
+        (result.data || []).forEach(slot => {
+          const b = slot.business || {};
+          const lat = Number(b.location_lat), lng = Number(b.location_lng);
+          if (b.id && Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+            if (!businesses.has(b.id)) businesses.set(b.id, { ...b, lat, lng });
+          }
+        });
+        const values = [...businesses.values()];
+        const markers = values.map(b => L.marker([b.lat, b.lng]).addTo(map)
+          .bindPopup('<strong>' + String(b.name || 'کسب‌وکار').replace(/[&<>"]/g, '') + '</strong><br>' +
+            String([b.city, b.neighborhood].filter(Boolean).join(' · ')).replace(/[&<>"]/g, '') +
+            '<br><a href="/khalija-customer.html">مشاهده ظرفیت‌ها</a>'));
+        if (markers.length > 1) map.fitBounds(L.featureGroup(markers).getBounds().pad(.15), { maxZoom: 13 });
+        else if (markers.length === 1) map.setView([values[0].lat, values[0].lng], 13);
+        setTimeout(() => map.invalidateSize(), 100);
+        message.textContent = values.length
+          ? values.length.toLocaleString('fa-IR') + ' کسب‌وکار دارای ظرفیت آزاد روی نقشه نمایش داده می‌شود.'
+          : 'نقشه نشان آماده است؛ هنوز ظرفیت آزادِ دارای موقعیت مکانی منتشر نشده است.';
+      } catch (dataError) {
+        message.textContent = 'نقشه نمایش داده شد؛ دریافت موقعیت ظرفیت‌ها با خطا روبه‌رو شد: ' + (dataError.message || 'خطای نامشخص');
+      }
+    } catch (error) {
+      message.textContent = 'نقشه فعلاً بارگذاری نشد: ' + (error.message || 'خطای نامشخص');
+    }
+  })();
 
   // Keep the bottom navigation out of the way on downward scroll,
   // and bring it back as soon as the visitor scrolls upward.
