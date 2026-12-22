@@ -170,7 +170,6 @@ async function openBusinessRoute(slot){
   routeMapInstance.fitBounds(routeLine.getBounds().pad(.15));setTimeout(()=>routeMapInstance.invalidateSize(),100);
   const distance=leg.distance?.text||route.distance?.text||'',duration=leg.duration?.text||route.duration?.text||'';
   $('routeStatus').textContent='مسیر تا '+(b.name||'مقصد')+(distance?' · '+distance:'')+(duration?' · '+duration:'');
-  const distance=leg.distance?.text||route.distance?.text||'',duration=leg.duration?.text||route.duration?.text||'';
   $('routeSteps').innerHTML='<li>مسیر روی نقشه نشان نمایش داده شد. برای راهنمایی کامل‌تر، مسیر را در برنامه نشان باز کن.</li>';
  }catch(err){
   $('routeStatus').textContent=(err.code===1?'دسترسی موقعیت مکانی رد شد.':err.code===2?'موقعیت فعلی پیدا نشد.':err.code===3?'دریافت موقعیت بیش از حد طول کشید.':err.message||'خطا در مسیریابی')+' اگر دکمه بازکردن نشان فعال است، می‌توانی مسیریابی را آنجا ادامه بدهی.';
