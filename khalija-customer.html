@@ -67,7 +67,7 @@ footer{text-align:center;color:#9aa2ad;font-size:10px;padding:22px}
 <div id="message" role="status">در حال دریافت ظرفیت‌های آزاد…</div>
 </section>
 <section class="category-shortcuts" aria-labelledby="categoryHeading"><h2 id="categoryHeading">دسته‌بندی سریع</h2><div id="categoryShortcuts" class="category-grid"></div></section>
-<section id="mapSection" style="display:none;margin:18px 0"><h2>موقعیت کسب‌وکارهای دارای نشانی نقشه‌ای</h2><div id="resultsMap" style="height:300px;border:1px solid #e5e1d8;border-radius:16px;overflow:hidden"></div><p class="muted">فقط موقعیت‌هایی نمایش داده می‌شوند که مدیر کسب‌وکار ثبت کرده و کسب‌وکار تأیید شده باشد.</p></section>
+<section id="mapSection" style="margin:18px 0"><h2>نقشه نشان و موقعیت کسب‌وکارها</h2><div id="resultsMap" style="height:300px;border:1px solid #e5e1d8;border-radius:16px;overflow:hidden;background:#f5f0ff"></div><p id="resultsMapMessage" class="muted" role="status">در حال آماده‌سازی نقشه نشان…</p><p class="muted">موقعیت کسب‌وکارهای تأییدشده دارای مختصات معتبر روی نقشه علامت‌گذاری می‌شود.</p></section>
 <section id="results" aria-live="polite"></section>
 </main>
 <footer>خالی‌جا · هر ظرفیت خالی، یک فرصت تازه!</footer>
@@ -111,12 +111,18 @@ function renderCategoryShortcuts(categories){$('categoryShortcuts').innerHTML=ca
 function priceText(slot){const p=slot.price_amount??slot.service?.price_amount;if(p===null||p===undefined)return 'قیمت توافقی یا اعلام‌نشده';return Number(p).toLocaleString('fa-IR')+' '+(slot.service?.price_unit||'تومان')}
 function renderMap(slots){
  const mapped=slots.filter(s=>s.business?.location_lat!==null&&s.business?.location_lat!==undefined&&s.business?.location_lng!==null&&s.business?.location_lng!==undefined&&Number.isFinite(Number(s.business.location_lat))&&Number.isFinite(Number(s.business.location_lng)));
- $('mapSection').style.display=mapped.length&&window.L&&neshanWebKey?'block':'none';
- if(!mapped.length||!window.L||!neshanWebKey)return;
+ const mapReady=Boolean(window.L&&neshanWebKey);
+ $('mapSection').style.display=mapReady?'block':'none';
+ if(!mapReady){$('message').textContent='نقشه نشان در این نسخه در دسترس نیست؛ نتایج جستجو همچنان قابل مشاهده‌اند.';return;}
  if(!resultsMap){resultsMap=new L.Map('resultsMap',{key:neshanWebKey,maptype:'dreamy',center:[35.6892,51.3890],zoom:6});}
  mapMarkers.forEach(m=>resultsMap.removeLayer(m));mapMarkers=[];
  mapped.forEach(s=>{const b=s.business||{},marker=L.marker([Number(b.location_lat),Number(b.location_lng)]).addTo(resultsMap).bindPopup('<strong>'+esc(b.name||'کسب‌وکار')+'</strong><br>'+esc([b.city,b.neighborhood].filter(Boolean).join(' · ')));mapMarkers.push(marker);});
- const group=L.featureGroup(mapMarkers);resultsMap.fitBounds(group.getBounds().pad(0.18),{maxZoom:14});setTimeout(()=>resultsMap.invalidateSize(),80);
+ if(mapMarkers.length>1){const group=L.featureGroup(mapMarkers);resultsMap.fitBounds(group.getBounds().pad(0.18),{maxZoom:14});}
+ else if(mapMarkers.length===1){resultsMap.setView([Number(mapped[0].business.location_lat),Number(mapped[0].business.location_lng)],13);}
+ $('resultsMapMessage').textContent=mapped.length
+  ? mapped.length.toLocaleString('fa-IR')+' موقعیت کسب‌وکار روی نقشه نشان نمایش داده می‌شود.'
+  : 'نقشه نشان آماده است؛ هنوز کسب‌وکار دارای مختصات مطابق جستجوی فعلی پیدا نشده است.';
+ setTimeout(()=>resultsMap.invalidateSize(),100);
 }
 function render(){
  const term=$('q').value.trim().toLocaleLowerCase(),province=$('province').value.trim().toLocaleLowerCase(),city=$('city').value.trim().toLocaleLowerCase(),cat=$('category').value;
