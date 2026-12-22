@@ -390,11 +390,31 @@ export default {
 
     if (path === "/api/config") {
       const supabaseKey = env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_ANON_KEY;
+      let neshanWebKey = env.NESHAN_WEB_KEY || env["KHALIJA-WEB-MAP"] || "";
+
+      // Preview fallback: retrieve only the public Web key from the production config endpoint.
+      // The Neshan Service key is never requested, returned, or exposed by this fallback.
+      if (!neshanWebKey && env.KHALIJA_PREVIEW_ONLY === "true") {
+        try {
+          const productionConfigResponse = await fetch("https://denta-clinic.ir/api/config", {
+            headers: { "Accept": "application/json" },
+            redirect: "follow"
+          });
+          if (productionConfigResponse.ok) {
+            const productionConfig = await productionConfigResponse.json();
+            if (typeof productionConfig.neshanWebKey === "string") {
+              neshanWebKey = productionConfig.neshanWebKey;
+            }
+          }
+        } catch (error) {
+          console.warn("KHALIJA_PREVIEW_CONFIG", "production_public_config_unavailable");
+        }
+      }
+
       return Response.json({
         supabaseUrl: env.SUPABASE_URL,
         supabaseKey,
-        // Public, domain-restricted Neshan Web key. Configure as a Cloudflare Worker secret/variable; never commit the value.
-        neshanWebKey: env.NESHAN_WEB_KEY || env["KHALIJA-WEB-MAP"] || ""
+        neshanWebKey
       }, {
         headers: {
           "Content-Type": "application/json",
