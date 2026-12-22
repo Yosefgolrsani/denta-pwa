@@ -212,7 +212,7 @@
     });
   });
 
-  // Homepage Neshan map: show only public businesses returned by the approved-capacity RPC.
+  // Homepage Neshan map: initialize independently of whether public slots exist.
   (async () => {
     const message = document.getElementById('homeMapMessage');
     try {
@@ -220,28 +220,43 @@
       const configResponse = await fetch('/api/config', { cache: 'no-store' });
       if (!configResponse.ok) throw new Error('تنظیمات نقشه دریافت نشد.');
       const config = await configResponse.json();
-      if (!config.neshanWebKey || !config.supabaseUrl || !config.supabaseKey) throw new Error('تنظیمات نقشه کامل نیست.');
-      const client = window.supabase.createClient(config.supabaseUrl, config.supabaseKey);
-      const result = await client.rpc('khalija_public_search_slots');
-      if (result.error) throw result.error;
-      const businesses = new Map();
-      (result.data || []).forEach(slot => {
-        const b = slot.business || {};
-        const lat = Number(b.location_lat), lng = Number(b.location_lng);
-        if (b.id && Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
-          if (!businesses.has(b.id)) businesses.set(b.id, { ...b, lat, lng });
-        }
+      if (!config.neshanWebKey) throw new Error('کلید نقشه نشان در تنظیمات این نسخه در دسترس نیست.');
+      const map = new L.Map('homeMap', {
+        key: config.neshanWebKey,
+        maptype: 'dreamy',
+        center: [35.6892, 51.3890],
+        zoom: 6
       });
-      if (!businesses.size) { message.textContent = 'هنوز ظرفیت آزادِ دارای موقعیت نقشه‌ای منتشر نشده است.'; return; }
-      const values = [...businesses.values()];
-      const map = new L.Map('homeMap', { key: config.neshanWebKey, maptype: 'dreamy', center: [values[0].lat, values[0].lng], zoom: 11 });
-      const markers = values.map(b => L.marker([b.lat, b.lng]).addTo(map)
-        .bindPopup('<strong>' + String(b.name || 'کسب‌وکار').replace(/[&<>"]/g, '') + '</strong><br>' +
-          String([b.city, b.neighborhood].filter(Boolean).join(' · ')).replace(/[&<>"]/g, '') +
-          '<br><a href="/khalija-customer.html">مشاهده ظرفیت‌ها</a>'));
-      if (markers.length > 1) map.fitBounds(L.featureGroup(markers).getBounds().pad(.15), { maxZoom: 13 });
       setTimeout(() => map.invalidateSize(), 100);
-      message.textContent = values.length.toLocaleString('fa-IR') + ' کسب‌وکار دارای ظرفیت آزاد روی نقشه نمایش داده می‌شود.';
+      message.textContent = 'نقشه نشان آماده است؛ در حال بررسی موقعیت ظرفیت‌های منتشرشده…';
+
+      try {
+        if (!config.supabaseUrl || !config.supabaseKey) throw new Error('تنظیمات پایگاه داده کامل نیست.');
+        const client = window.supabase.createClient(config.supabaseUrl, config.supabaseKey);
+        const result = await client.rpc('khalija_public_search_slots');
+        if (result.error) throw result.error;
+        const businesses = new Map();
+        (result.data || []).forEach(slot => {
+          const b = slot.business || {};
+          const lat = Number(b.location_lat), lng = Number(b.location_lng);
+          if (b.id && Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+            if (!businesses.has(b.id)) businesses.set(b.id, { ...b, lat, lng });
+          }
+        });
+        const values = [...businesses.values()];
+        const markers = values.map(b => L.marker([b.lat, b.lng]).addTo(map)
+          .bindPopup('<strong>' + String(b.name || 'کسب‌وکار').replace(/[&<>"]/g, '') + '</strong><br>' +
+            String([b.city, b.neighborhood].filter(Boolean).join(' · ')).replace(/[&<>"]/g, '') +
+            '<br><a href="/khalija-customer.html">مشاهده ظرفیت‌ها</a>'));
+        if (markers.length > 1) map.fitBounds(L.featureGroup(markers).getBounds().pad(.15), { maxZoom: 13 });
+        else if (markers.length === 1) map.setView([values[0].lat, values[0].lng], 13);
+        setTimeout(() => map.invalidateSize(), 100);
+        message.textContent = values.length
+          ? values.length.toLocaleString('fa-IR') + ' کسب‌وکار دارای ظرفیت آزاد روی نقشه نمایش داده می‌شود.'
+          : 'نقشه نشان آماده است؛ هنوز ظرفیت آزادِ دارای موقعیت مکانی منتشر نشده است.';
+      } catch (dataError) {
+        message.textContent = 'نقشه نمایش داده شد؛ دریافت موقعیت ظرفیت‌ها با خطا روبه‌رو شد: ' + (dataError.message || 'خطای نامشخص');
+      }
     } catch (error) {
       message.textContent = 'نقشه فعلاً بارگذاری نشد: ' + (error.message || 'خطای نامشخص');
     }
