@@ -84,22 +84,13 @@
 }
 
 
-/* Iranian winter and Yalda seasonal skin — no Christmas imagery. */
-body{background:linear-gradient(180deg,#fffaff 0%,#f7f3ff 58%,#fff8f5 100%);position:relative}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.25;background-image:radial-gradient(circle,#fff 1.5px,transparent 2px),radial-gradient(circle,#d8c8ef 1px,transparent 1.8px);background-size:74px 74px,113px 113px;background-position:0 0,28px 42px}
-header,main,footer,.yalda-season{position:relative;z-index:1}
-.hero{background:radial-gradient(circle at 82% 18%,#b5285a55,transparent 28%),radial-gradient(circle at 12% 85%,#d6a64c30,transparent 30%),linear-gradient(130deg,#25104d 0%,#6230a7 58%,#641b4b 100%)}
-.eyebrow{display:inline-block;padding:5px 12px;border:1px solid #ffffff55;border-radius:999px;background:#ffffff12}
-.yalda-season{padding:13px 14px;background:linear-gradient(110deg,#511637,#7d214b 52%,#3e1a68);color:#fff;border-bottom:3px solid #d8ad55;overflow:hidden}
-.yalda-inner{max-width:1000px;margin:auto;display:flex;align-items:center;justify-content:center;gap:15px;text-align:center}
-.yalda-copy strong{display:block;font-size:15px;color:#fff4d9}
-.yalda-copy small{display:block;font-size:11px;color:#f5dce7}
-.yalda-fruit{font-size:27px;filter:drop-shadow(0 3px 5px #1d092c66)}
-.search-box{border-color:#ead9e7;box-shadow:0 14px 36px #541b4a12}
-.category-tile{border-color:#eee1f1;box-shadow:0 7px 18px #3c1b5610}
-.feature-link{background:linear-gradient(135deg,#7139d7,#5a205e)}
-footer{background:linear-gradient(110deg,#25104d,#5c1a45);border-top:3px solid #d8ad55}
-@media(max-width:600px){.yalda-inner{gap:9px}.yalda-copy strong{font-size:13px}.yalda-copy small{font-size:10px}.yalda-fruit{font-size:23px}}
+/* Father's Day and birthday greeting — aligned with Khalija's purple and gold identity. */
+.father-day-greeting{position:relative;z-index:1;padding:13px 14px;background:linear-gradient(110deg,#2b1558,#7139d7 58%,#8a5ad2);color:#fff;border-bottom:3px solid #d8ad55;overflow:hidden}
+.father-day-inner{max-width:1000px;margin:auto;display:flex;align-items:center;justify-content:center;gap:15px;text-align:center}
+.father-day-copy strong{display:block;font-size:15px;color:#fff}
+.father-day-copy small{display:block;font-size:11px;color:#f0e5ff}
+.father-day-icon{font-size:27px;filter:drop-shadow(0 3px 5px #1d092c66)}
+@media(max-width:600px){.father-day-inner{gap:9px}.father-day-copy strong{font-size:12px}.father-day-copy small{font-size:10px}.father-day-icon{font-size:23px}}
 
 /* Khalija PWA install controls */
 .header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -124,11 +115,6 @@ footer{background:linear-gradient(110deg,#25104d,#5c1a45);border-top:3px solid #
   .hero .actions{gap:5px;margin-top:6px}
   .hero .actions .btn{padding:6px 8px;font-size:9px}
   .hero .art img{max-height:100px}
-  .yalda-season{padding:8px 10px}
-  .yalda-inner{gap:7px}
-  .yalda-copy strong{font-size:11px}
-  .yalda-copy small{font-size:9px}
-  .yalda-fruit{font-size:19px}
   .category-shortcuts{padding:13px 10px 17px}
   .category-shortcuts h2{font-size:15px;margin-bottom:8px}
   .category-grid{gap:7px 6px}
@@ -151,11 +137,11 @@ footer{background:linear-gradient(110deg,#25104d,#5c1a45);border-top:3px solid #
 </head><body>
 <header><div class="wrap"><nav><a class="brand-lockup" href="/khalija-home.html" aria-label="صفحه اصلی خالی‌جا"><img class="brand-logo" src="/assets/khalija-logo.svg" alt="لوگوی خالی‌جا KHALIJA"></a><div class="header-actions"><a class="btn soft" href="/khalija-customer-auth.html">ورود / ثبت‌نام مشتری</a><a class="btn soft" href="/khalija-manager-login.html">ورود مدیر کسب‌وکار</a></div></nav></div></header>
 <main><section class="hero"><div class="wrap grid"><div><span class="eyebrow">K H A L I J A</span><h1>ظرفیت خالی مناسب خودت را پیدا کن</h1><p class="lead">از خدمات زیبایی و ورزشی تا آموزش، خدمات خودرو و اقامتگاه؛ فرصت‌های خالی را ساده‌تر پیدا کن. هر ظرفیت خالی، یک فرصت تازه!</p><div class="actions"><a class="btn primary" href="/khalija-customer.html">جستجوی ظرفیت‌ها</a><a class="btn soft" href="/khalija-business-register.html">ثبت کسب‌وکار</a><button class="btn install-app-btn hero-install-btn" id="installAppBtnHero" type="button">نصب خالی‌جا</button></div></div><div class="art"><img src="/assets/file_00000000df0c8209838f915f6bae8e69.png" alt="عروسک اختصاصی خالی‌جا با ستاره طلایی"></div></div></section>
-<section class="yalda-season" aria-label="ویژه شب چله">
- <div class="yalda-inner">
-  <span class="yalda-fruit" aria-hidden="true">🍉</span>
-  <div class="yalda-copy"><strong>شب چله مبارک؛ از بلندترین شب سال تا فرصت‌های تازه</strong><small>انار، هندوانه و گرمای دورهمی ایرانی در آغاز زمستان خالی‌جا</small></div>
-  <span class="yalda-fruit" aria-hidden="true">🍎</span>
+<section class="father-day-greeting" aria-label="تبریک ولادت حضرت علی و روز پدر">
+ <div class="father-day-inner">
+  <span class="father-day-icon" aria-hidden="true">🌷</span>
+  <div class="father-day-copy"><strong>ولادت باسعادت امیرالمؤمنین حضرت علی (ع) و روز پدر مبارک باد</strong><small>خالی‌جا این روز فرخنده را به همه پدران و مردان سرزمینمان تبریک می‌گوید.</small></div>
+  <span class="father-day-icon" aria-hidden="true">💛</span>
  </div>
 </section>
 <section class="wrap quick-search" id="quickSearch"><div class="search-box"><h2>همین حالا ظرفیت خالی را جستجو کن</h2><p class="notice">جستجو بدون ساخت حساب؛ درخواست رزرو پس از انتخاب ظرفیت ثبت می‌شود.</p><form class="search-fields" action="/khalija-customer.html" method="get"><div><label for="home-q">نام خدمت یا کسب‌وکار</label><input id="home-q" name="q" maxlength="100" placeholder="مثلاً کوتاهی مو یا باشگاه"></div><div><label for="home-province">استان</label><input id="home-province" name="province" maxlength="60" placeholder="مثلاً تهران"></div><div><label for="home-city">شهر</label><input id="home-city" name="city" maxlength="60" placeholder="مثلاً اندیشه"></div><button type="submit">جستجوی ظرفیت‌ها</button></form></div></section><section class="wrap" id="homeMapSection" style="padding:12px 0 24px">
