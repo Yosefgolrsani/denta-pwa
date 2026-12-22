@@ -217,7 +217,7 @@
   (async () => {
     const message = document.getElementById('homeMapMessage');
     try {
-      if (!window.L || !window.supabase) throw new Error('کتابخانه نقشه یا اتصال بارگذاری نشد.');
+      if (!window.L) throw new Error('کتابخانه نقشه نشان بارگذاری نشد.');
       const configResponse = await fetch('/api/config', { cache: 'no-store' });
       if (!configResponse.ok) throw new Error('تنظیمات نقشه دریافت نشد.');
       const config = await configResponse.json();
@@ -232,7 +232,7 @@
       message.textContent = 'نقشه نشان آماده است؛ در حال بررسی موقعیت ظرفیت‌های منتشرشده…';
 
       try {
-        if (!config.supabaseUrl || !config.supabaseKey) throw new Error('تنظیمات پایگاه داده کامل نیست.');
+        if (!window.supabase || !config.supabaseUrl || !config.supabaseKey) throw new Error('اتصال پایگاه داده برای نمایش نشانگر کسب‌وکارها در دسترس نیست.');
         const client = window.supabase.createClient(config.supabaseUrl, config.supabaseKey);
         const result = await client.rpc('khalija_public_search_slots');
         if (result.error) throw result.error;
