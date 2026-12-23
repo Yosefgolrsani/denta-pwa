@@ -114,7 +114,7 @@ function renderMap(slots){
  const mapReady=Boolean(window.L&&neshanWebKey);
  $('mapSection').style.display=mapReady?'block':'none';
  if(!mapReady){$('message').textContent='نقشه نشان در این نسخه در دسترس نیست؛ نتایج جستجو همچنان قابل مشاهده‌اند.';return;}
- if(!resultsMap){resultsMap=new L.Map('resultsMap',{key:neshanWebKey,maptype:'dreamy',center:[35.6892,51.3890],zoom:6});}
+ if(!resultsMap){resultsMap=new L.Map('resultsMap',{key:neshanWebKey,maptype:'dreamy',center:[35.6892,51.3890],zoom:6});}\n if(!window.khalijaMapControlsBound){wireMapControls();window.khalijaMapControlsBound=true;}
  mapMarkers.forEach(m=>resultsMap.removeLayer(m));mapMarkers=[];
  mapped.forEach(s=>{const b=s.business||{},marker=L.marker([Number(b.location_lat),Number(b.location_lng)]).addTo(resultsMap).bindPopup('<strong>'+esc(b.name||'کسب‌وکار')+'</strong><br>'+esc([b.city,b.neighborhood].filter(Boolean).join(' · ')));mapMarkers.push(marker);});
  if(mapMarkers.length>1){const group=L.featureGroup(mapMarkers);resultsMap.fitBounds(group.getBounds().pad(0.18),{maxZoom:14});}
