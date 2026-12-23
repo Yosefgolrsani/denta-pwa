@@ -49,7 +49,8 @@ footer{text-align:center;color:#9aa2ad;font-size:10px;padding:22px}
 #routeSteps{font-size:12px;line-height:2;max-height:220px;overflow:auto;padding-right:20px}
 .route-actions{display:flex;gap:8px;flex-wrap:wrap}.route-actions button{flex:1;min-width:120px}
 @media(max-width:600px){#routeMap{height:260px}.route-dialog{padding:12px}}
-\n.map-tools{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:7px;margin:10px 0}.map-tools input{min-width:0;border:1px solid #e4d9f4;border-radius:11px;padding:10px;font:inherit;font-size:12px}.map-tool-btn{background:linear-gradient(135deg,#7139d7,#8b5bd5);color:#fff;border:0;border-radius:11px;padding:9px 11px;font:inherit;font-size:11px;font-weight:800;white-space:nowrap}.map-fullscreen{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:99999!important;background:#fff;border-radius:0!important}.map-fullscreen #resultsMap{height:calc(100dvh - 64px)!important;border-radius:0!important}.map-fullscreen .map-tools{padding:8px;background:#fff}\n@media(max-width:560px){.map-tools{grid-template-columns:1fr 1fr}.map-tools input{grid-column:1/-1}.map-tool-btn{min-height:42px}}\n</style>
+
+.map-tools{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:7px;margin:10px 0}.map-tools input{min-width:0;border:1px solid #e4d9f4;border-radius:11px;padding:10px;font:inherit;font-size:12px}.map-tool-btn{background:linear-gradient(135deg,#7139d7,#8b5bd5);color:#fff;border:0;border-radius:11px;padding:9px 11px;font:inherit;font-size:11px;font-weight:800;white-space:nowrap}.map-fullscreen{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:99999!important;background:#fff;border-radius:0!important}.map-fullscreen #resultsMap{height:calc(100dvh - 64px)!important;border-radius:0!important}.map-fullscreen .map-tools{padding:8px;background:#fff}\n@media(max-width:560px){.map-tools{grid-template-columns:1fr 1fr}.map-tools input{grid-column:1/-1}.map-tool-btn{min-height:42px}}\n</style>
 <link rel="stylesheet" href="/assets/khalija-brand.css">
 </head>
 <body class="khalija-app-page khalija-customer-page">
@@ -114,7 +115,8 @@ function renderMap(slots){
  const mapReady=Boolean(window.L&&neshanWebKey);
  $('mapSection').style.display=mapReady?'block':'none';
  if(!mapReady){$('message').textContent='نقشه نشان در این نسخه در دسترس نیست؛ نتایج جستجو همچنان قابل مشاهده‌اند.';return;}
- if(!resultsMap){resultsMap=new L.Map('resultsMap',{key:neshanWebKey,maptype:'dreamy',center:[35.6892,51.3890],zoom:6});}\n if(!window.khalijaMapControlsBound){wireMapControls();window.khalijaMapControlsBound=true;}
+ if(!resultsMap){resultsMap=new L.Map('resultsMap',{key:neshanWebKey,maptype:'dreamy',center:[35.6892,51.3890],zoom:6});}
+ if(!window.khalijaMapControlsBound){wireMapControls();window.khalijaMapControlsBound=true;}
  mapMarkers.forEach(m=>resultsMap.removeLayer(m));mapMarkers=[];
  mapped.forEach(s=>{const b=s.business||{},marker=L.marker([Number(b.location_lat),Number(b.location_lng)]).addTo(resultsMap).bindPopup('<strong>'+esc(b.name||'کسب‌وکار')+'</strong><br>'+esc([b.city,b.neighborhood].filter(Boolean).join(' · ')));mapMarkers.push(marker);});
  if(mapMarkers.length>1){const group=L.featureGroup(mapMarkers);resultsMap.fitBounds(group.getBounds().pad(0.18),{maxZoom:14});}
@@ -141,7 +143,8 @@ function wireMapControls(){
  document.addEventListener('fullscreenchange',()=>{sectionFullscreenSync();});
  function sectionFullscreenSync(){const active=document.fullscreenElement===$('mapSection');$('mapSection').classList.toggle('map-fullscreen',active);$('mapFullscreenBtn').textContent=active?'✕ خروج از تمام‌صفحه':'⛶ تمام‌صفحه';if(resultsMap)setTimeout(()=>resultsMap.invalidateSize(),150);}
 }
-\nfunction render(){
+
+function render(){
  const term=$('q').value.trim().toLocaleLowerCase(),province=$('province').value.trim().toLocaleLowerCase(),city=$('city').value.trim().toLocaleLowerCase(),cat=$('category').value;
  const found=allSlots.filter(s=>{
   const b=s.business||{},sv=s.service||{},c=b.category||{};
