@@ -7,6 +7,11 @@ export default {
     if (env.KHALIJA_PREVIEW_ONLY === "true") {
       const allowedPages = new Set([
         "/", "/khalija-home.html", "/khalija-customer.html",
+        "/beauty-appointments.html", "/fitness-appointments.html",
+        "/photography-booking.html", "/hotel-reservation.html",
+        "/event-services.html", "/education-classes.html",
+        "/car-services.html", "/clinic-appointments.html",
+        "/other-services.html",
         "/khalija-business-register.html", "/khalija-manager-login.html",
         "/khalija-customer-auth.html",
         "/khalija-business-panel.html", "/khalija-admin.html",
