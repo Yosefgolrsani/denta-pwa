@@ -6,4 +6,13 @@
   <url><loc>https://denta-clinic.ir/register</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://denta-clinic.ir/news</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://denta-clinic.ir/calendar</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://denta-clinic.ir/beauty-appointments.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://denta-clinic.ir/fitness-appointments.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://denta-clinic.ir/photography-booking.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://denta-clinic.ir/hotel-reservation.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://denta-clinic.ir/event-services.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://denta-clinic.ir/education-classes.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://denta-clinic.ir/car-services.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://denta-clinic.ir/clinic-appointments.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://denta-clinic.ir/other-services.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
 </urlset>
