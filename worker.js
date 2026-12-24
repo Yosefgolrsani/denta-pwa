@@ -326,12 +326,12 @@ export default {
       return new Response(updated, { status: response.status, statusText: response.statusText, headers });
     };
 
-    // صفحه معرفی خالی‌جا با عروسک رسمی؛ فقط در شاخه آزمایشی.
+    // صفحه عمومی خالی‌جا؛ صفحه اصلی باید برای موتورهای جستجو قابل ایندکس باشد.
     if (path === "/" || path === "/khalija-home.html") {
       const page = await env.ASSETS.fetch(new Request(new URL("/khalija-home.html", url), request));
       const headers = new Headers(page.headers);
       headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
-      headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+      headers.delete("X-Robots-Tag");
       headers.delete("Content-Length");
       headers.delete("ETag");
       return new Response(page.body, { status: page.status, statusText: page.statusText, headers });
