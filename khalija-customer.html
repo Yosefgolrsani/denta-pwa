@@ -54,7 +54,26 @@ footer{text-align:center;color:#9aa2ad;font-size:10px;padding:22px}
 @media(max-width:560px){.map-tools{grid-template-columns:1fr 1fr}.map-tools input{grid-column:1/-1}.map-tool-btn{min-height:42px}}
 </style>
 <link rel="stylesheet" href="/assets/khalija-brand.css">
-</head>
+<style>
+.kh-demo-showcase{margin:24px auto;padding:22px;background:#fff;border:1px solid #e9def8;border-radius:22px;box-shadow:0 10px 30px #32165c0a}
+.kh-demo-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.kh-demo-kicker{font-size:11px;color:#7951bd;font-weight:800}
+.kh-demo-heading h2{margin:3px 0;font-size:22px;color:#32165c}
+.kh-demo-heading p{margin:0;color:#7d728d;font-size:12px}
+.kh-demo-count{flex:none;background:#f1eaff;color:#6133b2;border-radius:20px;padding:7px 12px;font-size:11px;font-weight:800}
+.kh-demo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kh-demo-card{min-width:0;padding:14px;border:1px solid #eee7f7;border-radius:16px;background:linear-gradient(145deg,#fff,#fcfaff)}
+.kh-demo-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.kh-demo-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#f1eaff;font-size:22px}
+.kh-demo-badge{font-size:9px;font-weight:800;color:#6941a5;background:#f3edff;border:1px solid #e4d7fa;border-radius:20px;padding:4px 7px;white-space:nowrap}
+.kh-demo-card h3{font-size:13px;color:#32165c;margin:10px 0 2px}
+.kh-demo-category{font-size:10px!important;font-weight:800;color:#8058be!important;margin:0 0 5px!important}
+.kh-demo-desc{font-size:11px!important;color:#6e657b!important;line-height:1.8;margin:0 0 8px!important}
+.kh-demo-card small{font-size:9px;color:#9a91a6}
+.kh-demo-disclaimer{margin:15px 0 0;padding:11px 13px;border-radius:12px;background:#fff8e9;border:1px solid #f2e2bd;color:#775c2d;font-size:11px;line-height:1.9}
+@media(max-width:760px){.kh-demo-showcase{margin:16px 0;padding:14px;border-radius:17px}.kh-demo-heading h2{font-size:18px}.kh-demo-heading p{font-size:10px}.kh-demo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.kh-demo-card{padding:11px}.kh-demo-card h3{font-size:12px}.kh-demo-disclaimer{font-size:10px}}
+@media(max-width:380px){.kh-demo-count{font-size:9px;padding:6px 8px}.kh-demo-badge{font-size:8px}.kh-demo-icon{width:36px;height:36px}}
+</style></head>
 <body class="khalija-app-page khalija-customer-page">
 <header><nav class="nav"><a class="brand-lockup" href="/khalija-home.html" aria-label="صفحه اصلی خالی‌جا"><img class="brand-logo" src="/assets/khalija-logo.svg" alt="لوگوی خالی‌جا KHALIJA"></a><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><a class="manager" href="/khalija-customer-auth.html">ورود / ثبت‌نام مشتری</a><a class="manager" href="/khalija-manager-login.html">ورود مدیر کسب‌وکار</a></div></nav></header>
 <main>
@@ -70,6 +89,30 @@ footer{text-align:center;color:#9aa2ad;font-size:10px;padding:22px}
 <div id="message" role="status">در حال دریافت ظرفیت‌های آزاد…</div>
 </section>
 <section class="category-shortcuts" aria-labelledby="categoryHeading"><h2 id="categoryHeading">دسته‌بندی سریع</h2><div id="categoryShortcuts" class="category-grid"></div></section>
+<section class="kh-demo-showcase" aria-labelledby="khDemoTitleSearch">
+<div class="kh-demo-heading"><div><span class="kh-demo-kicker">آشنایی با امکانات خالی‌جا</span><h2 id="khDemoTitleSearch">نمونه کسب‌وکارها</h2><p>۲۰ کارت نمایشی از دسته‌های گوناگون برای آشنایی با شکل نمایش کسب‌وکارها</p></div><span class="kh-demo-count">۲۰ نمونه نمایشی</span></div>
+<div class="kh-demo-grid"><article class="kh-demo-card"><div class="kh-demo-top"><span class="kh-demo-icon">✂️</span><span class="kh-demo-badge">نمونه نمایشی</span></div><h3>آرایشگاه نمونه آوین</h3><p class="kh-demo-category">زیبایی و آرایش</p><p class="kh-demo-desc">معرفی خدمات کوتاهی و مراقبت مو</p><small>اطلاعات و موقعیت صرفاً نمونه است</small></article>
+<article class="kh-demo-card"><div class="kh-demo-top"><span class="kh-demo-icon">✨</span><span class="kh-demo-badge">نمونه نمایشی</span></div><h3>استودیو زیبایی بنفشه</h3><p class="kh-demo-category">زیبایی و آرایش</p><p class="kh-demo-desc">نمونه‌ای برای معرفی خدمات زیبایی</p><small>اطلاعات و موقعیت صرفاً نمونه است</small></article>
+<article class="kh-demo-card"><div class="kh-demo-top"><span class="kh-demo-icon">🌿</span><span class="kh-demo-badge">نمونه نمایشی</span></div><h3>سالن مراقبت پوست مهتاب</h3><p class="kh-demo-category">زیبایی و آرایش</p><p class="kh-demo-desc">آشنایی با صفحه معرفی خدمات پوست</p><small>اطلاعات و موقعیت صرفاً نمونه است</small></article>
+<article class="kh-demo-card"><div class="kh-demo-top"><span class="kh-demo-icon">💇</span><span class="kh-demo-badge">نمونه نمایشی</span></div><h3>مرکز زیبایی ترنج</h3><p class="kh-demo-category">زیبایی و آرایش</p><p class="kh-demo-desc">نمونه نمایشی خدمات و نوبت‌دهی</p><small>اطلاعات و موقعیت صرفاً نمونه است</small></article>
+<article class="kh-demo-card"><div class="kh-demo-top"><span class="kh-demo-icon">🦷</span><span class="kh-demo-badge">نمونه نمایشی</span></div><h3>مرکز سلامت لبخند</h3><p class="kh-demo-category">کلینیک و دندان‌پزشکی</p><p class="kh-demo-desc">معرفی نمونه خدمات درمانی و سلامت</p><small>اطلاعات و موقعیت صرفاً نمونه است</small></article>
+<article class="kh-demo-card"><div class="kh-demo-top"><span class="kh-demo-icon">🏥</span><span class="kh-demo-badge">نمونه نمایشی</span></div><h3>کلینیک سپیدار</h3><p class="kh-demo-category">کلینیک و دندان‌پزشکی</p><p class="kh-demo-desc">نمونه نمایشی صفحه یک مرکز درمانی</p><small>اطلاعات و موقعیت صرفاً نمونه است</small></article>
+<article class="kh-demo-card"><div class="kh-demo-top"><span class="kh-demo-icon">📷</span><span class="kh-demo-badge">نمونه نمایشی</span></div><h3>استودیو عکس قاب</h3><p class="kh-demo-category">عکاسی</p><p class="kh-demo-desc">معرفی خدمات عکاسی و ثبت لحظه‌ها</p><small>اطلاعات و موقعیت صرفاً نمونه است</small></article>
+<article class="kh-demo-card"><div class="kh-demo-top"><span class="kh-demo-icon">📸</span><span class="kh-demo-badge">نمونه نمایشی</span></div><h3>آتلیه نگاه نو</h3><p class="kh-demo-category">عکاسی</p><p class="kh-demo-desc">نمونه نمایشی آتلیه و خدمات تصویری</p><small>اطلاعات و موقعیت صرفاً نمونه است</small></article>
+<article class="kh-demo-card"><div class="kh-demo-top"><span class="kh-demo-icon">🏋️</span><span class="kh-demo-badge">نمونه نمایشی</span></div><h3>باشگاه انرژی</h3><p class="kh-demo-category">ورزش</p><p class="kh-demo-desc">معرفی نمونه خدمات ورزشی و تمرینی</p><small>اطلاعات و موقعیت صرفاً نمونه است</small></article>
+<article class="kh-demo-card"><div class="kh-demo-top"><span class="kh-demo-icon">⚽</span><span class="kh-demo-badge">نمونه نمایشی</span></div><h3>باشگاه تندرستی پویان</h3><p class="kh-demo-category">ورزش</p><p class="kh-demo-desc">نمونه نمایشی کلاس‌ها و فعالیت‌های ورزشی</p><small>اطلاعات و موقعیت صرفاً نمونه است</small></article>
+<article class="kh-demo-card"><div class="kh-demo-top"><span class="kh-demo-icon">📚</span><span class="kh-demo-badge">نمونه نمایشی</span></div><h3>آموزشگاه مسیر نو</h3><p class="kh-demo-category">آموزش</p><p class="kh-demo-desc">معرفی نمونه دوره‌ها و کلاس‌های آموزشی</p><small>اطلاعات و موقعیت صرفاً نمونه است</small></article>
+<article class="kh-demo-card"><div class="kh-demo-top"><span class="kh-demo-icon">🎓</span><span class="kh-demo-badge">نمونه نمایشی</span></div><h3>کارگاه مهارت‌آموزی دانا</h3><p class="kh-demo-category">آموزش</p><p class="kh-demo-desc">نمونه نمایشی خدمات آموزشی</p><small>اطلاعات و موقعیت صرفاً نمونه است</small></article>
+<article class="kh-demo-card"><div class="kh-demo-top"><span class="kh-demo-icon">🚗</span><span class="kh-demo-badge">نمونه نمایشی</span></div><h3>خدمات خودرو راه‌بلد</h3><p class="kh-demo-category">خدمات خودرو</p><p class="kh-demo-desc">معرفی نمونه خدمات نگهداری خودرو</p><small>اطلاعات و موقعیت صرفاً نمونه است</small></article>
+<article class="kh-demo-card"><div class="kh-demo-top"><span class="kh-demo-icon">🔧</span><span class="kh-demo-badge">نمونه نمایشی</span></div><h3>مرکز سرویس خودرو آریا</h3><p class="kh-demo-category">خدمات خودرو</p><p class="kh-demo-desc">نمونه نمایشی خدمات فنی خودرو</p><small>اطلاعات و موقعیت صرفاً نمونه است</small></article>
+<article class="kh-demo-card"><div class="kh-demo-top"><span class="kh-demo-icon">🏡</span><span class="kh-demo-badge">نمونه نمایشی</span></div><h3>اقامتگاه آرامش</h3><p class="kh-demo-category">سفر و اقامت</p><p class="kh-demo-desc">معرفی نمونه اقامتگاه و امکانات</p><small>اطلاعات و موقعیت صرفاً نمونه است</small></article>
+<article class="kh-demo-card"><div class="kh-demo-top"><span class="kh-demo-icon">🛏️</span><span class="kh-demo-badge">نمونه نمایشی</span></div><h3>خانه‌مسافر بهار</h3><p class="kh-demo-category">سفر و اقامت</p><p class="kh-demo-desc">نمونه نمایشی خدمات اقامت</p><small>اطلاعات و موقعیت صرفاً نمونه است</small></article>
+<article class="kh-demo-card"><div class="kh-demo-top"><span class="kh-demo-icon">🎉</span><span class="kh-demo-badge">نمونه نمایشی</span></div><h3>تالار سپهر</h3><p class="kh-demo-category">رویداد و تالار</p><p class="kh-demo-desc">معرفی نمونه فضای برگزاری مراسم</p><small>اطلاعات و موقعیت صرفاً نمونه است</small></article>
+<article class="kh-demo-card"><div class="kh-demo-top"><span class="kh-demo-icon">🌳</span><span class="kh-demo-badge">نمونه نمایشی</span></div><h3>باغ‌رستوران خاطره</h3><p class="kh-demo-category">رویداد و تالار</p><p class="kh-demo-desc">نمونه نمایشی خدمات رویداد</p><small>اطلاعات و موقعیت صرفاً نمونه است</small></article>
+<article class="kh-demo-card"><div class="kh-demo-top"><span class="kh-demo-icon">🧰</span><span class="kh-demo-badge">نمونه نمایشی</span></div><h3>خدمات خانه‌یار</h3><p class="kh-demo-category">سایر خدمات</p><p class="kh-demo-desc">معرفی نمونه خدمات عمومی</p><small>اطلاعات و موقعیت صرفاً نمونه است</small></article>
+<article class="kh-demo-card"><div class="kh-demo-top"><span class="kh-demo-icon">⭐</span><span class="kh-demo-badge">نمونه نمایشی</span></div><h3>مرکز خدمات روزنو</h3><p class="kh-demo-category">سایر خدمات</p><p class="kh-demo-desc">نمونه نمایشی برای آشنایی با امکانات خالی‌جا</p><small>اطلاعات و موقعیت صرفاً نمونه است</small></article></div>
+<p class="kh-demo-disclaimer">توجه: این موارد عضو واقعی خالی‌جا نیستند؛ فقط نمونه‌های نمایشی‌اند. ثبت‌نام، تأیید، تماس و رزرو برای آن‌ها فعال نیست و در آمار اعضای واقعی محاسبه نمی‌شوند.</p>
+</section>
 <section id="mapSection" style="margin:18px 0"><h2>نقشه نشان و موقعیت کسب‌وکارها</h2><div class="map-tools"><input id="mapSearchInput" type="search" placeholder="جستجوی کسب‌وکار، شهر یا محله روی نقشه" aria-label="جستجوی موقعیت‌های کسب‌وکار روی نقشه"><button class="map-tool-btn" type="button" id="mapSearchBtn">جستجو</button><button class="map-tool-btn" type="button" id="mapLocateBtn" aria-label="موقعیت فعلی من">◎ موقعیت من</button><button class="map-tool-btn" type="button" id="mapFullscreenBtn" aria-label="نمایش تمام صفحه نقشه">⛶ تمام‌صفحه</button></div><div id="resultsMap" style="height:300px;border:1px solid #e5e1d8;border-radius:16px;overflow:hidden;background:#f5f0ff"></div><p id="resultsMapMessage" class="muted" role="status">در حال آماده‌سازی نقشه نشان…</p><p class="muted">موقعیت کسب‌وکارهای تأییدشده دارای مختصات معتبر روی نقشه علامت‌گذاری می‌شود.</p></section>
 <section id="results" aria-live="polite"></section>
 </main>
