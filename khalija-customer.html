@@ -49,6 +49,9 @@ footer{text-align:center;color:#9aa2ad;font-size:10px;padding:22px}
 #routeSteps{font-size:12px;line-height:2;max-height:220px;overflow:auto;padding-right:20px}
 .route-actions{display:flex;gap:8px;flex-wrap:wrap}.route-actions button{flex:1;min-width:120px}
 @media(max-width:600px){#routeMap{height:260px}.route-dialog{padding:12px}}
+
+.map-tools{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:7px;margin:10px 0}.map-tools input{min-width:0;border:1px solid #e4d9f4;border-radius:11px;padding:10px;font:inherit;font-size:12px}.map-tool-btn{background:linear-gradient(135deg,#7139d7,#8b5bd5);color:#fff;border:0;border-radius:11px;padding:9px 11px;font:inherit;font-size:11px;font-weight:800;white-space:nowrap}.map-fullscreen{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:99999!important;background:#fff;border-radius:0!important}.map-fullscreen #resultsMap{height:calc(100dvh - 64px)!important;border-radius:0!important}.map-fullscreen .map-tools{padding:8px;background:#fff}
+@media(max-width:560px){.map-tools{grid-template-columns:1fr 1fr}.map-tools input{grid-column:1/-1}.map-tool-btn{min-height:42px}}
 </style>
 <link rel="stylesheet" href="/assets/khalija-brand.css">
 </head>
@@ -67,7 +70,7 @@ footer{text-align:center;color:#9aa2ad;font-size:10px;padding:22px}
 <div id="message" role="status">در حال دریافت ظرفیت‌های آزاد…</div>
 </section>
 <section class="category-shortcuts" aria-labelledby="categoryHeading"><h2 id="categoryHeading">دسته‌بندی سریع</h2><div id="categoryShortcuts" class="category-grid"></div></section>
-<section id="mapSection" style="margin:18px 0"><h2>نقشه نشان و موقعیت کسب‌وکارها</h2><div id="resultsMap" style="height:300px;border:1px solid #e5e1d8;border-radius:16px;overflow:hidden;background:#f5f0ff"></div><p id="resultsMapMessage" class="muted" role="status">در حال آماده‌سازی نقشه نشان…</p><p class="muted">موقعیت کسب‌وکارهای تأییدشده دارای مختصات معتبر روی نقشه علامت‌گذاری می‌شود.</p></section>
+<section id="mapSection" style="margin:18px 0"><h2>نقشه نشان و موقعیت کسب‌وکارها</h2><div class="map-tools"><input id="mapSearchInput" type="search" placeholder="جستجوی کسب‌وکار، شهر یا محله روی نقشه" aria-label="جستجوی موقعیت‌های کسب‌وکار روی نقشه"><button class="map-tool-btn" type="button" id="mapSearchBtn">جستجو</button><button class="map-tool-btn" type="button" id="mapLocateBtn" aria-label="موقعیت فعلی من">◎ موقعیت من</button><button class="map-tool-btn" type="button" id="mapFullscreenBtn" aria-label="نمایش تمام صفحه نقشه">⛶ تمام‌صفحه</button></div><div id="resultsMap" style="height:300px;border:1px solid #e5e1d8;border-radius:16px;overflow:hidden;background:#f5f0ff"></div><p id="resultsMapMessage" class="muted" role="status">در حال آماده‌سازی نقشه نشان…</p><p class="muted">موقعیت کسب‌وکارهای تأییدشده دارای مختصات معتبر روی نقشه علامت‌گذاری می‌شود.</p></section>
 <section id="results" aria-live="polite"></section>
 </main>
 <footer>خالی‌جا · هر ظرفیت خالی، یک فرصت تازه!</footer>
@@ -115,6 +118,7 @@ function renderMap(slots){
  $('mapSection').style.display=mapReady?'block':'none';
  if(!mapReady){$('message').textContent='نقشه نشان در این نسخه در دسترس نیست؛ نتایج جستجو همچنان قابل مشاهده‌اند.';return;}
  if(!resultsMap){resultsMap=new L.Map('resultsMap',{key:neshanWebKey,maptype:'dreamy',center:[35.6892,51.3890],zoom:6});}
+ if(!window.khalijaMapControlsBound){wireMapControls();window.khalijaMapControlsBound=true;}
  mapMarkers.forEach(m=>resultsMap.removeLayer(m));mapMarkers=[];
  mapped.forEach(s=>{const b=s.business||{},marker=L.marker([Number(b.location_lat),Number(b.location_lng)]).addTo(resultsMap).bindPopup('<strong>'+esc(b.name||'کسب‌وکار')+'</strong><br>'+esc([b.city,b.neighborhood].filter(Boolean).join(' · ')));mapMarkers.push(marker);});
  if(mapMarkers.length>1){const group=L.featureGroup(mapMarkers);resultsMap.fitBounds(group.getBounds().pad(0.18),{maxZoom:14});}
@@ -124,6 +128,24 @@ function renderMap(slots){
   : 'نقشه نشان آماده است؛ هنوز کسب‌وکار دارای مختصات مطابق جستجوی فعلی پیدا نشده است.';
  setTimeout(()=>resultsMap.invalidateSize(),100);
 }
+function wireMapControls(){
+ const search=()=>{const q=$('mapSearchInput').value.trim().toLocaleLowerCase('fa');if(!q){$('resultsMapMessage').textContent='نام کسب‌وکار، شهر یا محله را وارد کن.';return;}
+  const matches=allSlots.filter(s=>{const b=s.business||{};return [b.name,b.city,b.neighborhood,b.address].some(v=>String(v||'').toLocaleLowerCase('fa').includes(q))&&Number.isFinite(Number(b.location_lat))&&Number.isFinite(Number(b.location_lng));});
+  if(!matches.length){$('resultsMapMessage').textContent='موقعیت منطبق با جستجو روی نقشه پیدا نشد.';return;}
+  const first=matches[0].business;resultsMap.setView([Number(first.location_lat),Number(first.location_lng)],matches.length>1?12:15);
+  const marker=mapMarkers.find(m=>{const p=m.getLatLng();return Math.abs(p.lat-Number(first.location_lat))<0.00001&&Math.abs(p.lng-Number(first.location_lng))<0.00001;});
+  if(marker)marker.openPopup();$('resultsMapMessage').textContent=matches.length.toLocaleString('fa-IR')+' کسب‌وکار منطبق پیدا شد؛ نقشه روی اولین نتیجه متمرکز شد.';
+ };
+ $('mapSearchBtn').addEventListener('click',search);
+ $('mapSearchInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();search();}});
+ $('mapLocateBtn').addEventListener('click',()=>{if(!navigator.geolocation){$('resultsMapMessage').textContent='مرورگر از موقعیت‌یابی پشتیبانی نمی‌کند.';return;}
+  $('resultsMapMessage').textContent='در حال دریافت موقعیت فعلی…';
+  navigator.geolocation.getCurrentPosition(pos=>{const p=[pos.coords.latitude,pos.coords.longitude];resultsMap.setView(p,15);L.marker(p).addTo(resultsMap).bindPopup('موقعیت فعلی شما').openPopup();$('resultsMapMessage').textContent='نقشه روی موقعیت فعلی شما متمرکز شد.';setTimeout(()=>resultsMap.invalidateSize(),100);},err=>{$('resultsMapMessage').textContent=err.code===1?'اجازه دسترسی به موقعیت مکانی داده نشد.':'موقعیت فعلی دریافت نشد؛ GPS دستگاه را بررسی کن.';},{enableHighAccuracy:true,timeout:15000,maximumAge:30000});});
+ $('mapFullscreenBtn').addEventListener('click',async()=>{const section=$('mapSection');try{if(!document.fullscreenElement){await section.requestFullscreen();section.classList.add('map-fullscreen');$('mapFullscreenBtn').textContent='✕ خروج از تمام‌صفحه';}else{await document.exitFullscreen();}}catch(e){$('resultsMapMessage').textContent='تمام‌صفحه در این مرورگر پشتیبانی نشد.';}setTimeout(()=>resultsMap.invalidateSize(),150);});
+ document.addEventListener('fullscreenchange',()=>{sectionFullscreenSync();});
+ function sectionFullscreenSync(){const active=document.fullscreenElement===$('mapSection');$('mapSection').classList.toggle('map-fullscreen',active);$('mapFullscreenBtn').textContent=active?'✕ خروج از تمام‌صفحه':'⛶ تمام‌صفحه';if(resultsMap)setTimeout(()=>resultsMap.invalidateSize(),150);}
+}
+
 function render(){
  const term=$('q').value.trim().toLocaleLowerCase(),province=$('province').value.trim().toLocaleLowerCase(),city=$('city').value.trim().toLocaleLowerCase(),cat=$('category').value;
  const found=allSlots.filter(s=>{
