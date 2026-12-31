@@ -109,7 +109,7 @@ $('q').value=initialParams.get('q')||'';
 $('province').value=initialParams.get('province')||'';
 $('city').value=initialParams.get('city')||'';
 const requestedCategory=initialParams.get('category')||'';
-const categoryIcon=slug=>'/assets/icons/categories/'+({beauty:'beauty',fitness:'fitness',photography:'photography',travel:'travel',events:'events',education:'education','auto-services':'auto-services','health-clinics':'health-clinics',other:'other'}[slug]||'other')+'.svg';
+const categoryIcon=slug=>'/assets/icons/categories/'+({beauty:'beauty',fitness:'fitness',photography:'photography',travel:'travel',events:'events',education:'education','auto-services':'auto-services','health-clinics':'health-clinics','legal-services':'legal-services',other:'other'}[slug]||'other')+'.svg';
 function renderCategoryShortcuts(categories){$('categoryShortcuts').innerHTML=categories.map(c=>'<button type="button" class="category-tile" data-category="'+esc(c.slug)+'" aria-pressed="'+( $('category').value===c.slug )+'"><img src="'+categoryIcon(c.slug)+'" alt="" loading="lazy"><span>'+esc(c.name_fa)+'</span></button>').join('');}
 function priceText(slot){const p=slot.price_amount??slot.service?.price_amount;if(p===null||p===undefined)return 'قیمت توافقی یا اعلام‌نشده';return Number(p).toLocaleString('fa-IR')+' '+(slot.service?.price_unit||'تومان')}
 function renderMap(slots){
