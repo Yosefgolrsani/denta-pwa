@@ -15,7 +15,7 @@ export default {
         "/khalija-business-register.html", "/khalija-manager-login.html",
         "/khalija-customer-auth.html",
         "/khalija-business-panel.html", "/khalija-admin.html",
-        "/khalija-manifest.webmanifest",
+        "/khalija-manifest.webmanifest", "/sitemap.xml",
         "/api/config", "/api/health", "/api/auth/send-sms", "/api/route"
       ]);
       const allowedAssets = new Set([
