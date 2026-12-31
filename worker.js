@@ -3,6 +3,27 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname.endsWith("/") && url.pathname !== "/" ? url.pathname.slice(0, -1) : url.pathname;
 
+    // Retire public Denta Clinic pages from the Khalija site without deleting source files or legacy data.
+    // HTTP 410 tells search engines these unrelated Denta pages have been intentionally removed.
+    const retiredDentaPaths = new Set([
+      "/about", "/about.html",
+      "/magazine", "/magazine.html",
+      "/register", "/register.html",
+      "/news", "/news.html",
+      "/calendar", "/calendar.html",
+      "/dental-clinics/andisheh", "/andisheh-dentistry.html"
+    ]);
+    if (retiredDentaPaths.has(path)) {
+      return new Response("این صفحه از وب‌سایت خالی‌جا حذف شده است.", {
+        status: 410,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Robots-Tag": "noindex, nofollow, noarchive"
+        }
+      });
+    }
+
     // Preview-only allowlist: serve Khalija routes and standalone 3D category SVGs without exposing legacy Denta pages.
     if (env.KHALIJA_PREVIEW_ONLY === "true") {
       const allowedPages = new Set([
@@ -372,16 +393,9 @@ export default {
       return new Response(page.body, { status: page.status, statusText: page.statusText, headers });
     }
 
-    // مسیرهای تمیز صفحات سایت باید صریحاً به فایل HTML متناظر وصل شوند؛
-    // در تنظیمات فعلی html_handling خاموش است و /news به‌تنهایی news.html را پیدا نمی‌کند.
+    // Only active non-Denta legacy routes remain here; retired Denta routes return HTTP 410 above.
     const pageRoutes = {
-      "/news": "/news.html",
-      "/magazine": "/magazine.html",
-      "/about": "/about.html",
-      "/register": "/register.html",
-      "/calendar": "/calendar.html",
-      "/live": "/live.html",
-      "/dental-clinics/andisheh": "/andisheh-dentistry.html"
+      "/live": "/live.html"
     };
 
     if (pageRoutes[path]) {
