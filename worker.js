@@ -243,14 +243,44 @@ export default {
       return new Response(page.body, { status: page.status, statusText: page.statusText, headers });
     }
 
-    // صفحه جستجو و درخواست رزرو مشتری خالی‌جا؛ خصوصی و بدون ایندکس، سایت عمومی همچنان در تعمیر می‌ماند.
+    // Public Khalija category landing URLs may be indexed; the unfiltered search page stays noindex.
     if (path === "/khalija-customer.html") {
+      const categoryNames = {
+        beauty: "زیبایی و آرایشگاه",
+        fitness: "ورزش و تناسب‌اندام",
+        photography: "عکاسی",
+        travel: "سفر و اقامت",
+        events: "رویدادها",
+        education: "آموزش",
+        "auto-services": "خدمات خودرو",
+        "health-clinics": "کلینیک‌ها",
+        other: "سایر خدمات"
+      };
+      const category = url.searchParams.get("category") || "";
+      const categoryName = categoryNames[category];
       const page = await env.ASSETS.fetch(new Request(new URL("/khalija-customer.html", url), request));
       const headers = new Headers(page.headers);
       headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
-      headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
       headers.delete("Content-Length");
       headers.delete("ETag");
+
+      if (request.method === "GET" && categoryName) {
+        const canonicalUrl = new URL("/khalija-customer.html", url);
+        canonicalUrl.searchParams.set("category", category);
+        const description = "جستجوی ظرفیت‌های خالی " + categoryName + " در خالی‌جا؛ کسب‌وکارهای تأییدشده و فرصت‌های آزاد را در شهر خود پیدا کنید.";
+        let html = await page.text();
+        html = html.replace(/<title>[^<]*<\\/title>/i, "<title>" + categoryName + " | ظرفیت‌های خالی خالی‌جا</title>");
+        html = html.replace(/<meta name="robots" content="[^"]*">/i, '<meta name="robots" content="index,follow">');
+        html = html.replace(/<\\/head>/i,
+          '<meta name="description" content="' + description + '">' +
+          '<link rel="canonical" href="' + canonicalUrl.toString() + '">' +
+          "</head>");
+        headers.delete("X-Robots-Tag");
+        headers.set("Content-Type", "text/html; charset=utf-8");
+        return new Response(html, { status: page.status, statusText: page.statusText, headers });
+      }
+
+      headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
       return new Response(page.body, { status: page.status, statusText: page.statusText, headers });
     }
 
