@@ -269,9 +269,9 @@ export default {
         canonicalUrl.searchParams.set("category", category);
         const description = "جستجوی ظرفیت‌های خالی " + categoryName + " در خالی‌جا؛ کسب‌وکارهای تأییدشده و فرصت‌های آزاد را در شهر خود پیدا کنید.";
         let html = await page.text();
-        html = html.replace(/<title>[^<]*<\\/title>/i, "<title>" + categoryName + " | ظرفیت‌های خالی خالی‌جا</title>");
+        html = html.replace(/<title>[^<]*<\/title>/i, "<title>" + categoryName + " | ظرفیت‌های خالی خالی‌جا</title>");
         html = html.replace(/<meta name="robots" content="[^"]*">/i, '<meta name="robots" content="index,follow">');
-        html = html.replace(/<\\/head>/i,
+        html = html.replace(/<\/head>/i,
           '<meta name="description" content="' + description + '">' +
           '<link rel="canonical" href="' + canonicalUrl.toString() + '">' +
           "</head>");
