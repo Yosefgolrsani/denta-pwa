@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="ترازو">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f9d18f"/><stop offset="1" stop-color="#dca04d"/></linearGradient></defs>
+<circle cx="64" cy="64" r="57" fill="#f4edf9"/>
+<g fill="none" stroke="url(#g)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M64 23v78M42 101h44M50 36h28M64 27l-25 12M64 27l25 12"/>
+<path d="M39 39 25 68h28L39 39ZM89 39 75 68h28L89 39Z"/>
+<path d="M25 68c2 10 26 10 28 0M75 68c2 10 26 10 28 0"/>
+<path d="M52 101h24"/>
+</g></svg>

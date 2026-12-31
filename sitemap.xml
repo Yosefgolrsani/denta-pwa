@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://denta-clinic.ir/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://denta-clinic.ir/about</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://denta-clinic.ir/magazine</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://denta-clinic.ir/register</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://denta-clinic.ir/news</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://denta-clinic.ir/calendar</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://denta-clinic.ir/beauty-appointments.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://denta-clinic.ir/fitness-appointments.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://denta-clinic.ir/photography-booking.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
@@ -15,4 +10,15 @@
   <url><loc>https://denta-clinic.ir/car-services.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://denta-clinic.ir/clinic-appointments.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://denta-clinic.ir/other-services.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://denta-clinic.ir/legal-services.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://denta-clinic.ir/khalija-customer.html?category=beauty</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://denta-clinic.ir/khalija-customer.html?category=fitness</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://denta-clinic.ir/khalija-customer.html?category=photography</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://denta-clinic.ir/khalija-customer.html?category=travel</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://denta-clinic.ir/khalija-customer.html?category=events</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://denta-clinic.ir/khalija-customer.html?category=education</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://denta-clinic.ir/khalija-customer.html?category=auto-services</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://denta-clinic.ir/khalija-customer.html?category=health-clinics</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://denta-clinic.ir/khalija-customer.html?category=other</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://denta-clinic.ir/khalija-customer.html?category=legal-services</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
 </urlset>

@@ -3,6 +3,27 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname.endsWith("/") && url.pathname !== "/" ? url.pathname.slice(0, -1) : url.pathname;
 
+    // Retire public Denta Clinic pages from the Khalija site without deleting source files or legacy data.
+    // HTTP 410 tells search engines these unrelated Denta pages have been intentionally removed.
+    const retiredDentaPaths = new Set([
+      "/about", "/about.html",
+      "/magazine", "/magazine.html",
+      "/register", "/register.html",
+      "/news", "/news.html",
+      "/calendar", "/calendar.html",
+      "/dental-clinics/andisheh", "/andisheh-dentistry.html"
+    ]);
+    if (retiredDentaPaths.has(path)) {
+      return new Response("این صفحه از وب‌سایت خالی‌جا حذف شده است.", {
+        status: 410,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "no-store",
+          "X-Robots-Tag": "noindex, nofollow, noarchive"
+        }
+      });
+    }
+
     // Preview-only allowlist: serve Khalija routes and standalone 3D category SVGs without exposing legacy Denta pages.
     if (env.KHALIJA_PREVIEW_ONLY === "true") {
       const allowedPages = new Set([
@@ -11,11 +32,11 @@ export default {
         "/photography-booking.html", "/hotel-reservation.html",
         "/event-services.html", "/education-classes.html",
         "/car-services.html", "/clinic-appointments.html",
-        "/other-services.html",
+        "/other-services.html", "/legal-services.html",
         "/khalija-business-register.html", "/khalija-manager-login.html",
         "/khalija-customer-auth.html",
         "/khalija-business-panel.html", "/khalija-admin.html",
-        "/khalija-manifest.webmanifest",
+        "/khalija-manifest.webmanifest", "/sitemap.xml",
         "/api/config", "/api/health", "/api/auth/send-sms", "/api/route"
       ]);
       const allowedAssets = new Set([
@@ -243,14 +264,45 @@ export default {
       return new Response(page.body, { status: page.status, statusText: page.statusText, headers });
     }
 
-    // صفحه جستجو و درخواست رزرو مشتری خالی‌جا؛ خصوصی و بدون ایندکس، سایت عمومی همچنان در تعمیر می‌ماند.
+    // Public Khalija category landing URLs may be indexed; the unfiltered search page stays noindex.
     if (path === "/khalija-customer.html") {
+      const categoryNames = {
+        beauty: "زیبایی و آرایشگاه",
+        fitness: "ورزش و تناسب‌اندام",
+        photography: "عکاسی",
+        travel: "سفر و اقامت",
+        events: "رویدادها",
+        education: "آموزش",
+        "auto-services": "خدمات خودرو",
+        "health-clinics": "کلینیک‌ها",
+        other: "سایر خدمات",
+        "legal-services": "خدمات حقوقی و وکیل"
+      };
+      const category = url.searchParams.get("category") || "";
+      const categoryName = categoryNames[category];
       const page = await env.ASSETS.fetch(new Request(new URL("/khalija-customer.html", url), request));
       const headers = new Headers(page.headers);
       headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
-      headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
       headers.delete("Content-Length");
       headers.delete("ETag");
+
+      if (request.method === "GET" && categoryName) {
+        const canonicalUrl = new URL("/khalija-customer.html", url);
+        canonicalUrl.searchParams.set("category", category);
+        const description = "جستجوی ظرفیت‌های خالی " + categoryName + " در خالی‌جا؛ کسب‌وکارهای تأییدشده و فرصت‌های آزاد را در شهر خود پیدا کنید.";
+        let html = await page.text();
+        html = html.replace(/<title>[^<]*<\/title>/i, "<title>" + categoryName + " | ظرفیت‌های خالی خالی‌جا</title>");
+        html = html.replace(/<meta name="robots" content="[^"]*">/i, '<meta name="robots" content="index,follow">');
+        html = html.replace(/<\/head>/i,
+          '<meta name="description" content="' + description + '">' +
+          '<link rel="canonical" href="' + canonicalUrl.toString() + '">' +
+          "</head>");
+        headers.delete("X-Robots-Tag");
+        headers.set("Content-Type", "text/html; charset=utf-8");
+        return new Response(html, { status: page.status, statusText: page.statusText, headers });
+      }
+
+      headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
       return new Response(page.body, { status: page.status, statusText: page.statusText, headers });
     }
 
@@ -342,16 +394,9 @@ export default {
       return new Response(page.body, { status: page.status, statusText: page.statusText, headers });
     }
 
-    // مسیرهای تمیز صفحات سایت باید صریحاً به فایل HTML متناظر وصل شوند؛
-    // در تنظیمات فعلی html_handling خاموش است و /news به‌تنهایی news.html را پیدا نمی‌کند.
+    // Only active non-Denta legacy routes remain here; retired Denta routes return HTTP 410 above.
     const pageRoutes = {
-      "/news": "/news.html",
-      "/magazine": "/magazine.html",
-      "/about": "/about.html",
-      "/register": "/register.html",
-      "/calendar": "/calendar.html",
-      "/live": "/live.html",
-      "/dental-clinics/andisheh": "/andisheh-dentistry.html"
+      "/live": "/live.html"
     };
 
     if (pageRoutes[path]) {
