@@ -32,7 +32,7 @@ export default {
         "/photography-booking.html", "/hotel-reservation.html",
         "/event-services.html", "/education-classes.html",
         "/car-services.html", "/clinic-appointments.html",
-        "/other-services.html",
+        "/other-services.html", "/legal-services.html",
         "/khalija-business-register.html", "/khalija-manager-login.html",
         "/khalija-customer-auth.html",
         "/khalija-business-panel.html", "/khalija-admin.html",
@@ -275,7 +275,8 @@ export default {
         education: "آموزش",
         "auto-services": "خدمات خودرو",
         "health-clinics": "کلینیک‌ها",
-        other: "سایر خدمات"
+        other: "سایر خدمات",
+        "legal-services": "خدمات حقوقی و وکیل"
       };
       const category = url.searchParams.get("category") || "";
       const categoryName = categoryNames[category];
