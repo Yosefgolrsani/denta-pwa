@@ -14,7 +14,7 @@ export default {
         "/other-services.html",
         "/khalija-business-register.html", "/khalija-manager-login.html",
         "/khalija-customer-auth.html",
-        "/khalija-business-panel.html", "/khalija-admin.html",
+        "/khalija-business-panel.html", "/khalija-admin.html", "/about",
         "/khalija-manifest.webmanifest",
         "/api/config", "/api/health", "/api/auth/send-sms", "/api/route"
       ]);
